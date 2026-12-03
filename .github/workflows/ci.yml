@@ -38,7 +38,7 @@ jobs:
       DATABASE_URL: postgresql://ordely:ordely@localhost:5432/ordely
       TEST_DATABASE_URL: postgresql://ordely:ordely@localhost:5432/ordely
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -84,7 +84,7 @@ jobs:
     env:
       DATABASE_URL: postgresql://ordely:ordely@localhost:5432/ordely
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
