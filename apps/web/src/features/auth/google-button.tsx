@@ -1,14 +1,30 @@
 'use client';
 
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { auth, authErrorMessage } from './api';
 import { FormError } from './auth-shell';
 
 /** Só aparece quando o ambiente tem as credenciais do Google. */
-export function GoogleButton({ callbackURL }: { callbackURL: string }) {
+export function GoogleButton({
+  callbackURL,
+  onPendingChange,
+}: {
+  callbackURL: string;
+  onPendingChange?: (pending: boolean) => void;
+}) {
+  const button = useRef<HTMLButtonElement>(null);
   const options = useQuery({ queryKey: ['auth-options'], queryFn: auth.options });
-  const signIn = useMutation({ mutationFn: () => auth.signInWithGoogle(callbackURL) });
+  const signIn = useMutation({
+    mutationFn: () => auth.signInWithGoogle(callbackURL),
+    onMutate: () => onPendingChange?.(true),
+    onSettled: () => onPendingChange?.(false),
+  });
+
+  useEffect(() => {
+    if (signIn.isError) button.current?.focus();
+  }, [signIn.isError]);
   if (!options.data?.google) return null;
   return (
     <>
@@ -17,7 +33,7 @@ export function GoogleButton({ callbackURL }: { callbackURL: string }) {
         ou
         <span aria-hidden className="h-px flex-1 bg-border" />
       </p>
-      <Button disabled={signIn.isPending} onClick={() => signIn.mutate()} className="w-full">
+      <Button ref={button} disabled={signIn.isPending} onClick={() => signIn.mutate()} className="w-full">
         <GoogleMark />
         {signIn.isPending ? 'Abrindo o Google…' : 'Continuar com o Google'}
       </Button>

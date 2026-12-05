@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <defs>
+    <linearGradient id="raspberry" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="960" y2="0" spreadMethod="repeat">
+      <stop stop-color="#a636d5"/>
+      <stop offset=".3" stop-color="#f046a9"/>
+      <stop offset=".62" stop-color="#672aa1"/>
+      <stop offset=".84" stop-color="#ce38a1"/>
+      <stop offset="1" stop-color="#a636d5"/>
+    </linearGradient>
+    <filter id="grain" x="0" y="0" width="960" height="540" filterUnits="userSpaceOnUse">
+      <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="2" seed="32" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5 0 0 0 -2.05" result="specks"/>
+      <feComposite in="SourceGraphic" in2="specks" operator="in"/>
+    </filter>
+    <path id="upper" d="M-120 101C-80 116-40 144 0 156C140 198 212 145 352 82C504 14 565 32 690 87C804 137 820 114 960 156C1020 174 1058 173 1080 172"/>
+    <path id="middle" d="M-135 389C-80 378-45 357 0 339C126 287 203 297 325 342C445 386 508 399 640 352C775 304 834 391 960 339C1017 315 1050 304 1085 303"/>
+    <path id="lower" d="M-110 495C-45 499-42 474 0 462C116 429 183 462 298 492C418 523 523 470 606 459C760 439 844 495 960 462C1016 446 1060 461 1090 469"/>
+  </defs>
+  <g fill="none" stroke-linecap="round">
+    <g opacity=".23">
+      <use href="#upper" stroke="#592392" stroke-width="58"/>
+      <use href="#middle" stroke="#422280" stroke-width="74"/>
+      <use href="#lower" stroke="#722688" stroke-width="42"/>
+    </g>
+    <g filter="url(#grain)" stroke="url(#raspberry)">
+      <use href="#upper" stroke-width="33" opacity=".83"/>
+      <use href="#middle" stroke-width="53" opacity=".52"/>
+      <use href="#lower" stroke-width="26" opacity=".70"/>
+    </g>
+  </g>
+</svg>
