@@ -1,23 +1,41 @@
 'use client';
 
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { auth, authErrorMessage } from './api';
 import { FormError } from './auth-shell';
+import styles from './google-button.module.css';
 
 /** Só aparece quando o ambiente tem as credenciais do Google. */
-export function GoogleButton({ callbackURL }: { callbackURL: string }) {
+export function GoogleButton({
+  callbackURL,
+  onPendingChange,
+}: {
+  callbackURL: string;
+  onPendingChange?: (pending: boolean) => void;
+}) {
+  const button = useRef<HTMLButtonElement>(null);
   const options = useQuery({ queryKey: ['auth-options'], queryFn: auth.options });
-  const signIn = useMutation({ mutationFn: () => auth.signInWithGoogle(callbackURL) });
+  const signIn = useMutation({
+    mutationFn: () => auth.signInWithGoogle(callbackURL),
+    onMutate: () => onPendingChange?.(true),
+    onSettled: () => onPendingChange?.(false),
+  });
+
+  useEffect(() => {
+    if (signIn.isError) button.current?.focus();
+  }, [signIn.isError]);
   if (!options.data?.google) return null;
   return (
     <>
-      <p className="flex items-center gap-3 text-xs text-text-muted">
-        <span aria-hidden className="h-px flex-1 bg-border" />
-        ou
-        <span aria-hidden className="h-px flex-1 bg-border" />
-      </p>
-      <Button disabled={signIn.isPending} onClick={() => signIn.mutate()} className="w-full">
+      <p className={styles.separator}>ou</p>
+      <Button
+        ref={button}
+        disabled={signIn.isPending}
+        onClick={() => signIn.mutate()}
+        className={styles.googleButton}
+      >
         <GoogleMark />
         {signIn.isPending ? 'Abrindo o Google…' : 'Continuar com o Google'}
       </Button>
@@ -29,7 +47,7 @@ export function GoogleButton({ callbackURL }: { callbackURL: string }) {
 /** Marca do Google nas cores oficiais, exigidas pelas diretrizes do botão de login. */
 function GoogleMark() {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+    <svg width="18" height="18" viewBox="0 0 18 18" className={styles.mark} aria-hidden>
       <path
         fill="#4285F4"
         d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62Z"

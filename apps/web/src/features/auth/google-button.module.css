@@ -1,0 +1,32 @@
+.separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.separator::before,
+.separator::after {
+  flex: 1;
+  height: 1px;
+  background: #292c2d;
+  content: '';
+}
+
+.googleButton {
+  width: 100%;
+  border: 1px solid #585a5c;
+  border-radius: 4px;
+  background: #18191a;
+  color: #f8f9fa;
+  font-weight: 600;
+}
+
+.googleButton:hover {
+  background: #242628;
+}
+
+.mark {
+  flex: none;
+}
