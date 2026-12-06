@@ -1,5 +1,6 @@
 import {
   type CancelOrderInput,
+  ReturnOrderInput,
   type OrderFilter,
   type OrderInput,
   type OrderUpdate,
@@ -50,6 +51,8 @@ export const ordersApi = {
     asOrder(api.patch(`/orders/${id}`, input, { 'If-Match': version })),
   confirm: (id: string) => asOrder(api.post(`/orders/${id}/confirm`)),
   cancel: (id: string, input: CancelOrderInput) => asOrder(api.post(`/orders/${id}/cancel`, input)),
+  giveBack: (id: string, input: ReturnOrderInput) =>
+    asOrder(api.post(`/orders/${id}/returns`, input)),
   pay: (id: string, input: PaymentInput, key: string) =>
     asOrder(api.post(`/orders/${id}/payments`, input, once(key))),
   /** Um valor recebido de um cliente, repartido entre os pedidos dele com saldo. */

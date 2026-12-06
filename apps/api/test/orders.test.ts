@@ -297,6 +297,37 @@ describe.skipIf(!databaseUrl)('orders', () => {
     expect(cancel.body.code).toBe('ORDER_HAS_DELIVERIES');
   });
 
+  it('takes back part of what was delivered and refunds it', async () => {
+    const order = await create({ items: [item(fone, 3, '1000'), item(relogio, 1, '500')] });
+    await post(`/${order.id}/confirm`).expect(200);
+    await pay(order, '3500').expect(201);
+    const [first] = itemsOf(order);
+    await context.prisma.orderItem.update({
+      where: { id: first!.id },
+      data: { allocatedQuantity: 1, deliveredQuantity: 1 },
+    });
+    const give = (body: object) => post(`/${order.id}/returns`, body);
+    const over = await give({ items: [{ itemId: first!.id, quantity: 2 }], refundMinor: '0' });
+    expect(over.status).toBe(409);
+    expect(over.body.code).toBe('RETURN_TOO_MANY');
+    // O pedido novo vale 2.500: guardar os 3.500 pagos não fecha a conta.
+    const short = await give({ items: [{ itemId: first!.id, quantity: 1 }], refundMinor: '0' });
+    expect(short.status).toBe(409);
+    const done = (
+      await give({
+        items: [{ itemId: first!.id, quantity: 1 }],
+        refundMinor: '1000',
+        reason: 'Não gostou',
+      }).expect(200)
+    ).body as OrderDto;
+    expect(done).toMatchObject({ totalMinor: '2500', paidMinor: '2500', financialStatus: 'paid' });
+    expect(done.items.find((line) => line.id === first!.id)).toMatchObject({
+      quantity: 2,
+      deliveredQuantity: 0,
+    });
+    expect(done.payments.some((payment) => payment.amountMinor === '-1000')).toBe(true);
+  });
+
   it('asks what to do with the money before cancelling', async () => {
     const order = await create({ advance: { amountMinor: '3000', method: 'pix' } });
     const ask = await post(`/${order.id}/cancel`).expect(409);

@@ -119,17 +119,51 @@ export const cancelOrderSchema = z
   .object({
     /** Obrigatório quando há valor pago. */
     paid: z.enum(['refund', 'keep']).optional(),
+    /** Devolver o que foi pago pelo link ao cliente, no próprio provedor, antes de registrar. */
+    viaProvider: z.boolean().optional(),
+    /**
+     * O que fazer com as unidades já compradas para o pedido: voltam ao estoque como sobra
+     * (o padrão) ou saem dele com uma baixa.
+     */
+    stock: z.enum(['return', 'writeoff']).optional(),
+    /** O cliente devolveu o que já recebeu: as entregas são desfeitas antes de cancelar. */
+    returned: z.boolean().optional(),
     reason: optionalText(300),
   })
   .refine((input) => input.paid !== 'keep' || Boolean(input.reason), {
     path: ['reason'],
     message: 'Diga por que o valor fica retido.',
+  })
+  .refine((input) => input.stock !== 'writeoff' || Boolean(input.reason), {
+    path: ['reason'],
+    message: 'Diga por que as unidades não voltam ao estoque.',
   });
 export type CancelOrderInput = z.infer<typeof cancelOrderSchema>;
+
+/** Devolução de parte do que o cliente recebeu: os itens saem do pedido e o valor pode voltar. */
+export const returnOrderSchema = z
+  .object({
+    items: z
+      .array(z.object({ itemId: z.uuid(), quantity: z.number().int().min(1).max(100000) }))
+      .min(1)
+      .max(100),
+    /** Quanto devolver em dinheiro (0 mantém o valor pago, só se o total novo ainda o cobre). */
+    refundMinor: z.string().regex(/^\d{1,15}$/, 'Valor inválido.'),
+    viaProvider: z.boolean().optional(),
+    stock: z.enum(['return', 'writeoff']).optional(),
+    reason: optionalText(300),
+  })
+  .refine((input) => input.stock !== 'writeoff' || Boolean(input.reason), {
+    path: ['reason'],
+    message: 'Diga por que as unidades não voltam ao estoque.',
+  });
+export type ReturnOrderInput = z.infer<typeof returnOrderSchema>;
 
 export const refundInputSchema = z.object({
   amountMinor: positiveAmount,
   notes: optionalText(300),
+  /** Devolve o dinheiro ao cliente no provedor do link (Mercado Pago) e registra o estorno. */
+  viaProvider: z.boolean().optional(),
 });
 export type RefundInput = z.infer<typeof refundInputSchema>;
 
@@ -183,6 +217,8 @@ export const paymentSchema = z.object({
   refundOfPaymentId: z.uuid().nullable(),
   /** Quanto ainda pode ser estornado deste pagamento. */
   refundableMinor: z.string(),
+  /** Onde o dinheiro volta ao cliente pela Ordely; nulo quando o estorno só se registra. */
+  refundVia: z.enum(['mercadopago']).nullable(),
   deletableUntil: z.iso.datetime().nullable(),
 });
 export type PaymentDto = z.infer<typeof paymentSchema>;

@@ -47,6 +47,7 @@ interface PaymentRow {
   notes: string | null;
   transactionId: string | null;
   refundOfPaymentId: string | null;
+  idempotencyKey: string;
   createdAt: Date;
 }
 
@@ -141,6 +142,18 @@ export const toSummary = (row: OrderRow & { items: SummaryItem[] }): OrderSummar
   })),
 });
 
+/**
+ * O pagamento que entrou pelo link do Mercado Pago tem a chave `mercadopago:<id>`; só ele volta ao
+ * cliente pela Ordely. Estorno e pagamento registrado à mão não têm provedor.
+ */
+export function providerOf(
+  payment: Pick<PaymentRow, 'idempotencyKey' | 'refundOfPaymentId'>,
+): 'mercadopago' | null {
+  return payment.refundOfPaymentId === null && payment.idempotencyKey.startsWith('mercadopago:')
+    ? 'mercadopago'
+    : null;
+}
+
 /** Quanto de cada pagamento ainda não foi estornado. */
 export function refundableOf(payment: PaymentRow, payments: readonly PaymentRow[]): bigint {
   if (payment.amountMinor < 0n) return 0n;
@@ -196,6 +209,7 @@ export function toDetail(row: OrderDetailRow, context: OrderContext, now = new D
       transactionId: payment.transactionId,
       refundOfPaymentId: payment.refundOfPaymentId,
       refundableMinor: String(refundableOf(payment, row.payments)),
+      refundVia: providerOf(payment),
       deletableUntil:
         !refunded.has(payment.id) && canStillDeletePayment(payment.createdAt, now)
           ? new Date(payment.createdAt.getTime() + PAYMENT_DELETION_WINDOW_MS).toISOString()

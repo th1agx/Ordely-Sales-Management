@@ -4,6 +4,10 @@ const MESSAGES = {
   ORDER_NOT_DRAFT: 'Este pedido já foi confirmado.',
   ORDER_CANCELLED: 'Este pedido está cancelado.',
   ORDER_NOT_PAYABLE: 'Só pedidos confirmados recebem pagamento.',
+  ORDER_NOT_CONFIRMED: 'Só um pedido confirmado recebe devolução.',
+  RETURN_TOO_MANY: 'A devolução passa do que foi entregue.',
+  RETURN_ALL_USE_CANCEL: 'Devolveu tudo: use a devolução do pedido inteiro.',
+  RETURN_REFUND_TOO_MUCH: 'O estorno passa do valor que pode ser devolvido.',
   ORDER_HAS_DELIVERIES: 'Um pedido com itens entregues não pode ser cancelado.',
   ORDER_ITEM_BELOW_DELIVERED: 'A quantidade não pode ficar abaixo do que já foi entregue.',
   ORDER_ITEM_BELOW_ALLOCATED: 'Desfaça a alocação antes de diminuir esta quantidade.',
@@ -17,6 +21,10 @@ const MESSAGES = {
   REFUND_ABOVE_PAYMENT: 'O estorno é maior que o que resta deste pagamento.',
   PAYMENT_DELETE_EXPIRED: 'O prazo para excluir passou. Registre um estorno.',
   PAYMENT_HAS_REFUNDS: 'Este pagamento tem estorno e não pode ser excluído.',
+  REFUND_NOT_VIA_PROVIDER:
+    'Este pagamento não foi feito pelo link, então não dá para devolvê-lo por aqui.',
+  PROVIDER_REFUND_FAILED:
+    'O Mercado Pago não aceitou a devolução. Confira o saldo e o prazo na conta da loja e tente de novo.',
   CANCEL_NEEDS_DECISION: 'Há valor pago: escolha estornar ou manter com um motivo.',
   ORDER_NOT_DELIVERABLE: 'Só pedidos confirmados recebem entrega.',
   NOTHING_TO_DELIVER: 'Não há unidades compradas esperando entrega.',

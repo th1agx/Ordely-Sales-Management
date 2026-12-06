@@ -15,6 +15,7 @@ import { ValidationFailed } from '../../infrastructure/zod.pipe.js';
 import { AuditLog } from '../platform/audit-log.service.js';
 import { conflict } from './errors.js';
 import { refundableOf } from './mappers.js';
+import { ProviderRefunds } from './provider-refunds.js';
 import { OrdersReader } from './reader.js';
 import { type LockedOrder, type Transaction, lockOrder, recalculateOrder } from './transaction.js';
 import { UNAPPLIED_RESOLVED, unappliedPayments } from './unapplied.js';
@@ -78,6 +79,7 @@ export class PaymentsService {
     private readonly tenant: TenantContext,
     private readonly audit: AuditLog,
     private readonly reader: OrdersReader,
+    private readonly providerRefunds: ProviderRefunds,
   ) {}
 
   record(orderId: string, input: PaymentInput, idempotencyKey: string): Promise<OrderDto> {
@@ -257,6 +259,10 @@ export class PaymentsService {
       if (amountMinor > refundableOf(payment, order.payments)) {
         throw conflict('REFUND_ABOVE_PAYMENT');
       }
+      // O dinheiro volta ao cliente primeiro; só então o estorno entra nas contas da loja.
+      if (input.viaProvider) {
+        await this.providerRefunds.refund(payment, amountMinor, `refund:${idempotencyKey}`);
+      }
       const refund = await tx.payment.create({
         data: {
           organizationId,
@@ -278,7 +284,11 @@ export class PaymentsService {
         entityType: 'payment',
         entityId: refund.id,
         orderId,
-        data: { amountMinor: String(amountMinor), refundOfPaymentId: payment.id },
+        data: {
+          amountMinor: String(amountMinor),
+          refundOfPaymentId: payment.id,
+          viaProvider: input.viaProvider === true,
+        },
       });
     });
   }
@@ -345,10 +355,14 @@ export class PaymentsService {
     operation: (tx: Transaction, order: LockedOrder) => Promise<void>,
   ): Promise<OrderDto> {
     const { organizationId } = this.tenant.require();
-    await this.prisma.$transaction(async (tx) => {
-      await operation(tx, await lockOrder(tx, organizationId, orderId));
-      await recalculateOrder(tx, orderId);
-    });
+    // A devolução pelo provedor é uma chamada de rede dentro da transação: o prazo é maior.
+    await this.prisma.$transaction(
+      async (tx) => {
+        await operation(tx, await lockOrder(tx, organizationId, orderId));
+        await recalculateOrder(tx, orderId);
+      },
+      { timeout: 20_000 },
+    );
     return this.reader.get(orderId);
   }
 

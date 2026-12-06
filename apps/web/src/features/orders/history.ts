@@ -83,6 +83,12 @@ export function describeEvent(event: OrderEventDto, currency: string): string {
       return data.paid === 'keep'
         ? `Pedido cancelado, valor pago mantido: ${data.reason}`
         : 'Pedido cancelado';
+    case 'order.returned':
+      return `Devolução do cliente: ${quantities(data)}${
+        data.refundedMinor && data.refundedMinor !== '0'
+          ? `, com estorno de ${amount(data.refundedMinor)}`
+          : ''
+      }`;
     case 'payment.recorded':
       return `Pagamento de ${amount(data.amountMinor)} (${
         paymentMethodLabels[data.method ?? 'other']

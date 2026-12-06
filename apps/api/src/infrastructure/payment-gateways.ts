@@ -151,6 +151,28 @@ export class MercadoPagoApi {
     };
   }
 
+  /** Devolve ao cliente, no próprio meio de pagamento. A mesma chave devolve uma vez só. */
+  async refund(
+    accessToken: string,
+    paymentId: string,
+    amountMinor: bigint,
+    idempotencyKey: string,
+  ): Promise<void> {
+    await call<unknown>(
+      'O Mercado Pago',
+      `https://api.mercadopago.com/v1/payments/${encodeURIComponent(paymentId)}/refunds`,
+      {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${accessToken}`,
+          'content-type': 'application/json',
+          'x-idempotency-key': idempotencyKey,
+        },
+        body: JSON.stringify({ amount: Number(amountMinor) / 100 }),
+      },
+    );
+  }
+
   private async token(grant: Record<string, string>): Promise<MercadoPagoTokens> {
     const raw = await call<{
       access_token: string;

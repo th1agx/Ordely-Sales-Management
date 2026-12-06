@@ -299,7 +299,7 @@ function PaymentRow({
         <div className="mt-1 flex justify-end gap-1">
           {payment.refundableMinor !== '0' ? (
             <Button size="sm" onClick={onRefund}>
-              Estornar
+              {payment.refundVia ? 'Devolver ao cliente' : 'Estornar'}
             </Button>
           ) : null}
           {deletable ? (

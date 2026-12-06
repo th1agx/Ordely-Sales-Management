@@ -245,9 +245,10 @@ O status operacional é **derivado** das quantidades. Só `Rascunho` e `Cancelad
 
 **Cancelamento**
 
-- **[DECIDIDO]** Só é possível cancelar um pedido sem unidades entregues.
+- **[DECIDIDO]** Pedido com unidades entregues só se cancela como **devolução do cliente** (06/12/2026): as entregas são desfeitas, o valor pago é estornado ou retido, e as unidades seguem o destino escolhido (sobra ou baixa com motivo). **Devolução parcial** (06/12/2026): o vendedor escolhe quantas unidades de cada item entregue voltaram; elas saem do pedido (que fica menor, e o item some se voltou inteiro), as entregas perdem essas unidades, o valor devolvido em dinheiro é escolhido (no mínimo o que o pedido novo exige) e as unidades seguem o destino escolhido (sobra ou baixa com motivo). Devolver tudo é a devolução do pedido inteiro.
 - **[DECIDIDO]** Ao cancelar, as alocações são desfeitas e as unidades viram sobras.
 - **[DECIDIDO]** Se o pedido cancelado tem saldo pago, o sistema exige uma decisão: estornar (registrar estorno) ou manter o valor como pago e anotar o motivo. Não existe crédito de cliente no MVP.
+- **[DECIDIDO]** (06/12/2026) Ao cancelar, o vendedor também escolhe o destino das unidades já compradas para o pedido: voltam como sobra (padrão) ou dão baixa com motivo (§6.15).
 - **[ABERTO · recomendação]** Devolução depois da entrega. **Recomendação:** fora do MVP. Se o uso mostrar que é comum, criar "devolução" como operação do pedido que desfaz a entrega e a alocação.
 
 ### 6.5 Lista de compras (ciclos)
@@ -480,6 +481,7 @@ A alocação é o ponto em que inconsistências quantitativas surgiriam. Por iss
 - **Quando vale.** Só para pedido **confirmado**, em **reais**, com saldo de pelo menos **R$ 1,00** (o mínimo dos provedores). O link cobra o saldo ou um valor menor escolhido na criação (o sinal), nunca mais que o saldo do momento. Pedido quitado, cancelado ou de volta a rascunho mostra o motivo no lugar do botão.
 - **O que o cliente vê.** O nome e o logo da loja, o número do pedido, o primeiro nome do cliente, os itens com o total de cada um, desconto, total, já pago e saldo. Nunca custo, lucro, observações ou outros pedidos.
 - **A baixa.** O aviso do provedor só vale depois de a Ordely conferir o pagamento no próprio provedor (no Mercado Pago, a consulta com a conta da loja; na InfinitePay, a verificação do pagamento). O pagamento entra com a forma informada (Pix, cartão), a observação "Pago pelo link" e quem criou o link como autor; o aviso repetido não duplica. Um estorno feito no Mercado Pago entra como estorno no pedido. Se o pedido foi cancelado ou o valor não cabe mais no saldo, o pagamento não é aplicado: fica no histórico, num aviso no topo do pedido (valor, provedor e código do pagamento) e num e-mail aos Proprietários, uma vez por pagamento, mesmo que o provedor repita o aviso. Depois de devolver ou acertar com o cliente, quem registra pagamentos marca o aviso como resolvido, e isso também entra no histórico (05/12/2026).
+- **Devolver ao cliente.** (06/12/2026) Num pagamento recebido pelo link do Mercado Pago, o botão do pagamento é **Devolver ao cliente**: a Ordely pede o estorno ao Mercado Pago com a conta da loja, o dinheiro volta ao cliente no mesmo meio em que ele pagou e o estorno entra no pedido. Se o Mercado Pago recusar, nada é registrado e a tela mostra o motivo. A mesma folha pergunta se o pedido **continua ou é cancelado** (só pedido confirmado e sem unidade entregue) e, ao cancelar, o que acontece com as unidades já compradas para ele: **voltam ao estoque** como sobra para outros pedidos ou **dão baixa** (perda), com motivo obrigatório. Cancelar um pedido com pagamento pelo link e escolher estornar devolve esses pagamentos pelo Mercado Pago; pagamentos de outras formas continuam só registrados, e o dinheiro o vendedor devolve por conta própria. Pagamento da InfinitePay segue só registrado, porque ela não oferece estorno por API.
 - **Plano.** Recurso dos planos pagos (seção 6.12).
 
 ---

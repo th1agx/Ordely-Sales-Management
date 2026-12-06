@@ -7,6 +7,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Actions } from '@/components/ui/actions';
 import { Button } from '@/components/ui/button';
+import { FinancialIndicator, FulfillmentIndicator } from '@/components/ui/status-indicator';
 import { ProductPhoto } from '@/components/ui/product-photo';
 import { ListSkeleton } from '@/components/ui/record-list';
 import { orderResultKey, resultsApi } from '@/features/results/api';
@@ -100,6 +101,10 @@ function Rail({ order, onClose }: { order: OrderDto; onClose: () => void }) {
         ]
           .filter(Boolean)
           .join(' · ')}
+      </p>
+      <p className="mb-3 flex flex-wrap items-center gap-2">
+        <FulfillmentIndicator status={order.fulfillmentStatus} />
+        <FinancialIndicator status={order.financialStatus} />
       </p>
       <Actions actions={actions} />
 

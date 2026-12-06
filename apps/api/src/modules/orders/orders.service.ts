@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { HttpException, HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   CancelOrderInput,
+  ReturnOrderInput,
   ExternalInfoDto,
   OrderData,
   OrderDto,
@@ -23,8 +24,9 @@ import { AllocationLedger } from '../fulfillment/ledger.js';
 import { PlansService } from '../plans/plans.service.js';
 import { AuditLog } from '../platform/audit-log.service.js';
 import { conflict } from './errors.js';
-import { customerSelect, refundableOf, summaryItems, toSummary } from './mappers.js';
+import { customerSelect, providerOf, refundableOf, summaryItems, toSummary } from './mappers.js';
 import { insertPayment } from './payments.service.js';
+import { ProviderRefunds } from './provider-refunds.js';
 import { OrdersReader } from './reader.js';
 import { type LockedOrder, type Transaction, lockOrder, recalculateOrder } from './transaction.js';
 
@@ -71,6 +73,7 @@ export class OrdersService {
     private readonly reader: OrdersReader,
     private readonly ledger: AllocationLedger,
     private readonly plans: PlansService,
+    private readonly providerRefunds: ProviderRefunds,
   ) {}
 
   async list(query: OrderQuery): Promise<{ items: OrderSummaryDto[]; nextCursor: number | null }> {
@@ -374,59 +377,248 @@ export class OrdersService {
 
   async cancel(id: string, input: CancelOrderInput): Promise<OrderDto> {
     const { organizationId, userId } = this.tenant.require();
-    await this.prisma.$transaction(async (tx) => {
-      await this.ledger.lock(tx);
-      const order = await lockOrder(tx, organizationId, id);
-      if (order.lifecycle === 'cancelled') throw conflict('ORDER_CANCELLED');
-      if (order.items.some((item) => item.deliveredQuantity > 0)) {
-        throw conflict('ORDER_HAS_DELIVERIES');
-      }
-      if (order.paidMinor > 0n && !input.paid) throw conflict('CANCEL_NEEDS_DECISION');
+    await this.prisma.$transaction(
+      async (tx) => {
+        await this.ledger.lock(tx);
+        const order = await lockOrder(tx, organizationId, id);
+        if (order.lifecycle === 'cancelled') throw conflict('ORDER_CANCELLED');
+        const delivered = order.items.reduce((sum, item) => sum + item.deliveredQuantity, 0);
+        if (delivered > 0 && !input.returned) throw conflict('ORDER_HAS_DELIVERIES');
+        // O cliente devolveu o que recebeu: as unidades voltam para a loja, ainda compradas para o
+        // pedido, e seguem o destino escolhido abaixo (sobra ou baixa).
+        if (delivered > 0) {
+          const active = await tx.delivery.findMany({
+            where: { orderId: id, revertedAt: null },
+            include: { items: true },
+          });
+          for (const delivery of active) {
+            for (const line of delivery.items) {
+              await tx.orderItem.update({
+                where: { id: line.orderItemId },
+                data: { deliveredQuantity: { decrement: line.quantity } },
+              });
+            }
+            await tx.delivery.update({
+              where: { id: delivery.id },
+              data: { revertedAt: new Date(), revertedById: userId },
+            });
+          }
+        }
+        if (order.paidMinor > 0n && !input.paid) throw conflict('CANCEL_NEEDS_DECISION');
 
-      let refundedMinor = 0n;
-      if (input.paid === 'refund') {
-        for (const payment of order.payments) {
+        let refundedMinor = 0n;
+        if (input.paid === 'refund') {
+          for (const payment of order.payments) {
+            const rest = refundableOf(payment, order.payments);
+            if (rest <= 0n) continue;
+            // O que entrou pelo link volta ao cliente no provedor, antes de entrar nas contas.
+            if (input.viaProvider && providerOf(payment)) {
+              await this.providerRefunds.refund(payment, rest, `cancel:${payment.id}`);
+            }
+            refundedMinor += rest;
+            await tx.payment.create({
+              data: {
+                organizationId,
+                orderId: id,
+                amountMinor: -rest,
+                currency: order.currency,
+                method: payment.method,
+                paidAt: new Date(),
+                refundOfPaymentId: payment.id,
+                idempotencyKey: `cancel:${payment.id}`,
+                recordedById: userId,
+                notes: 'Estorno do cancelamento',
+              },
+            });
+          }
+        }
+        // As unidades compradas para o pedido viram sobra, com o custo de origem. Se não voltam ao
+        // estoque (estragaram, o cliente ficou com elas), saem dele com uma baixa.
+        let writtenOff = 0;
+        for (const item of order.items) {
+          if (item.allocatedQuantity === 0) continue;
+          const released = await this.ledger.releaseFromItem(tx, item.id, item.allocatedQuantity);
+          if (input.stock !== 'writeoff') continue;
+          for (const { lineId, quantity } of released) {
+            await tx.writeOff.create({
+              data: {
+                organizationId,
+                purchaseLineId: lineId,
+                quantity,
+                reason: `Pedido #${order.number} cancelado: ${input.reason}`,
+                recordedById: userId,
+              },
+            });
+            await tx.purchaseLine.update({
+              where: { id: lineId },
+              data: { writtenOffQuantity: { increment: quantity } },
+            });
+            writtenOff += quantity;
+          }
+        }
+        await tx.orderItem.updateMany({ where: { orderId: id }, data: { purchaseCycleId: null } });
+        await tx.order.update({
+          where: { id },
+          data: {
+            lifecycle: 'cancelled',
+            cancelledAt: new Date(),
+            cancellationReason: input.reason ?? null,
+          },
+        });
+        await recalculateOrder(tx, id);
+        await this.record(tx, id, 'order.cancelled', {
+          paid: order.paidMinor > 0n ? input.paid! : null,
+          refundedMinor: String(refundedMinor),
+          viaProvider: input.viaProvider === true,
+          stock: writtenOff > 0 ? 'writeoff' : 'return',
+          writtenOff,
+          returnedUnits: delivered,
+          reason: input.reason ?? null,
+        });
+      },
+      { timeout: 20_000 },
+    );
+    return this.get(id);
+  }
+
+  /**
+   * O cliente devolve parte do que recebeu: as unidades saem do pedido (que fica menor), o valor
+   * pode voltar e as unidades seguem para a sobra ou saem do estoque com uma baixa.
+   */
+  async giveBack(id: string, input: ReturnOrderInput): Promise<OrderDto> {
+    const { organizationId, userId } = this.tenant.require();
+    await this.prisma.$transaction(
+      async (tx) => {
+        await this.ledger.lock(tx);
+        const order = await lockOrder(tx, organizationId, id);
+        if (order.lifecycle !== 'confirmed') throw conflict('ORDER_NOT_CONFIRMED');
+        const wanted = new Map<string, number>();
+        for (const { itemId, quantity } of input.items) {
+          wanted.set(itemId, (wanted.get(itemId) ?? 0) + quantity);
+        }
+        for (const [itemId, quantity] of wanted) {
+          const item = order.items.find((line) => line.id === itemId);
+          if (!item) throw new NotFoundException();
+          if (quantity > item.deliveredQuantity) throw conflict('RETURN_TOO_MANY');
+        }
+        if (order.items.every((item) => (wanted.get(item.id) ?? 0) >= item.quantity)) {
+          throw conflict('RETURN_ALL_USE_CANCEL');
+        }
+
+        // Devolve o dinheiro, do pagamento mais recente ao mais antigo.
+        let toRefund = BigInt(input.refundMinor);
+        let refundedMinor = 0n;
+        const payments = [...order.payments]
+          .filter((payment) => payment.refundOfPaymentId === null)
+          .sort((a, b) => b.paidAt.getTime() - a.paidAt.getTime());
+        for (const payment of payments) {
+          if (toRefund <= 0n) break;
           const rest = refundableOf(payment, order.payments);
-          if (rest <= 0n) continue;
-          refundedMinor += rest;
+          const amount = rest < toRefund ? rest : toRefund;
+          if (amount <= 0n) continue;
+          const key = `return:${payment.id}:${rest}`;
+          if (input.viaProvider && providerOf(payment)) {
+            await this.providerRefunds.refund(payment, amount, key);
+          }
           await tx.payment.create({
             data: {
               organizationId,
               orderId: id,
-              amountMinor: -rest,
+              amountMinor: -amount,
               currency: order.currency,
               method: payment.method,
               paidAt: new Date(),
               refundOfPaymentId: payment.id,
-              idempotencyKey: `cancel:${payment.id}`,
+              idempotencyKey: key,
               recordedById: userId,
-              notes: 'Estorno do cancelamento',
+              notes: 'Estorno de devolução',
             },
           });
+          toRefund -= amount;
+          refundedMinor += amount;
         }
-      }
-      // As unidades compradas para o pedido viram sobra, com o custo de origem.
-      for (const item of order.items) {
-        if (item.allocatedQuantity > 0) {
-          await this.ledger.releaseFromItem(tx, item.id, item.allocatedQuantity);
+        if (toRefund > 0n) throw conflict('RETURN_REFUND_TOO_MUCH');
+
+        // As entregas perdem as unidades devolvidas, da mais nova para a mais antiga.
+        const deliveries = await tx.delivery.findMany({
+          where: { orderId: id, revertedAt: null },
+          include: { items: true },
+          orderBy: { deliveredAt: 'desc' },
+        });
+        const summary: { itemId: string; quantity: number; name: string }[] = [];
+        let writtenOff = 0;
+        for (const [itemId, quantity] of wanted) {
+          const item = order.items.find((line) => line.id === itemId)!;
+          let left = quantity;
+          for (const delivery of deliveries) {
+            for (const line of delivery.items.filter((row) => row.orderItemId === itemId)) {
+              if (left === 0) break;
+              const take = Math.min(left, line.quantity);
+              left -= take;
+              if (take === line.quantity) {
+                await tx.deliveryItem.delete({ where: { id: line.id } });
+              } else {
+                await tx.deliveryItem.update({
+                  where: { id: line.id },
+                  data: { quantity: { decrement: take } },
+                });
+              }
+              line.quantity -= take;
+            }
+          }
+          await tx.orderItem.update({
+            where: { id: itemId },
+            data: { deliveredQuantity: { decrement: quantity } },
+          });
+          const released = await this.ledger.releaseFromItem(tx, itemId, quantity);
+          if (input.stock === 'writeoff') {
+            for (const { lineId, quantity: units } of released) {
+              await tx.writeOff.create({
+                data: {
+                  organizationId,
+                  purchaseLineId: lineId,
+                  quantity: units,
+                  reason: `Pedido #${order.number} devolvido: ${input.reason}`,
+                  recordedById: userId,
+                },
+              });
+              await tx.purchaseLine.update({
+                where: { id: lineId },
+                data: { writtenOffQuantity: { increment: units } },
+              });
+              writtenOff += units;
+            }
+          }
+          if (quantity === item.quantity) {
+            await tx.orderItem.delete({ where: { id: itemId } });
+          } else {
+            await tx.orderItem.update({
+              where: { id: itemId },
+              data: { quantity: { decrement: quantity } },
+            });
+          }
+          summary.push({ itemId, quantity, name: item.productName });
         }
-      }
-      await tx.orderItem.updateMany({ where: { orderId: id }, data: { purchaseCycleId: null } });
-      await tx.order.update({
-        where: { id },
-        data: {
-          lifecycle: 'cancelled',
-          cancelledAt: new Date(),
-          cancellationReason: input.reason ?? null,
-        },
-      });
-      await recalculateOrder(tx, id);
-      await this.record(tx, id, 'order.cancelled', {
-        paid: order.paidMinor > 0n ? input.paid! : null,
-        refundedMinor: String(refundedMinor),
-        reason: input.reason ?? null,
-      });
-    });
+        // Entrega que ficou sem unidades vira registro de entrega desfeita.
+        for (const delivery of deliveries) {
+          if (delivery.items.some((row) => row.quantity > 0)) continue;
+          await tx.delivery.update({
+            where: { id: delivery.id },
+            data: { revertedAt: new Date(), revertedById: userId },
+          });
+        }
+        await recalculateOrder(tx, id);
+        await this.record(tx, id, 'order.returned', {
+          items: summary.map(({ quantity, name }) => ({ quantity, name })),
+          refundedMinor: String(refundedMinor),
+          viaProvider: input.viaProvider === true,
+          stock: writtenOff > 0 ? 'writeoff' : 'return',
+          writtenOff,
+          reason: input.reason ?? null,
+        });
+      },
+      { timeout: 20_000 },
+    );
     return this.get(id);
   }
 

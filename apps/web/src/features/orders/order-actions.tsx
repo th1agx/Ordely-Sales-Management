@@ -1,6 +1,6 @@
 'use client';
 
-import type { OrderDto } from '@ordely/contracts';
+import type { OrderDto, PaymentDto } from '@ordely/contracts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 import type { Action } from '@/components/ui/actions';
@@ -11,11 +11,12 @@ import { DeliverySheet, waitingDelivery } from './delivery';
 import { amountIn, balanceOf } from './labels';
 import { linkAvailable } from './payment-link';
 import { PaymentLinkSheet } from './payment-link-sheet';
-import { CancelSheet, PaymentSheet } from './payment-sheets';
+import { CancelSheet, PartialReturnSheet, PaymentSheet, RefundSheet } from './payment-sheets';
 import { orderSummaryText, whatsappUrl } from './share';
 import { ShareSheet } from './share-sheet';
 
-type Panel = 'payment' | 'link' | 'share' | 'cancel' | 'delivery' | null;
+type Panel =
+  'payment' | 'link' | 'share' | 'cancel' | 'partial' | 'delivery' | { refund: PaymentDto } | null;
 
 /** Atualiza as telas depois de uma mudança no pedido. */
 export function useApplyOrder() {
@@ -61,6 +62,10 @@ export function useOrderActions(order: OrderDto, extra: Action[] = []) {
     order.lifecycle === 'confirmed' &&
     order.items.some((item) => waitingDelivery(item) > 0);
   const phone = order.customer.whatsapp ?? order.customer.phone;
+  // O pagamento mais recente que ainda tem valor a devolver.
+  const refundable = [...order.payments]
+    .reverse()
+    .find((payment) => payment.refundOfPaymentId === null && payment.refundableMinor !== '0');
 
   const actions: (Action | false)[] = [
     draft &&
@@ -82,6 +87,12 @@ export function useOrderActions(order: OrderDto, extra: Action[] = []) {
         onSelect: () => setPanel('payment'),
       },
     selling &&
+      !draft &&
+      !!refundable && {
+        label: refundable.refundVia ? 'Devolver ao cliente' : 'Estornar pagamento',
+        onSelect: () => setPanel({ refund: refundable }),
+      },
+    selling &&
       hasFeature('paymentLink') &&
       linkAvailable(order) && { label: 'Link de pagamento', onSelect: () => setPanel('link') },
     !!phone && { label: 'WhatsApp', href: whatsappUrl(phone, ''), external: true },
@@ -89,10 +100,12 @@ export function useOrderActions(order: OrderDto, extra: Action[] = []) {
     selling && { label: 'Duplicar', href: `/pedidos/novo?copiar=${order.id}` },
     ...extra,
     !cancelled && selling && { label: 'Editar', href: `/pedidos/${order.number}/editar` },
+    anyDelivered &&
+      !cancelled &&
+      selling && { label: 'Devolução de alguns itens', onSelect: () => setPanel('partial') },
     !cancelled &&
-      selling &&
-      !anyDelivered && {
-        label: 'Cancelar pedido',
+      selling && {
+        label: anyDelivered ? 'Devolução do pedido inteiro' : 'Cancelar pedido',
         danger: true,
         onSelect: () => setPanel('cancel'),
       },
@@ -101,8 +114,14 @@ export function useOrderActions(order: OrderDto, extra: Action[] = []) {
   const sheets: ReactNode = (
     <>
       {panel === 'payment' ? <PaymentSheet order={order} onClose={close} onSaved={apply} /> : null}
+      {panel !== null && typeof panel === 'object' ? (
+        <RefundSheet order={order} payment={panel.refund} onClose={close} onSaved={apply} />
+      ) : null}
       {panel === 'link' ? <PaymentLinkSheet order={order} onClose={close} /> : null}
       {panel === 'cancel' ? <CancelSheet order={order} onClose={close} onSaved={apply} /> : null}
+      {panel === 'partial' ? (
+        <PartialReturnSheet order={order} onClose={close} onSaved={apply} />
+      ) : null}
       {panel === 'delivery' ? (
         <DeliverySheet order={order} onClose={close} onSaved={apply} />
       ) : null}

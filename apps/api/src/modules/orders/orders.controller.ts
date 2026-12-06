@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import {
   type CancelOrderInput,
+  type ReturnOrderInput,
   type DeliveryInput,
   type ReleaseInput,
   type OrderData,
@@ -23,6 +24,7 @@ import {
   type PaymentInput,
   type RefundInput,
   cancelOrderSchema,
+  returnOrderSchema,
   deliveryInputSchema,
   releaseSchema,
   orderInputSchema,
@@ -119,6 +121,16 @@ export class OrdersController {
     @Body(new ZodPipe(cancelOrderSchema)) input: CancelOrderInput,
   ) {
     return this.orders.cancel(id, input);
+  }
+
+  @Requires('sales.write')
+  @Post(':orderId/returns')
+  @HttpCode(HttpStatus.OK)
+  giveBack(
+    @Param('orderId', resourceId) id: string,
+    @Body(new ZodPipe(returnOrderSchema)) input: ReturnOrderInput,
+  ) {
+    return this.orders.giveBack(id, input);
   }
 
   @Requires('sales.write')
