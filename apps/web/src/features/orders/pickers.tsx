@@ -1,7 +1,7 @@
 'use client';
 
 import type { CustomerDto, ProductDto } from '@ordely/contracts';
-import { hideDocument } from '@ordely/domain';
+import { addressLines, hideDocument } from '@ordely/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Combobox } from '@/components/ui/combobox';
@@ -172,7 +172,13 @@ export function CustomerContact({ id }: { id: string }) {
     phone ? formatPhone(phone) : 'Sem WhatsApp',
     data.document ? hideDocument(data.document) : 'Sem documento',
   ].join(' · ');
-  return <span className="block truncate text-[13px] text-text-muted">{text}</span>;
+  const address = addressLines({ ...data, number: data.streetNumber });
+  return (
+    <span className="block text-[13px] text-text-muted">
+      <span className="block truncate">{text}</span>
+      {address.length > 0 ? <span className="block">{address.join(', ')}</span> : null}
+    </span>
+  );
 }
 
 /** Abre a ficha do cliente do pedido para corrigir os dados sem sair da tela. */

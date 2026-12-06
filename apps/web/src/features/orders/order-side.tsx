@@ -1,7 +1,7 @@
 'use client';
 
 import type { OrderDto } from '@ordely/contracts';
-import { hideDocument } from '@ordely/domain';
+import { addressLines, hideDocument } from '@ordely/domain';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Panel } from '@/components/page-header';
@@ -28,6 +28,9 @@ export function OrderCustomer({ order }: { order: OrderDto }) {
   });
   const amount = amountIn(order.currency);
   const phone = customer.data?.whatsapp ?? customer.data?.phone;
+  const lines = customer.data
+    ? addressLines({ ...customer.data, number: customer.data.streetNumber })
+    : [];
   const others = open.data?.items.filter((other) => other.id !== order.id) ?? [];
 
   return (
@@ -42,7 +45,16 @@ export function OrderCustomer({ order }: { order: OrderDto }) {
           ],
           ['WhatsApp', phone ? formatPhone(phone) : '–'],
           ['Documento', customer.data?.document ? hideDocument(customer.data.document) : '–'],
-          ['Endereço', customer.data?.address ?? '–'],
+          [
+            'Endereço',
+            lines.length > 0
+              ? lines.map((line) => (
+                  <span key={line} className="block">
+                    {line}
+                  </span>
+                ))
+              : '–',
+          ],
           [
             'Deve ao todo',
             <span key="owes" className="font-mono">

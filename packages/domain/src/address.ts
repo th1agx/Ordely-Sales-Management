@@ -30,3 +30,22 @@ export function composeAddress(parts: AddressParts): string | null {
   const text = [line, clean(parts.district), place, postal].filter(Boolean).join(', ');
   return text || null;
 }
+
+/**
+ * O endereço em linhas, para telas com espaço: rua com número e complemento, bairro, cidade com
+ * UF e CEP. Sem partes (cadastro antigo), devolve a linha de texto que existia.
+ */
+export function addressLines(
+  parts: AddressParts & { address?: string | null | undefined },
+): string[] {
+  const clean = (value: string | null | undefined) => value?.trim() || '';
+  const street = [clean(parts.street), clean(parts.number)].filter(Boolean).join(', ');
+  const lines = [
+    [street, clean(parts.complement)].filter(Boolean).join(' - '),
+    clean(parts.district),
+    [clean(parts.city), clean(parts.state).toUpperCase()].filter(Boolean).join(' - '),
+    clean(parts.postalCode) ? `CEP ${maskPostalCode(clean(parts.postalCode))}` : '',
+  ].filter(Boolean);
+  if (lines.length > 0) return lines;
+  return clean(parts.address) ? [clean(parts.address)] : [];
+}

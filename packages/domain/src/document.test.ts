@@ -8,7 +8,7 @@ import {
   maskPhone,
   normalizeDocument,
 } from './document.js';
-import { composeAddress, isCompletePostalCode, maskPostalCode } from './address.js';
+import { addressLines, composeAddress, isCompletePostalCode, maskPostalCode } from './address.js';
 
 describe('isValidDocument', () => {
   it.each([
@@ -111,5 +111,26 @@ describe('hideDocument', () => {
   it('hides the start and the check digits', () => {
     expect(hideDocument('52998224725')).toBe('***.982.247-**');
     expect(hideDocument('11222333000181')).toBe('**.222.333/0001-**');
+  });
+});
+
+describe('addressLines', () => {
+  it('splits the address into lines', () => {
+    expect(
+      addressLines({
+        postalCode: '30110000',
+        street: 'Rua das Flores',
+        number: '120',
+        complement: 'apto 3',
+        district: 'Centro',
+        city: 'Belo Horizonte',
+        state: 'mg',
+      }),
+    ).toEqual(['Rua das Flores, 120 - apto 3', 'Centro', 'Belo Horizonte - MG', 'CEP 30110-000']);
+  });
+
+  it('falls back to the old one-line address, or to nothing', () => {
+    expect(addressLines({ address: 'Rua Velha, 1' })).toEqual(['Rua Velha, 1']);
+    expect(addressLines({})).toEqual([]);
   });
 });
