@@ -156,6 +156,25 @@ export function ProductPicker({
   );
 }
 
+/**
+ * O WhatsApp (ou o telefone) e o documento escondido do cliente escolhido, para conferir que é
+ * a pessoa certa. A ficha vem do cache quando o cliente acabou de ser escolhido ou editado.
+ */
+export function CustomerContact({ id }: { id: string }) {
+  const customer = useQuery({
+    queryKey: ['customers', 'one', id],
+    queryFn: () => customersApi.get(id),
+  });
+  const data = customer.data;
+  if (!data) return null;
+  const phone = data.whatsapp ?? data.phone;
+  const text = [
+    phone ? formatPhone(phone) : 'Sem WhatsApp',
+    data.document ? hideDocument(data.document) : 'Sem documento',
+  ].join(' · ');
+  return <span className="block truncate text-[13px] text-text-muted">{text}</span>;
+}
+
 /** Abre a ficha do cliente do pedido para corrigir os dados sem sair da tela. */
 export function CustomerSheet({
   id,

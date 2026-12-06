@@ -33,7 +33,13 @@ import {
   totalsOf,
 } from './form-values';
 import { acceptedMethods, amountIn, asCurrency } from './labels';
-import { CustomerPicker, CustomerSheet, ProductPicker, ProductSheet } from './pickers';
+import {
+  CustomerContact,
+  CustomerPicker,
+  CustomerSheet,
+  ProductPicker,
+  ProductSheet,
+} from './pickers';
 
 const errorMessage = (error: Error) =>
   error instanceof ApiError ? (error.fields[0]?.message ?? error.message) : error.message;
@@ -282,7 +288,10 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
           {customer ? (
             <div className="flex min-h-12 items-center justify-between gap-3">
               <span className="flex min-w-0 items-center gap-1">
-                <span className="truncate text-[16px] font-medium">{customer.name}</span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[16px] font-medium">{customer.name}</span>
+                  <CustomerContact id={customer.id} />
+                </span>
                 <Button
                   size="icon"
                   variant="ghost"

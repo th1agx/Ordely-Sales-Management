@@ -17,3 +17,9 @@ coverage
 .vercel
 .obsidian/
 graphify-out/
+
+# Skills instaladas para os assistentes: ferramentas locais, não código do app.
+# O graphify fica no repositório porque as instruções do projeto dependem dele.
+.agents/
+.claude/skills/*
+!.claude/skills/graphify/
