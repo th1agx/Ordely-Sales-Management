@@ -22,7 +22,10 @@ export function SettingsHeader() {
   return (
     <>
       <PageHeader title={messages.nav.settings} description={organization.name} />
-      <nav aria-label="Configurações" className="mb-5 flex gap-5 border-b border-border">
+      <nav
+        aria-label="Configurações"
+        className="mb-6 flex gap-5 overflow-x-auto border-b border-border"
+      >
         {tabs.map((tab) => {
           const active = pathname === tab.href;
           return (
@@ -30,7 +33,7 @@ export function SettingsHeader() {
               key={tab.href}
               href={tab.href}
               aria-current={active ? 'page' : undefined}
-              className={`flex h-11 items-center border-b-2 px-0.5 text-[14px] md:h-10 ${
+              className={`flex h-11 shrink-0 items-center border-b-2 px-0.5 text-[14px] transition-colors md:h-10 ${
                 active
                   ? 'border-accent font-semibold text-text'
                   : 'border-transparent text-text-muted hover:text-text'

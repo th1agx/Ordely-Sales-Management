@@ -33,6 +33,7 @@ test('mostra o custo e o lucro do estimado ao realizado, com despesas e taxas', 
   await expectAccessible(page, 'pedido com custo incompleto');
 
   await page.goto('/configuracoes');
+  await page.getByRole('button', { name: /^Integrações e taxas/ }).click();
   await page.getByLabel('Taxa de USD em BRL').fill('5,00');
   await page.getByRole('listitem').filter({ hasText: '1 USD' }).getByRole('button').click();
   await expect(page.getByText('Taxa salva.')).toBeVisible();

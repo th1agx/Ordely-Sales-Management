@@ -299,7 +299,6 @@ describe.skipIf(!databaseUrl)('orders', () => {
 
   it('takes back part of what was delivered and refunds it', async () => {
     const order = await create({ items: [item(fone, 3, '1000'), item(relogio, 1, '500')] });
-    await post(`/${order.id}/confirm`).expect(200);
     await pay(order, '3500').expect(201);
     const [first] = itemsOf(order);
     await context.prisma.orderItem.update({

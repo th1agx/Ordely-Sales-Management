@@ -45,6 +45,10 @@ const bodies: Record<string, object> = {
     providerPaymentId: '1',
   },
   'POST /api/v1/orders/:orderId/items/:itemId/release': { quantity: 1 },
+  'POST /api/v1/orders/:orderId/returns': {
+    items: [{ itemId: '00000000-0000-7000-8000-000000000000', quantity: 1 }],
+    refundMinor: '0',
+  },
   'POST /api/v1/purchase-cycles/:cycleId/orders': {
     orderIds: ['019a0000-0000-7000-8000-000000000000'],
   },

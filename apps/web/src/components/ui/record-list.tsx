@@ -20,26 +20,34 @@ export function RecordList<Row extends { id: string }>({
   rows: Row[];
   /** A primeira coluna é o nome, e é o botão que abre a linha pelo teclado. */
   columns: Column<Row>[];
-  summary: (row: Row) => { title: ReactNode; value?: ReactNode; meta: ReactNode };
+  summary: (row: Row) => {
+    title: ReactNode;
+    value?: ReactNode;
+    meta: ReactNode;
+    visual?: ReactNode;
+  };
   onOpen: (row: Row) => void;
 }) {
   return (
     <div className="border-y border-border">
       <ul aria-label={label} className="divide-y divide-border md:hidden">
         {rows.map((row) => {
-          const { title, value, meta } = summary(row);
+          const { title, value, meta, visual } = summary(row);
           return (
             <li key={row.id}>
               <button
                 type="button"
                 onClick={() => onOpen(row)}
-                className="flex min-h-16 w-full flex-col justify-center gap-1 py-2.5 text-left active:bg-surface-subtle"
+                className="flex min-h-16 w-full items-center gap-3 px-2 py-2.5 text-left transition-colors hover:bg-surface-subtle active:bg-surface-subtle"
               >
-                <span className="flex w-full items-baseline justify-between gap-3">
-                  <span className="min-w-0 truncate text-[15px] font-semibold">{title}</span>
-                  {value ? <span className="shrink-0 font-mono text-[13px]">{value}</span> : null}
+                {visual}
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="flex w-full items-baseline justify-between gap-3">
+                    <span className="min-w-0 truncate text-[15px] font-semibold">{title}</span>
+                    {value ? <span className="shrink-0 font-mono text-[13px]">{value}</span> : null}
+                  </span>
+                  <span className="w-full truncate text-xs text-text-muted">{meta}</span>
                 </span>
-                <span className="w-full truncate text-xs text-text-muted">{meta}</span>
               </button>
             </li>
           );
@@ -67,7 +75,7 @@ export function RecordList<Row extends { id: string }>({
             <tr
               key={row.id}
               onClick={() => onOpen(row)}
-              className="cursor-pointer hover:bg-surface-subtle"
+              className="cursor-pointer transition-colors hover:bg-surface-subtle focus-within:bg-surface-subtle"
             >
               {columns.map((column, index) => (
                 <td
@@ -77,7 +85,14 @@ export function RecordList<Row extends { id: string }>({
                   }`}
                 >
                   {index === 0 ? (
-                    <button type="button" className="max-w-full truncate text-left font-medium">
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onOpen(row);
+                      }}
+                      className="max-w-full truncate text-left font-medium"
+                    >
                       {column.cell(row)}
                     </button>
                   ) : (

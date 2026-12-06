@@ -100,7 +100,7 @@ function Create({ order }: { order: OrderDto }) {
           O dinheiro do link cai direto na conta do Mercado Pago ou da InfinitePay da loja.
         </p>
         {can('organization.own') ? (
-          <Link href="/configuracoes" className={buttonClass('primary')}>
+          <Link href="/configuracoes?area=integracoes" className={buttonClass('primary')}>
             Conectar nas configurações
           </Link>
         ) : (
@@ -148,7 +148,10 @@ function Create({ order }: { order: OrderDto }) {
               </button>
             ))}
           </div>
-          <Field label="Valor do sinal" hint={`De ${amount(MIN_LINK_AMOUNT_MINOR)} até ${amount(balance)}.`}>
+          <Field
+            label="Valor do sinal"
+            hint={`De ${amount(MIN_LINK_AMOUNT_MINOR)} até ${amount(balance)}.`}
+          >
             <MoneyInput
               label="Valor do sinal"
               currency={asCurrency(order.currency)}

@@ -44,7 +44,15 @@ export function useSearchShortcut() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
-      if (event.key !== '/' || target.closest('input, textarea, select, [role="dialog"]')) return;
+      if (
+        event.key !== '/' ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        target.isContentEditable ||
+        target.closest('input, textarea, select, [role="dialog"]')
+      )
+        return;
       event.preventDefault();
       ref.current?.focus();
     };

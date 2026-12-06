@@ -21,7 +21,7 @@ test('o site envia um pedido com a chave da loja, que chega como rascunho', asyn
   };
   const sheet = page.getByRole('dialog');
 
-  await page.goto('/configuracoes');
+  await page.goto('/configuracoes?area=integracoes');
   await expect(page.getByText('Nenhuma chave ainda.')).toBeVisible();
   await expectAccessible(page, 'configurações com a seção de pedidos do site');
   await page.getByRole('button', { name: 'Criar chave' }).click();
@@ -76,7 +76,7 @@ test('o site envia um pedido com a chave da loja, que chega como rascunho', asyn
   expect(list.items).toHaveLength(1);
 
   // Revogada, a chave deixa de valer na hora.
-  await page.goto('/configuracoes');
+  await page.goto('/configuracoes?area=integracoes');
   await expect(page.getByText(/usada em/)).toBeVisible();
   await page.getByRole('button', { name: 'Revogar a chave Loja virtual' }).click();
   await confirmAction(page, 'Revogar chave');

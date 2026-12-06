@@ -36,6 +36,7 @@ export function CustomersScreen() {
 
   const counts = useQuery({
     queryKey: ['customers', 'counts', term],
+    retry: 1,
     queryFn: async () => {
       const [owing, active, archived] = await Promise.all(
         TABS.map((tab) => customersApi.list({ status: tab.value, search: term, limit: 1 })),
@@ -46,7 +47,16 @@ export function CustomersScreen() {
   // Sem escolha, quem deve vem primeiro; numa busca, todos.
   const chosen = TABS.find((tab) => tab.slug === params.get('situacao'))?.value;
   const status: CustomerStatus | undefined =
-    chosen ?? (term ? 'active' : counts.data && (counts.data.owing > 0 ? 'owing' : 'active'));
+    chosen ??
+    (term
+      ? 'active'
+      : counts.data
+        ? counts.data.owing > 0
+          ? 'owing'
+          : 'active'
+        : counts.isError
+          ? 'active'
+          : undefined);
 
   // O total em aberto da loja é do financeiro.
   const receivable = useQuery({
@@ -74,6 +84,17 @@ export function CustomersScreen() {
         }
         actions={newCustomer}
       />
+      {counts.isError ? (
+        <div
+          role="alert"
+          className="mb-4 flex flex-wrap items-center gap-3 border-y border-border py-3 text-[13px]"
+        >
+          <span>Não foi possível atualizar as contagens de clientes.</span>
+          <Button size="sm" onClick={() => void counts.refetch()}>
+            Tentar novamente
+          </Button>
+        </div>
+      ) : null}
       <div className="flex flex-col gap-2">
         <SearchField
           full
@@ -158,13 +179,24 @@ function List({
       }
     >
       {(items) => (
-        <ul aria-label={messages.nav.customers} className="mt-1">
-          {items.map((customer) => (
-            <li key={customer.id} className="border-b border-border last:border-b-0">
-              <Row customer={customer} amount={amount} onOpen={() => onOpen(customer)} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <div
+            aria-hidden="true"
+            className="mt-3 hidden grid-cols-[minmax(0,1fr)_minmax(0,15rem)_8rem_8rem] gap-4 border-b border-border pb-2 text-xs text-text-muted md:grid"
+          >
+            <span>Cliente</span>
+            <span>Produtos comprados</span>
+            <span className="text-right">Total comprado</span>
+            <span className="text-right">A receber</span>
+          </div>
+          <ul aria-label={messages.nav.customers} className="mt-1">
+            {items.map((customer) => (
+              <li key={customer.id} className="border-b border-border last:border-b-0">
+                <Row customer={customer} amount={amount} onOpen={() => onOpen(customer)} />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </PagedList>
   );

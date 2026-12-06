@@ -5,7 +5,7 @@ import { itemSubtotal } from '@ordely/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { PageHeader, Panel } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
@@ -90,6 +90,8 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
   const methods = acceptedMethods(organization.paymentMethods);
   const [method, setMethod] = useState<PaymentMethodDto>(() => methods[0]!.value);
   const [problem, setProblem] = useState<OrderProblem | null>(null);
+  const customerErrorId = useId();
+  const itemsErrorId = useId();
   // A folha aberta pelo lápis: a ficha do cliente ou o cadastro de um produto do pedido.
   const [editing, setEditing] = useState<{ customer: string } | { product: string } | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -306,9 +308,12 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
               </Button>
             </div>
           ) : (
-            <CustomerPicker onPick={change(setCustomer)} />
+            <CustomerPicker
+              onPick={change(setCustomer)}
+              errorId={errorAt('customer') ? customerErrorId : undefined}
+            />
           )}
-          <FieldProblem message={errorAt('customer')} />
+          <FieldProblem id={customerErrorId} message={errorAt('customer')} />
         </Panel>
 
         <Panel title="Produtos">
@@ -375,6 +380,9 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
                         label={`Preço de ${item.name}`}
                         currency={currency}
                         aria-invalid={problem?.itemKey === item.key}
+                        aria-describedby={
+                          problem?.itemKey === item.key ? `price-error-${item.key}` : undefined
+                        }
                         autoFocus={item.key === pricing}
                         value={item.unitPriceMinor}
                         onChange={(unitPriceMinor) => patchItem(item.key, { unitPriceMinor })}
@@ -388,7 +396,7 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
                     </p>
                   ) : null}
                   {problem?.itemKey === item.key ? (
-                    <FieldProblem message={problem.message} />
+                    <FieldProblem id={`price-error-${item.key}`} message={problem.message} />
                   ) : null}
                 </li>
               ))}
@@ -399,8 +407,9 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
             onPick={addProduct}
             inOrder={inOrder}
             leftovers={leftovers}
+            errorId={errorAt('items') ? itemsErrorId : undefined}
           />
-          <FieldProblem message={errorAt('items')} />
+          <FieldProblem id={itemsErrorId} message={errorAt('items')} />
         </Panel>
 
         {editing && 'customer' in editing ? (
@@ -489,7 +498,7 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t-2 border-text bg-surface px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:static md:mt-4 md:bg-transparent md:px-0 md:pb-0">
+      <div className="order-form-footer fixed inset-x-0 bottom-0 z-10 border-t-2 border-text bg-surface px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:static md:mt-4 md:bg-transparent md:px-0 md:pb-0">
         <p role="alert" className="mb-2 text-[13px] text-danger empty:hidden">
           {message}
         </p>
@@ -530,6 +539,10 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
 }
 
 /** O erro junto do campo; o rodapé repete a mensagem, porque no celular o campo pode estar longe. */
-function FieldProblem({ message }: { message: string | undefined }) {
-  return message ? <p className="mt-1.5 text-[13px] text-danger">{message}</p> : null;
+function FieldProblem({ id, message }: { id?: string; message: string | undefined }) {
+  return message ? (
+    <p id={id} className="mt-1.5 text-[13px] text-danger">
+      {message}
+    </p>
+  ) : null;
 }

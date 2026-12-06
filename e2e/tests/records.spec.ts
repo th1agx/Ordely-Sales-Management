@@ -15,6 +15,27 @@ const PNG = Buffer.from(
   'base64',
 );
 
+test('a lista de clientes continua disponível quando as contagens falham', async ({ page }) => {
+  await signUp(page, 'Ana', uniqueEmail('clientes-contagem'));
+  await createOrganization(page, 'Loja da Ana');
+  await post(page, '/customers', { name: 'João', whatsapp: '45999887766' });
+
+  let fail = true;
+  await page.route('**/api/v1/customers?**', async (route) => {
+    if (fail && new URL(route.request().url()).searchParams.get('limit') === '1') {
+      await route.fulfill({ status: 503, contentType: 'application/json', body: '{}' });
+    } else {
+      await route.continue();
+    }
+  });
+  await page.goto('/clientes');
+  await expect(page.getByRole('alert').filter({ hasText: 'contagens de clientes' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Clientes' })).toContainText('João');
+  fail = false;
+  await page.getByRole('button', { name: 'Tentar novamente' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'contagens de clientes' })).toHaveCount(0);
+});
+
 test('parte de uma ficha para o próximo passo', async ({ page }, info) => {
   await signUp(page, 'Ana', uniqueEmail('fichas'));
   await createOrganization(page, 'Loja da Ana');

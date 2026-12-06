@@ -66,6 +66,7 @@ export function ProductsScreen() {
     <>
       <PageHeader
         title={messages.nav.products}
+        fullActions
         description={
           counts.data
             ? `${counts.data.active} ${filtered ? 'encontrados' : 'produtos ativos'}`
@@ -172,9 +173,19 @@ export function ProductsScreen() {
               { header: 'Preço sugerido', cell: price, numeric: true },
             ]}
             summary={(product) => ({
+              visual: (
+                <ProductPhoto
+                  product={{
+                    productId: product.id,
+                    name: product.name,
+                    photoVersion: product.photoVersion,
+                  }}
+                  size="sm"
+                />
+              ),
               title: product.name,
               value: price(product),
-              meta: [product.sku, product.category?.name, cost(product)]
+              meta: [product.sku, product.category?.name, can('cost.read') ? cost(product) : null]
                 .filter(Boolean)
                 .join(' · '),
             })}

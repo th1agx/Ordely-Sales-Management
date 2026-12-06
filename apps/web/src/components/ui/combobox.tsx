@@ -31,6 +31,8 @@ export function Combobox({
   searching = false,
   defaultOpen = false,
   keepOpen = false,
+  errorId,
+  invalid = false,
 }: {
   label: string;
   placeholder: string;
@@ -46,6 +48,9 @@ export function Combobox({
   defaultOpen?: boolean;
   /** Depois de escolher, a lista continua aberta e a busca esvazia: para adicionar vários. */
   keepOpen?: boolean;
+  /** Liga um erro de validação ao botão e à busca quando a escolha é obrigatória. */
+  errorId?: string;
+  invalid?: boolean;
 }) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(defaultOpen);
@@ -76,6 +81,8 @@ export function Combobox({
         type="button"
         // O nome falado inclui o texto visível, para quem opera por voz (WCAG 2.5.3).
         aria-label={`${label}: ${selected ?? placeholder}`}
+        aria-describedby={errorId}
+        aria-invalid={invalid}
         className={`${controlClass} flex items-center justify-between gap-2 text-left`}
       >
         <span className={`truncate ${selected ? '' : 'text-text-muted'}`}>
@@ -96,6 +103,8 @@ export function Combobox({
       >
         <Command shouldFilter={false} label={label} loop>
           <Command.Input
+            aria-describedby={errorId}
+            aria-invalid={invalid}
             value={query}
             onValueChange={type}
             placeholder={placeholder}

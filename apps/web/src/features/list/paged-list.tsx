@@ -4,6 +4,7 @@ import { PAGE_SIZE } from '@ordely/contracts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { type ReactNode, useEffect } from 'react';
 import { EmptyState } from '@/components/page-header';
+import { Button } from '@/components/ui/button';
 import { Pagination, pageRange, usePage } from '@/components/ui/pagination';
 import { ListSkeleton } from '@/components/ui/record-list';
 import { QueryState } from '@/features/settings/section';
@@ -59,10 +60,35 @@ export function PagedList<Item>({
       <ListSkeleton />
     );
   }
-  if (list.total === 0) return <EmptyState>{empty}</EmptyState>;
   return (
     <>
-      {children(list.items)}
+      {list.isRefetchError ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 border-y border-border py-3"
+        >
+          <p className="text-[13px] text-danger">
+            Não foi possível atualizar {label}. Os dados exibidos podem estar desatualizados.
+          </p>
+          <Button size="sm" onClick={() => list.refetch()}>
+            Tentar novamente
+          </Button>
+        </div>
+      ) : null}
+      <p role="status" className="sr-only">
+        {list.isPlaceholderData ? `Atualizando ${label}…` : ''}
+      </p>
+      <div aria-busy={list.isPlaceholderData}>
+        {list.total === 0 ? (
+          list.isPlaceholderData ? (
+            <ListSkeleton />
+          ) : (
+            <EmptyState>{empty}</EmptyState>
+          )
+        ) : (
+          children(list.items)
+        )}
+      </div>
       <Pagination
         label={label}
         range={pageRange(list.page, PAGE_SIZE, list.items.length, list.total)}

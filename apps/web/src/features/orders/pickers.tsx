@@ -26,7 +26,13 @@ function useSearchTerm() {
 }
 
 /** Busca o cliente no servidor; criar abre a folha de cadastro, já com o nome digitado. */
-export function CustomerPicker({ onPick }: { onPick: (customer: CustomerDto) => void }) {
+export function CustomerPicker({
+  onPick,
+  errorId,
+}: {
+  onPick: (customer: CustomerDto) => void;
+  errorId?: string;
+}) {
   const { setQuery, term, typing } = useSearchTerm();
   const [creating, setCreating] = useState<string | null>(null);
   const found = useQuery({
@@ -40,6 +46,8 @@ export function CustomerPicker({ onPick }: { onPick: (customer: CustomerDto) => 
     <>
       <Combobox
         label="Cliente"
+        errorId={errorId}
+        invalid={Boolean(errorId)}
         placeholder="Buscar ou criar cliente"
         searching={typing || found.isFetching}
         onSearch={setQuery}
@@ -79,6 +87,7 @@ export function ProductPicker({
   onPick,
   inOrder,
   leftovers,
+  errorId,
 }: {
   currency: string;
   onPick: (product: ProductDto) => void;
@@ -86,6 +95,7 @@ export function ProductPicker({
   inOrder?: ReadonlyMap<string, number>;
   /** Sobras por produto; só quem cuida de compras as vê. */
   leftovers?: ReadonlyMap<string, number>;
+  errorId?: string;
 }) {
   const { organization } = useSession();
   const { setQuery, term, typing } = useSearchTerm();
@@ -100,6 +110,8 @@ export function ProductPicker({
     <>
       <Combobox
         label="Adicionar produto"
+        errorId={errorId}
+        invalid={Boolean(errorId)}
         placeholder="Adicionar produto"
         searching={typing || found.isFetching}
         onSearch={setQuery}

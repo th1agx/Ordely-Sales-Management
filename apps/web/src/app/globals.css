@@ -172,6 +172,12 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+@media (max-width: 767px) {
+  html:has(.order-form-footer) {
+    scroll-padding-bottom: calc(10rem + env(safe-area-inset-bottom));
+  }
+}
+
 a,
 button,
 input,

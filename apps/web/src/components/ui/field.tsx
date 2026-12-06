@@ -43,7 +43,9 @@ export function Field({
   const control =
     note && isValidElement(children)
       ? cloneElement(children as ReactElement<Record<string, unknown>>, {
-          'aria-describedby': id,
+          'aria-describedby': [(children.props as Record<string, unknown>)['aria-describedby'], id]
+            .filter(Boolean)
+            .join(' '),
           ...(error ? { 'aria-invalid': true } : {}),
         })
       : children;

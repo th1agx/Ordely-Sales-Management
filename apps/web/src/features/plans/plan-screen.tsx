@@ -209,7 +209,7 @@ const FEATURE_ROWS: Feature[] = ['finance', 'paymentLink', 'accessProfiles', 'si
 
 function Included({ yes, children }: { yes: boolean; children: ReactNode }) {
   return (
-    <li className={`flex gap-2.5 text-[13px] ${yes ? '' : 'text-text-faint'}`}>
+    <li className={`flex gap-2.5 text-[13px] ${yes ? '' : 'text-text-muted'}`}>
       {yes ? (
         <Check size={16} strokeWidth={2.5} aria-hidden className="mt-0.5 shrink-0 text-success" />
       ) : (

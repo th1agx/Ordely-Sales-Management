@@ -18,6 +18,59 @@ test.beforeEach(async ({ page }) => {
 /** Os valores usam um espaço inquebrável depois do símbolo. */
 const money = (value: string) => new RegExp(`R\\$\\s${value.replaceAll('.', '\\.')}`);
 
+test('mantém o campo focado acima do rodapé no celular', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await page.goto('/pedidos/novo');
+  const notes = page.getByLabel('Observações');
+  await expect(notes).toBeVisible();
+
+  for (
+    let i = 0;
+    i < 40 && !(await notes.evaluate((element) => element === document.activeElement));
+    i++
+  ) {
+    await page.keyboard.press('Tab');
+  }
+  await expect(notes).toBeFocused();
+  const field = await notes.boundingBox();
+  const footer = await page.locator('.order-form-footer').boundingBox();
+  expect(field).not.toBeNull();
+  expect(footer).not.toBeNull();
+  expect(field!.y + field!.height).toBeLessThanOrEqual(footer!.y);
+});
+
+test('liga os erros de cliente e produto aos controles do pedido', async ({ page }) => {
+  await page.goto('/pedidos/novo');
+  await page.getByRole('button', { name: 'Confirmar pedido' }).click();
+  const customer = page.getByRole('button', { name: /^Cliente:/ });
+  await expect(customer).toHaveAttribute('aria-invalid', 'true');
+  const customerError = await customer.getAttribute('aria-describedby');
+  expect(customerError).toBeTruthy();
+  await expect(page.locator(`[id="${customerError}"]`)).toContainText('cliente');
+
+  await post(page, '/customers', { name: 'Cliente de teste' });
+  await customer.click();
+  await page.keyboard.type('Cliente de teste');
+  await page.getByRole('option', { name: 'Cliente de teste' }).click();
+  await page.getByRole('button', { name: 'Confirmar pedido' }).click();
+  const product = page.getByRole('button', { name: /^Adicionar produto/ });
+  await expect(product).toHaveAttribute('aria-invalid', 'true');
+  const productError = await product.getAttribute('aria-describedby');
+  expect(productError).toBeTruthy();
+  await expect(page.locator(`[id="${productError}"]`)).toContainText('produto');
+
+  await post(page, '/products', { name: 'Produto sem preço' });
+  await product.click();
+  await page.keyboard.type('Produto sem preço');
+  await page.getByRole('option', { name: /Produto sem preço/ }).click();
+  await page.getByRole('button', { name: 'Confirmar pedido' }).click();
+  const price = page.getByLabel('Preço de Produto sem preço em BRL');
+  await expect(price).toHaveAttribute('aria-invalid', 'true');
+  const priceError = await price.getAttribute('aria-describedby');
+  expect(priceError).toBeTruthy();
+  await expect(page.locator(`[id="${priceError}"]`)).toContainText('preço');
+});
+
 test('cria cliente e produtos novos sem sair da tela do pedido', async ({ page }, info) => {
   let taps = 0;
   let keys = 0;

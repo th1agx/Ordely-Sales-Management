@@ -126,11 +126,14 @@ const PNG = Buffer.from(
 test('configura a loja, e o que muda aparece no pedido', async ({ page }) => {
   await page.goto('/configuracoes');
   await expectAccessible(page, 'configurações da loja');
+  const area = (name: RegExp) => page.getByRole('button', { name }).click();
+  await area(/^Integrações e taxas/);
   // Uma senha comum é recusada antes de qualquer conexão.
   await page.getByLabel('E-mail do Gmail').fill('loja@gmail.com');
   await page.getByLabel(/^Senha de app/).fill('senha-comum');
   await page.getByRole('button', { name: 'Conectar Gmail' }).click();
   await expect(page.getByText('A senha de app tem 16 letras.')).toBeVisible();
+  await area(/^Operação e mensagens/);
   await page.getByRole('checkbox', { name: 'Dinheiro' }).click();
   await page.getByLabel('Prazo de entrega sugerido, em dias').fill('7');
   await page.getByRole('button', { name: 'Salvar vendas' }).click();
@@ -140,6 +143,7 @@ test('configura a loja, e o que muda aparece no pedido', async ({ page }) => {
   await page.getByRole('button', { name: 'Salvar mensagens' }).click();
   await expect(page.getByText('Mensagens: alterações salvas.')).toBeVisible();
 
+  await area(/^Identidade da loja/);
   await page.getByLabel('Arquivo da logo').setInputFiles({
     name: 'logo.png',
     mimeType: 'image/png',

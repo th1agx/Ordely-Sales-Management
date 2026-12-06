@@ -58,7 +58,8 @@ export function UnappliedPayments({
             <span>
               {amount(payment.amountMinor)} pelo {providerNames[payment.provider]},{' '}
               {formatDate(new Date(payment.occurredAt), now)}. Pagamento{' '}
-              <span className="inline-block max-w-full break-all">{payment.providerPaymentId}</span>.
+              <span className="inline-block max-w-full break-all">{payment.providerPaymentId}</span>
+              .
             </span>
             {editable ? (
               <Button
