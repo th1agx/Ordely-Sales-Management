@@ -54,12 +54,31 @@
 
 .wallGlow {
   position: absolute;
-  inset: -12%;
+  inset: -8%;
   background:
-    radial-gradient(ellipse at 16% 72%, #64208e60, transparent 49%),
-    radial-gradient(ellipse at 46% 34%, #59239d65, transparent 45%),
-    radial-gradient(ellipse at 34% 89%, #9a265b36, transparent 41%);
-  animation: wallGlow 16s ease-in-out infinite alternate;
+    radial-gradient(ellipse at 23% 82%, #401c735c, transparent 54%),
+    radial-gradient(ellipse at 38% 32%, #44247a5c, transparent 45%);
+}
+
+.wallGlow::before,
+.wallGlow::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  animation: neonReflection 12s ease-in-out infinite alternate;
+}
+
+.wallGlow::before {
+  background:
+    radial-gradient(ellipse at 43% 21%, #b742ea5c, transparent 31%),
+    radial-gradient(ellipse at 30% 81%, #e2449b49, transparent 35%);
+}
+
+.wallGlow::after {
+  background:
+    radial-gradient(ellipse at 45% 61%, #c4ee4929, transparent 28%),
+    radial-gradient(ellipse at 63% 86%, #633ee141, transparent 34%);
+  animation-delay: -12s;
 }
 
 .workshop {
@@ -206,12 +225,14 @@
   }
 }
 
-@keyframes wallGlow {
+@keyframes neonReflection {
   from {
-    transform: translate(-9%, 7%) scale(1.03);
+    opacity: 0.3;
+    transform: translate(-4%, 5%) scale(0.96);
   }
   to {
-    transform: translate(10%, -7%) scale(1.12);
+    opacity: 0.92;
+    transform: translate(6%, -4%) scale(1.08);
   }
 }
 
@@ -315,7 +336,8 @@
 @media (prefers-reduced-motion: reduce) {
   .wall::before,
   .wall::after,
-  .wallGlow,
+  .wallGlow::before,
+  .wallGlow::after,
   .tray,
   .order,
   .receipt,
