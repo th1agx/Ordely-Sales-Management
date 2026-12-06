@@ -340,7 +340,7 @@ O que o piloto ia responder sai do uso real, sem uma etapa própria:
 - O link de um pedido não dá acesso a outro nem mostra custo, lucro ou dados de outros clientes.
 - Um pedido quitado ou cancelado não aceita pagamento pelo link.
 
-**Estado (04/12/2026):** feita (PRODUCT §6.15). Mercado Pago pela conta do vendedor (OAuth) e InfinitePay pela InfiniteTag; link na ficha do pedido, página `/p/<código>` e baixa por aviso conferido no provedor. O aviso não é aceito pela assinatura: a Ordely consulta o pagamento no provedor antes de registrar, o que também recusa aviso forjado. Falta, do lado do dono: criar a aplicação no Mercado Pago e pôr `MERCADOPAGO_CLIENT_ID` e `MERCADOPAGO_CLIENT_SECRET` na Vercel (DEPLOYMENT); sem elas, só a InfinitePay aparece. Contestações (chargeback) do Mercado Pago chegam como estorno; a InfinitePay não informa estornos por API.
+**Estado (04/12/2026):** feita (PRODUCT §6.15). Mercado Pago pela conta do vendedor (OAuth) e InfinitePay pela InfiniteTag; link na ficha do pedido, página `/p/<código>` e baixa por aviso conferido no provedor. O aviso não é aceito pela assinatura: a Ordely consulta o pagamento no provedor antes de registrar, o que também recusa aviso forjado. **Ligado em produção em 06/12/2026**: aplicação "Ordely App" criada no Mercado Pago (Checkout Pro, API de Preferences, redirect da Ordely cadastrado) e as duas variáveis na Vercel; o botão "Conectar Mercado Pago" aparece em Configurações. Falta conectar uma conta e fazer um pagamento de ponta a ponta. O Mercado Pago avisa que a API de Preferences será descontinuada em breve: planejar a troca pela API de Orders. Contestações (chargeback) do Mercado Pago chegam como estorno; a InfinitePay não informa estornos por API.
 
 ## E12 — Planos e assinatura
 
