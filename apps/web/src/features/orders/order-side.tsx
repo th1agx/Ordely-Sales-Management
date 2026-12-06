@@ -1,6 +1,7 @@
 'use client';
 
 import type { OrderDto } from '@ordely/contracts';
+import { hideDocument } from '@ordely/domain';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Panel } from '@/components/page-header';
@@ -40,6 +41,7 @@ export function OrderCustomer({ order }: { order: OrderDto }) {
             </Link>,
           ],
           ['WhatsApp', phone ? formatPhone(phone) : '–'],
+          ['Documento', customer.data?.document ? hideDocument(customer.data.document) : '–'],
           ['Endereço', customer.data?.address ?? '–'],
           [
             'Deve ao todo',
