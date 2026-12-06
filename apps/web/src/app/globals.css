@@ -250,6 +250,131 @@ a {
   }
 }
 
+/* Troca de tema: o novo abre em círculo por cima do antigo, sem o esmaecer padrão. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Interruptor do modo escuro (DESIGN §2): céu de dia, e de noite com estrelas e lua. */
+.theme-sky {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #8b6cf0;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  transition:
+    background-color 300ms ease,
+    transform 160ms ease-out;
+
+  @variant dark {
+    background: #241d52;
+  }
+}
+
+.theme-toggle:active .theme-sky {
+  transform: scale(0.94);
+}
+
+.theme-orb,
+.theme-stars,
+.theme-cloud {
+  position: absolute;
+  transition:
+    transform 360ms cubic-bezier(0.77, 0, 0.175, 1),
+    translate 200ms ease,
+    opacity 240ms ease;
+}
+
+.theme-orb {
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ffd35c;
+  box-shadow: 0 0 7px 1px rgb(255 211 92 / 0.65);
+
+  /* A sombra que recorta o sol e o transforma em lua. */
+  &::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: #241d52;
+    transform: translate(10px, -10px);
+    transition: transform 360ms cubic-bezier(0.77, 0, 0.175, 1);
+  }
+
+  @variant dark {
+    transform: translateX(18px) rotate(-18deg);
+    background: #f1eeff;
+    box-shadow: 0 0 6px rgb(214 204 255 / 0.45);
+
+    &::after {
+      transform: none;
+    }
+  }
+}
+
+.theme-stars {
+  top: 5px;
+  left: 7px;
+  width: 2px;
+  height: 2px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow:
+    7px 3px 0 0 #ffffff,
+    2px 10px 0 -0.25px #ffffff;
+  opacity: 0;
+  transform: translateY(-8px);
+
+  @variant dark {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.theme-cloud {
+  right: 5px;
+  bottom: 4px;
+  width: 13px;
+  height: 5px;
+  border-radius: 999px;
+  background: #ffffff;
+
+  &::before {
+    content: '';
+    position: absolute;
+    bottom: 1px;
+    left: 3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #ffffff;
+  }
+
+  @variant dark {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle:hover .theme-cloud {
+    translate: -2px 0;
+  }
+}
+
 .skip-link {
   position: fixed;
   top: 8px;

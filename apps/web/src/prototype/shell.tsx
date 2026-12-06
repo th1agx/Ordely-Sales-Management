@@ -31,7 +31,7 @@ export function PrototypeShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh">
-      <Sidebar items={items} newOrderHref={NEW_ORDER} footerItems={[]} />
+      <Sidebar items={items} newOrderHref={NEW_ORDER} footerItems={[]} themeToggle={false} />
       <div className="min-w-0 flex-1">
         <p className="flex items-center justify-between gap-3 bg-surface-subtle px-4 text-xs text-text-muted">
           <span>Protótipo · dados fictícios</span>

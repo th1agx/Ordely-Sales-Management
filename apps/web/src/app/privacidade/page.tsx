@@ -50,8 +50,8 @@ export default function Page() {
           Só com os fornecedores que operam o serviço: Vercel (hospedagem), Neon (banco de dados, na
           região de São Paulo), Google (envio de e-mails pelo Gmail e, para quem escolher, entrada
           com o Google) e Sentry (registro de erros técnicos, sem nome, e-mail nem dados dos
-          pedidos). A Vercel, o Google e o Sentry podem tratar dados fora do Brasil, com as garantias
-          das cláusulas contratuais padrão que oferecem aos clientes.
+          pedidos). A Vercel, o Google e o Sentry podem tratar dados fora do Brasil, com as
+          garantias das cláusulas contratuais padrão que oferecem aos clientes.
         </p>
         <p>
           Quando a loja usa o link de pagamento, a Ordely envia ao Mercado Pago ou à InfinitePay,
@@ -77,7 +77,10 @@ export default function Page() {
       </LegalSection>
 
       <LegalSection title="Cookies">
-        <p>Apenas o necessário para manter o acesso. Sem rastreadores de publicidade.</p>
+        <p>
+          Apenas o necessário para manter o acesso e, se você trocar o tema, guardar essa escolha.
+          Sem rastreadores de publicidade.
+        </p>
       </LegalSection>
     </LegalPage>
   );

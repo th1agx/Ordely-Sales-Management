@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import { connection } from 'next/server';
 import { Instrument_Sans } from 'next/font/google';
+import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
+import { parseTheme, THEME_COOKIE } from '@/lib/theme';
 import { messages } from '@/messages/pt-BR';
 import { Providers } from './providers';
 import './globals.css';
@@ -49,8 +51,10 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // Cada página é gerada na requisição, para levar o nonce da política de conteúdo (proxy.ts).
   await connection();
+  // O tema escolhido já vem no HTML, sem piscar; sem escolha, o CSS segue o sistema.
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="pt-BR" className={instrument.variable}>
+    <html lang="pt-BR" className={instrument.variable} data-theme={theme}>
       <body>
         <a href="#conteudo" className="skip-link">
           Ir para o conteúdo

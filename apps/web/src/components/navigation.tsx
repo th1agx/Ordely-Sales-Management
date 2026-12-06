@@ -20,6 +20,7 @@ import { usePathname } from 'next/navigation';
 import { type ReactNode, useState, useSyncExternalStore } from 'react';
 import { messages } from '@/messages/pt-BR';
 import { BrandMark } from './brand';
+import { ThemeToggle } from './theme-toggle';
 import { Sheet } from './ui/sheet';
 
 export interface NavItem {
@@ -89,6 +90,8 @@ interface NavigationProps {
   footerItems?: NavItem[];
   /** Conta e organização ativa: no alto do menu lateral, no "Mais" do celular. */
   account?: ReactNode;
+  /** O protótipo tem o seletor de tema dele. */
+  themeToggle?: boolean;
 }
 
 const COLLAPSED_KEY = 'ordely.sidebar.collapsed';
@@ -122,6 +125,7 @@ export function Sidebar({
   newOrderHref,
   footerItems = [settingsItem],
   account,
+  themeToggle = true,
 }: NavigationProps) {
   const pathname = usePathname();
   const collapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
@@ -240,8 +244,9 @@ export function Sidebar({
           </div>
         ))}
       </nav>
-      {/* Configurações e a conta ficam juntas, no rodapé. */}
+      {/* O tema, Configurações e a conta ficam juntos, no rodapé. */}
       <div className="mt-auto flex flex-col gap-1 border-t border-border pt-3">
+        {themeToggle ? <ThemeToggle className="my-2 shrink-0 self-center" /> : null}
         {footerItems.length > 0 ? (
           <nav aria-label="Configurações" className="flex flex-col gap-0.5">
             {footerItems.map(renderLink)}
@@ -296,6 +301,9 @@ export function BottomNav({
               </Link>
             </li>
           ))}
+          <li className="flex h-13 items-center justify-center">
+            <ThemeToggle />
+          </li>
         </ul>
         {account ? <div className="mt-4 border-t border-border pt-4">{account}</div> : null}
       </Sheet>

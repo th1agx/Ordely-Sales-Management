@@ -44,7 +44,7 @@ function Frame({ children }: { children: ReactNode }) {
   });
 
   return (
-    <div className="flex min-h-dvh md:bg-canvas print:bg-transparent">
+    <div className="flex min-h-dvh md:bg-ink print:bg-transparent">
       <Sidebar
         items={items}
         account={<AccountButton />}

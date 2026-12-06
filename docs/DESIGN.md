@@ -68,7 +68,7 @@ Aprovado em maquete pelo dono do projeto, depois de duas rodadas (a primeira rep
 
 - **Uma família só, Instrument Sans**, para texto, títulos e números (§3).
 - **Menu lateral escuro e largo (232 px)**, com ícone e nome, em grupos: Operação (Painel, Pedidos, Compras, Estoque), Dinheiro (Financeiro) e Cadastros (Clientes, Produtos). A marca no alto, "Novo pedido" logo abaixo; Configurações e a conta no rodapé. Recolhe numa faixa só com os ícones, pelo símbolo da marca: a largura anima em 200 ms os nomes esmaecem no lugar e os títulos dos grupos fecham, deixando os ícones numa coluna só, sem espaços entre os grupos (nenhuma animação com movimento reduzido).
-- **O conteúdo num painel claro sobre um fundo mais escuro** (`--canvas`), com 8 px de margem e borda fina, no desktop.
+- **O conteúdo num painel sobre a mesma cor do menu lateral** (`--ink`), nos dois temas (06/12/2026), com 8 px de margem e borda fina, no desktop.
 - **Tudo o que é clicável mostra a mãozinha** (botões, links, abas, opções, caixas de marcar); desabilitado mostra o cursor de bloqueado. A regra é global, em `globals.css`.
 - **Ícones só no menu e nos controles que precisam deles** (buscar, fechar, abrir e recolher, remover). Botões, títulos, abas e listas ficam só com texto.
 - **Sem medidores nas linhas**: o próximo passo e o quanto falta receber são texto. Barras ficam só nos gráficos do painel (inclusive sob as linhas das listas ordenadas dele, desde 05/12/2026) e no progresso de uma lista de compras.
@@ -118,7 +118,7 @@ Definidos em `apps/web/src/app/globals.css`.
 
 **Superfície escura (`.ink-surface`).** Navegação, a primeira etapa da faixa do painel e avisos são escuros nos dois temas. A classe redefine os tokens localmente (violeta `#7350E6`, texto branco), então os mesmos componentes funcionam dentro e fora dela.
 
-Contraste verificado no navegador: todo texto visível das telas do protótipo atinge WCAG AA (4,5:1) nos temas claro e escuro. O tema segue o sistema, com opção de forçar claro ou escuro.
+Contraste verificado no navegador: todo texto visível das telas do protótipo atinge WCAG AA (4,5:1) nos temas claro e escuro. O tema segue o sistema, com opção de forçar claro ou escuro. (06/12/2026) O interruptor de modo escuro, sem texto à vista (o nome aparece na dica) e centralizado, desenhado como um céu em que o sol atravessa e vira lua (nuvem de dia, estrelas à noite), fica no rodapé do menu lateral e no "Mais" do celular; a escolha vale para aquele navegador, guardada no cookie `ordely-theme`, e o servidor já entrega a página no tema escolhido. Ao clicar, o tema novo se abre em círculo a partir do interruptor (520 ms); pelo teclado ou com movimento reduzido, a troca é imediata.
 
 ---
 
@@ -283,8 +283,8 @@ Seguem os tokens acima, em `apps/web/src/components/`. Componentes novos só qua
 ## 9. Navegação e telas principais
 
 ### Navegação
-- **Desktop (03/12/2026):** menu lateral escuro de 232 px, com ícone e nome em cada destino (os ícones saíram e voltaram no mesmo dia, a pedido do dono do projeto). No alto, a marca Ordely; o símbolo é também o botão de recolher, que aparece no lugar dele ao passar o mouse ou focar; depois "Novo pedido" para quem vende, o único atalho para ele no desktop; os grupos Operação (Painel, Pedidos, Compras, Estoque), Dinheiro (Financeiro) e Cadastros (Clientes, Produtos); no rodapé, Configurações e, logo abaixo, a conta (logo, loja e pessoa; abre trocar de organização, nova organização e sair). Recolhido, o menu vira uma faixa de 56 px só com os ícones (o nome vira a dica), "+" para o pedido novo e Configurações no rodapé; a escolha fica guardada no navegador.
-- **Mobile:** barra inferior com Painel, Pedidos, **+** (novo pedido), Compras e Mais (Estoque, Financeiro, Clientes, Produtos, Configurações e a conta).
+- **Desktop (03/12/2026):** menu lateral escuro de 232 px, com ícone e nome em cada destino (os ícones saíram e voltaram no mesmo dia, a pedido do dono do projeto). No alto, a marca Ordely; o símbolo é também o botão de recolher, que aparece no lugar dele ao passar o mouse ou focar; depois "Novo pedido" para quem vende, o único atalho para ele no desktop; os grupos Operação (Painel, Pedidos, Compras, Estoque), Dinheiro (Financeiro) e Cadastros (Clientes, Produtos); no rodapé, o interruptor de modo escuro, Configurações e, logo abaixo, a conta (logo, loja e pessoa; abre trocar de organização, nova organização e sair). Recolhido, o menu vira uma faixa de 56 px só com os ícones (o nome vira a dica), "+" para o pedido novo e Configurações no rodapé; a escolha fica guardada no navegador.
+- **Mobile:** barra inferior com Painel, Pedidos, **+** (novo pedido), Compras e Mais (Estoque, Financeiro, Clientes, Produtos, Configurações, o interruptor de modo escuro e a conta).
 
 ### Lista de compras — a tela mais importante
 Objetivo: em 3 segundos, saber o que falta comprar, quanto e para quem.
