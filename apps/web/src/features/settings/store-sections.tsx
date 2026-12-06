@@ -1,5 +1,6 @@
 'use client';
 
+import { maskPhone } from '@ordely/domain';
 import {
   LOGO_MAX_BYTES,
   type OrganizationDto,
@@ -106,9 +107,10 @@ function Contact({ store }: { store: OrganizationDto }) {
       <Field label="Telefone da loja">
         <Input
           type="tel"
+          inputMode="tel"
           maxLength={30}
           value={draft.contactPhone}
-          onChange={(event) => set({ contactPhone: event.target.value })}
+          onChange={(event) => set({ contactPhone: maskPhone(event.target.value) })}
         />
       </Field>
       <Field label="E-mail da loja">
@@ -197,7 +199,10 @@ function Messages({ store }: { store: OrganizationDto }) {
           onChange={(event) => set({ messageGreeting: event.target.value })}
         />
       </Field>
-      <Field label="Rodapé" hint="Aparece no fim da proposta, do saldo e do recibo. Ex.: chave Pix.">
+      <Field
+        label="Rodapé"
+        hint="Aparece no fim da proposta, do saldo e do recibo. Ex.: chave Pix."
+      >
         <Textarea
           maxLength={500}
           value={draft.messageFooter}

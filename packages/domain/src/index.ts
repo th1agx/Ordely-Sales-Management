@@ -10,6 +10,8 @@ export * from './sku.js';
 export * from './status.js';
 export * from './search.js';
 export * from './phone.js';
+export * from './document.js';
+export * from './address.js';
 export * from './order.js';
 export * from './cost.js';
 export * from './result.js';

@@ -273,7 +273,7 @@ Consequências para a API, que passa a rodar como função: sem estado em memór
 - Validação Zod em toda entrada; tamanhos máximos em strings e arrays.
 - Hash de senha pela biblioteca de autenticação (argon2 ou scrypt).
 - Cookies `httpOnly`, `Secure`, `SameSite`; proteção CSRF pela mesma origem mais verificação de `Origin` nas mutações.
-- Headers de segurança (CSP, HSTS, `X-Content-Type-Options`) no Next e na API, que também proíbe cache. No web, a CSP leva um nonce novo por página (`src/proxy.ts`) e só scripts com ele rodam.
+- Headers de segurança (CSP, HSTS, `X-Content-Type-Options`) no Next e na API, que também proíbe cache. No web, a CSP leva um nonce novo por página (`src/proxy.ts`) e só scripts com ele rodam. O `connect-src` libera, além da própria origem, o ViaCEP (busca do endereço pelo CEP no cadastro do cliente) e o Sentry quando configurado.
 - Rate limiting (§6).
 - Segredos só em variáveis de ambiente do provedor; `.env` fora do git.
 - Auditoria das operações críticas (PRODUCT §9).

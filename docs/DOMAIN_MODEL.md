@@ -117,12 +117,14 @@ Colunas comuns omitidas abaixo: `id uuid`, `organization_id uuid` (exceto em `us
 |---|---|---|
 | name | text | obrigatório |
 | search_name | text | nome sem acentos, caixa e pontuação, gravado pela aplicação (`searchKey`) |
+| document | text null | CPF ou CNPJ, só letras e algarismos, com os dígitos verificadores conferidos (o CNPJ pode ter letras desde julho de 2026). Obrigatório no cadastro pela tela; nulo nos clientes criados por integração. Único na loja. |
 | phone, whatsapp, email | text null | telefones normalizados para E.164 quando possível |
-| address | text null | texto livre. Endereço estruturado não é necessário no MVP. |
+| postal_code, street, street_number, complement, district, city, state | text null | endereço em partes (05/12/2026). O CEP completa logradouro, bairro, cidade e UF pelo ViaCEP. |
+| address | text null | o endereço numa linha, montado das partes pela API; nos cadastros antigos, o texto livre que já existia |
 | notes | text null | |
 | archived_at | timestamptz null | |
 
-Índices: trigram (`pg_trgm`) em `search_name` para busca; `(organization_id, phone)`.
+Índices: trigram (`pg_trgm`) em `search_name` para busca; `(organization_id, phone)`; único em `(organization_id, document)`.
 
 ### 4.3 Catalog
 

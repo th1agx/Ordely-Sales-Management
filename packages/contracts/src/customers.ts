@@ -1,3 +1,4 @@
+import { isValidDocument, normalizeDocument } from '@ordely/domain';
 import { z } from 'zod';
 import { productPreviewSchema } from './catalog.js';
 import { optionalText, pageQueryShape, pageSchema, requiredName } from './fields.js';
@@ -8,12 +9,35 @@ const email = z
   .transform((value) => value || null)
   .optional();
 
+/** CPF ou CNPJ, com ou sem pontuação; grava só letras e algarismos. */
+const document = z
+  .string()
+  .trim()
+  .max(20)
+  .nullable()
+  .transform((value) => (value ? normalizeDocument(value) : null))
+  .refine((value) => value === null || isValidDocument(value), 'Informe um CPF ou CNPJ válido.')
+  .optional();
+
+/** O endereço em partes; a linha `address` é montada delas quando alguma vem preenchida. */
+const addressShape = {
+  postalCode: optionalText(9),
+  street: optionalText(160),
+  streetNumber: optionalText(20),
+  complement: optionalText(80),
+  district: optionalText(80),
+  city: optionalText(80),
+  state: optionalText(2),
+};
+
 export const customerInputSchema = z.object({
   name: requiredName(120),
+  document,
   phone: optionalText(30),
   whatsapp: optionalText(30),
   email,
   address: optionalText(300),
+  ...addressShape,
   notes: optionalText(1000),
 });
 export type CustomerInput = z.infer<typeof customerInputSchema>;
@@ -31,7 +55,15 @@ export const customerSchema = z.object({
   phone: z.string().nullable(),
   whatsapp: z.string().nullable(),
   email: z.string().nullable(),
+  document: z.string().nullable(),
   address: z.string().nullable(),
+  postalCode: z.string().nullable(),
+  street: z.string().nullable(),
+  streetNumber: z.string().nullable(),
+  complement: z.string().nullable(),
+  district: z.string().nullable(),
+  city: z.string().nullable(),
+  state: z.string().nullable(),
   notes: z.string().nullable(),
   archived: z.boolean(),
   /** Dados pessoais apagados a pedido do titular (LGPD): fica só o número, sem contato. */

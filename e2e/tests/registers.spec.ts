@@ -71,16 +71,25 @@ test('cadastra clientes, avisa telefone repetido e arquiva', async ({ page }) =>
   await page.getByRole('button', { name: 'Novo cliente' }).click();
   await sheet.getByRole('button', { name: 'Salvar cliente' }).click();
   await expect(sheet.getByText('Informe um nome.')).toBeVisible();
+  await expect(sheet.getByText('Informe o CPF ou CNPJ.')).toBeVisible();
   await expectAccessible(page, 'formulário de cliente com erro');
   await sheet.getByLabel('Nome').fill('João Silva');
+  // Cada campo recebe a máscara do que pede, e o documento tem os dígitos conferidos.
+  await sheet.getByLabel('CPF ou CNPJ').fill('52998224724');
+  await expect(sheet.getByLabel('CPF ou CNPJ')).toHaveValue('529.982.247-24');
   await sheet.getByLabel('WhatsApp').fill('45999887766');
+  await expect(sheet.getByLabel('WhatsApp')).toHaveValue('(45) 99988-7766');
+  await sheet.getByRole('button', { name: 'Salvar cliente' }).click();
+  await expect(sheet.getByText('Confira o CPF ou CNPJ: os dígitos não batem.')).toBeVisible();
+  await sheet.getByLabel('CPF ou CNPJ').fill('52998224725');
   await sheet.getByRole('button', { name: 'Salvar cliente' }).click();
   await expect(page.getByText('Cliente cadastrado.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Novo cliente' }).click();
   await sheet.getByLabel('Nome').fill('Maria Silva');
+  await sheet.getByLabel('CPF ou CNPJ').fill('11144477735');
   await sheet.getByLabel('Telefone').fill('(45) 99988-7766');
-  await sheet.getByLabel('Endereço').click();
+  await sheet.getByLabel('E-mail').click();
   await expect(sheet.getByText('Este número já está em: João Silva')).toBeVisible();
   await expectAccessible(page, 'aviso de telefone repetido');
   await sheet.getByRole('button', { name: 'Salvar cliente' }).click();

@@ -1,6 +1,7 @@
 'use client';
 
 import type { CustomerDto, ProductDto } from '@ordely/contracts';
+import { hideDocument } from '@ordely/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Combobox } from '@/components/ui/combobox';
@@ -44,11 +45,14 @@ export function CustomerPicker({ onPick }: { onPick: (customer: CustomerDto) => 
         onSearch={setQuery}
         options={(found.data?.items ?? []).map((customer) => {
           const phone = customer.whatsapp ?? customer.phone;
-          return {
-            id: customer.id,
-            label: customer.name,
-            ...(phone ? { detail: formatPhone(phone) } : {}),
-          };
+          // WhatsApp e documento escondido separam dois clientes de mesmo nome sem expor o CPF.
+          const detail = [
+            phone ? formatPhone(phone) : null,
+            customer.document ? hideDocument(customer.document) : null,
+          ]
+            .filter(Boolean)
+            .join(' · ');
+          return { id: customer.id, label: customer.name, ...(detail ? { detail } : {}) };
         })}
         onSelect={(id) => {
           const customer = found.data?.items.find((item) => item.id === id);
@@ -120,7 +124,8 @@ export function ProductPicker({
             detail: [
               added ? `${added} no pedido` : null,
               spare ? `${spare} em sobra` : null,
-              product.suggestedPriceMinor ? amount(product.suggestedPriceMinor) : product.sku,
+              product.suggestedPriceMinor ? amount(product.suggestedPriceMinor) : 'sem preço',
+              product.sku,
             ]
               .filter(Boolean)
               .join(' · '),

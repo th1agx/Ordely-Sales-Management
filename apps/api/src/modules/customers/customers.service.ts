@@ -1,4 +1,5 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { isUniqueViolation } from '../../infrastructure/database-errors.js';
 import type {
   CustomerDto,
   CustomerInput,
@@ -6,7 +7,7 @@ import type {
   CustomerRowDto,
   CustomerUpdate,
 } from '@ordely/contracts';
-import { normalizePhone, searchKey } from '@ordely/domain';
+import { composeAddress, normalizePhone, searchKey } from '@ordely/domain';
 import { inOrderOf, searchByName, sql } from '../../infrastructure/search.js';
 import { TenantContext } from '../../infrastructure/tenant-context.js';
 import { businessDay } from '../../infrastructure/business-time.js';
@@ -33,7 +34,15 @@ interface CustomerRow {
   phone: string | null;
   whatsapp: string | null;
   email: string | null;
+  document: string | null;
   address: string | null;
+  postalCode: string | null;
+  street: string | null;
+  streetNumber: string | null;
+  complement: string | null;
+  district: string | null;
+  city: string | null;
+  state: string | null;
   notes: string | null;
   archivedAt: Date | null;
   anonymizedAt: Date | null;
@@ -46,7 +55,15 @@ const toDto = (row: CustomerRow): CustomerDto => ({
   phone: row.phone,
   whatsapp: row.whatsapp,
   email: row.email,
+  document: row.document,
   address: row.address,
+  postalCode: row.postalCode,
+  street: row.street,
+  streetNumber: row.streetNumber,
+  complement: row.complement,
+  district: row.district,
+  city: row.city,
+  state: row.state,
   notes: row.notes,
   archived: row.archivedAt !== null,
   anonymized: row.anonymizedAt !== null,
@@ -64,14 +81,63 @@ const anonymizedConflict = () =>
 const phoneOf = (value: string | null | undefined) =>
   value === undefined ? undefined : value && normalizePhone(value);
 
-/** Campos informados, já na forma em que são gravados; os ausentes não mudam. */
-function toData({ name, phone, whatsapp, email, address, notes }: CustomerUpdate) {
+const ADDRESS_PARTS = [
+  'postalCode',
+  'street',
+  'streetNumber',
+  'complement',
+  'district',
+  'city',
+  'state',
+] as const;
+
+const documentTaken = () =>
+  new ConflictException({
+    code: 'CUSTOMER_DOCUMENT_TAKEN',
+    message: 'Já existe um cliente com este CPF ou CNPJ.',
+  });
+
+/** O único índice único que a gravação do cliente pode ferir é o do documento. */
+function rethrowTaken(error: unknown): never {
+  throw isUniqueViolation(error) ? documentTaken() : error;
+}
+
+/**
+ * Campos informados, já na forma em que são gravados; os ausentes não mudam. Quando o endereço
+ * vem em partes, a linha é montada delas; `current` completa as partes que não vieram.
+ */
+function toData(
+  input: CustomerUpdate,
+  current?: Partial<Record<(typeof ADDRESS_PARTS)[number], string | null>>,
+) {
+  const { name, phone, whatsapp, email, document, address, notes } = input;
+  const partsSent = ADDRESS_PARTS.some((part) => input[part] !== undefined);
+  const parts = Object.fromEntries(
+    ADDRESS_PARTS.map((part) => [
+      part,
+      input[part] === undefined ? (current?.[part] ?? null) : input[part],
+    ]),
+  ) as Record<(typeof ADDRESS_PARTS)[number], string | null>;
   return {
     ...(name === undefined ? {} : { name, searchName: searchKey(name) }),
+    ...(document === undefined ? {} : { document }),
     ...(phone === undefined ? {} : { phone: phoneOf(phone) ?? null }),
     ...(whatsapp === undefined ? {} : { whatsapp: phoneOf(whatsapp) ?? null }),
     ...(email === undefined ? {} : { email }),
-    ...(address === undefined ? {} : { address }),
+    ...(partsSent
+      ? {
+          ...Object.fromEntries(
+            ADDRESS_PARTS.filter((part) => input[part] !== undefined).map((part) => [
+              part,
+              input[part],
+            ]),
+          ),
+          state: parts.state?.toUpperCase() ?? null,
+          address: composeAddress({ ...parts, number: parts.streetNumber }),
+        }
+      : address === undefined
+        ? {}
+        : { address }),
     ...(notes === undefined ? {} : { notes }),
   };
 }
@@ -229,14 +295,16 @@ export class CustomersService {
 
   async create(input: CustomerInput): Promise<CustomerDto> {
     const { organizationId } = this.tenant.require();
-    const customer = await this.prisma.customer.create({
-      data: {
-        ...toData(input),
-        organizationId,
-        name: input.name,
-        searchName: searchKey(input.name),
-      },
-    });
+    const customer = await this.prisma.customer
+      .create({
+        data: {
+          ...toData(input),
+          organizationId,
+          name: input.name,
+          searchName: searchKey(input.name),
+        },
+      })
+      .catch(rethrowTaken);
     return toDto(customer);
   }
 
@@ -244,15 +312,17 @@ export class CustomersService {
     const current = await this.prisma.customer.findUnique({ where: { id } });
     if (!current) throw new NotFoundException();
     if (current.anonymizedAt) throw anonymizedConflict();
-    const customer = await this.prisma.customer.update({
-      where: { id },
-      data: {
-        ...toData(input),
-        ...(archived === undefined
-          ? {}
-          : { archivedAt: archived ? (current.archivedAt ?? new Date()) : null }),
-      },
-    });
+    const customer = await this.prisma.customer
+      .update({
+        where: { id },
+        data: {
+          ...toData(input, current),
+          ...(archived === undefined
+            ? {}
+            : { archivedAt: archived ? (current.archivedAt ?? new Date()) : null }),
+        },
+      })
+      .catch(rethrowTaken);
     return toDto(customer);
   }
 
@@ -278,7 +348,15 @@ export class CustomersService {
           phone: null,
           whatsapp: null,
           email: null,
+          document: null,
           address: null,
+          postalCode: null,
+          street: null,
+          streetNumber: null,
+          complement: null,
+          district: null,
+          city: null,
+          state: null,
           notes: null,
           archivedAt: current.archivedAt ?? now,
           anonymizedAt: now,

@@ -26,7 +26,8 @@ export function contentSecurityPolicy(nonce: string): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    `connect-src 'self'${sentryOrigin ? ` ${sentryOrigin}` : ''}${development ? ' ws:' : ''}`,
+    // O ViaCEP completa o endereço a partir do CEP, no cadastro do cliente.
+    `connect-src 'self' https://viacep.com.br${sentryOrigin ? ` ${sentryOrigin}` : ''}${development ? ' ws:' : ''}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -49,7 +50,8 @@ export const config = {
   matcher: [
     {
       // Páginas, sem a API (que tem a própria política), os arquivos estáticos e as pré-cargas.
-      source: '/((?!api|_next/static|_next/image|favicon|apple-touch-icon|.*\\.(?:png|svg|ico|webp|jpg|txt|xml)$).*)',
+      source:
+        '/((?!api|_next/static|_next/image|favicon|apple-touch-icon|.*\\.(?:png|svg|ico|webp|jpg|txt|xml)$).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

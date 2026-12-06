@@ -47,12 +47,74 @@ describe.skipIf(!databaseUrl)('customers', () => {
     await ana.post('/api/v1/customers').send({ name: 'Ana', email: 'torto' }).expect(400);
   });
 
+  it('stores the document without punctuation, checks its digits and keeps it unique', async () => {
+    const response = await ana
+      .post('/api/v1/customers')
+      .send({ name: 'João', document: '529.982.247-25' })
+      .expect(201);
+    expect(response.body.document).toBe('52998224725');
+    await ana
+      .post('/api/v1/customers')
+      .send({ name: 'Maria', document: '529.982.247-24' })
+      .expect(400);
+    const taken = await ana
+      .post('/api/v1/customers')
+      .send({ name: 'Maria', document: '52998224725' })
+      .expect(409);
+    expect(taken.body.code).toBe('CUSTOMER_DOCUMENT_TAKEN');
+    // O CNPJ com letras, em vigor desde julho de 2026.
+    await ana
+      .post('/api/v1/customers')
+      .send({ name: 'Loja', document: '12.abc.345/01de-35' })
+      .expect(201)
+      .expect((res) => expect(res.body.document).toBe('12ABC34501DE35'));
+    // Sem documento continua valendo: pedidos de integrações chegam sem ele.
+    await ana.post('/api/v1/customers').send({ name: 'Sem documento' }).expect(201);
+  });
+
+  it('builds the address line from its parts and keeps the old line otherwise', async () => {
+    const created = await ana
+      .post('/api/v1/customers')
+      .send({
+        name: 'João',
+        postalCode: '30110-000',
+        street: 'Rua das Flores',
+        streetNumber: '120',
+        complement: 'apto 3',
+        district: 'Centro',
+        city: 'Belo Horizonte',
+        state: 'mg',
+      })
+      .expect(201);
+    expect(created.body).toMatchObject({
+      state: 'MG',
+      address: 'Rua das Flores, 120 - apto 3, Centro, Belo Horizonte - MG, 30110-000',
+    });
+    const changed = await ana
+      .patch(`/api/v1/customers/${created.body.id}`)
+      .send({ streetNumber: '200' })
+      .expect(200);
+    expect(changed.body.address).toBe(
+      'Rua das Flores, 200 - apto 3, Centro, Belo Horizonte - MG, 30110-000',
+    );
+    const old = await ana
+      .post('/api/v1/customers')
+      .send({ name: 'Maria', address: 'Rua Velha, 1' })
+      .expect(201);
+    const renamed = await ana
+      .patch(`/api/v1/customers/${old.body.id}`)
+      .send({ name: 'Maria Souza' })
+      .expect(200);
+    expect(renamed.body.address).toBe('Rua Velha, 1');
+  });
+
   it('erases a customer’s personal data on request and keeps the orders', async () => {
     const id = await createResource(ana, 'customers', {
       name: 'João Silva',
       phone: '(45) 99988-7766',
       whatsapp: '(45) 99988-7766',
       email: 'joao@cliente.dev',
+      document: '529.982.247-25',
       address: 'Rua das Flores, 10',
       notes: 'Prefere Pix',
     });
@@ -76,6 +138,7 @@ describe.skipIf(!databaseUrl)('customers', () => {
       phone: null,
       whatsapp: null,
       email: null,
+      document: null,
       address: null,
       notes: null,
       archived: true,

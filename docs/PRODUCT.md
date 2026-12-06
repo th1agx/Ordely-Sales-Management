@@ -172,11 +172,12 @@ Estoque com contagem, estoque mínimo, depósitos e inventário · recebimento o
 
 ### 6.2 Clientes
 
-- **[DECIDIDO]** Só o nome é obrigatório. Telefone, WhatsApp, e-mail, endereço e observações são opcionais.
-- **[DECIDIDO]** Pode-se criar um cliente durante a criação do pedido, só com o nome. (02/12/2026) O pedido novo oferece, logo abaixo, o WhatsApp do cliente criado ali, opcional, para o "Enviar proposta" já abrir a conversa.
+- **[DECIDIDO]** (05/12/2026) No cadastro pela tela, nome e CPF ou CNPJ são obrigatórios; o documento tem os dígitos conferidos e não se repete na loja. Telefone, WhatsApp, e-mail, endereço e observações são opcionais, mas completos quando preenchidos (telefones com DDD, CEP com 8 algarismos, UF com a sigla). Clientes criados por integração chegam sem documento; ao editá-los na tela, ele passa a ser pedido.
+- **[DECIDIDO]** O endereço é em partes: CEP, logradouro, número, complemento, bairro, cidade e UF. O CEP preenche logradouro, bairro, cidade e UF. Cadastros antigos mantêm a linha de texto até alguém preencher as partes.
+- **[DECIDIDO]** Pode-se criar um cliente durante a criação do pedido: "Criar" abre a folha do cadastro completo, já com o nome digitado (05/12/2026, no lugar da criação só com o nome e do WhatsApp oferecido abaixo).
 - **[DECIDIDO]** Telefone duplicado gera aviso, não bloqueio (familiares podem compartilhar número).
 - **[DECIDIDO]** Clientes com pedidos são arquivados, nunca excluídos.
-- **[DECIDIDO]** (05/12/2026) Quando o cliente pede a exclusão dos dados (LGPD), Proprietário ou Gerente usa "Apagar dados pessoais" na ficha. Nome, telefone, WhatsApp, e-mail, endereço e observações saem, o nome vira "Cliente removido nº N" e o cadastro fica arquivado; pedidos e pagamentos continuam, para as contas da loja. Não tem volta, o cadastro não pode mais ser editado, e o histórico registra só que aconteceu e quem fez. Anotações livres dos pedidos não são varridas: se citarem o cliente, a loja apaga à mão.
+- **[DECIDIDO]** (05/12/2026) Quando o cliente pede a exclusão dos dados (LGPD), Proprietário ou Gerente usa "Apagar dados pessoais" na ficha. Nome, documento, telefone, WhatsApp, e-mail, endereço e observações saem, o nome vira "Cliente removido nº N" e o cadastro fica arquivado; pedidos e pagamentos continuam, para as contas da loja. Não tem volta, o cadastro não pode mais ser editado, e o histórico registra só que aconteceu e quem fez. Anotações livres dos pedidos não são varridas: se citarem o cliente, a loja apaga à mão.
 - Valores consolidados (sempre calculados, nunca digitados):
   - **Total comprado**: soma dos totais dos pedidos não cancelados e fora de rascunho.
   - **Saldo devedor**: soma dos saldos desses pedidos.

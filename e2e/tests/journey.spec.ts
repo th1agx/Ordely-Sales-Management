@@ -28,6 +28,13 @@ test('do primeiro pedido ao pedido pago, com compra, entrega e cancelamento', as
   await expect(page.getByText('O painel começa a falar quando houver pedidos.')).toBeVisible();
   await expectAccessible(page, 'painel vazio');
 
+  // CPFs válidos e diferentes: o documento é obrigatório e não se repete na loja.
+  const documents: Record<string, string> = {
+    João: '529.982.247-25',
+    Maria: '111.444.777-35',
+    Pedro: '123.456.789-09',
+  };
+
   async function newOrder(customer: string, quantity: number, price: string, advance?: string) {
     await page.goto('/pedidos/novo');
     // Nenhum campo vem aberto: a pessoa escolhe por onde começar.
@@ -37,6 +44,7 @@ test('do primeiro pedido ao pedido pago, com compra, entrega e cancelamento', as
     await page.getByRole('option', { name: `Criar “${customer}”` }).click();
     // Criar abre o cadastro completo, já com o nome digitado.
     await expect(sheet.getByLabel('Nome')).toHaveValue(customer);
+    await sheet.getByLabel('CPF ou CNPJ').fill(documents[customer]!);
     await sheet.getByRole('button', { name: 'Salvar cliente' }).click();
     await expect(page.getByRole('button', { name: 'Trocar' })).toBeVisible();
     await page.getByRole('button', { name: /^Adicionar produto/ }).click();

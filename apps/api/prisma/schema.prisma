@@ -312,7 +312,17 @@ model Customer {
   phone          String?
   whatsapp       String?
   email          String?
+  /// CPF ou CNPJ, só letras e algarismos. Opcional no banco: pedidos de integrações chegam sem ele.
+  document       String?
+  /// O endereço numa linha, montado das partes abaixo; cadastros antigos só têm esta linha.
   address        String?
+  postalCode     String?   @map("postal_code")
+  street         String?
+  streetNumber   String?   @map("street_number")
+  complement     String?
+  district       String?
+  city           String?
+  state          String?
   notes          String?
   archivedAt     DateTime? @map("archived_at") @db.Timestamptz
   /// Dados pessoais apagados a pedido do titular (LGPD): o cadastro fica, sem nome nem contato.
@@ -325,6 +335,8 @@ model Customer {
 
   @@unique([organizationId, id])
   @@unique([organizationId, number])
+  /// Um documento por cliente na loja; vazio não conta.
+  @@unique([organizationId, document])
   @@index([organizationId, searchName])
   @@index([organizationId, phone])
   @@index([searchName(ops: raw("gin_trgm_ops"))], type: Gin, map: "customers_search_name_trgm_idx")

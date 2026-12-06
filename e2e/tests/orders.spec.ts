@@ -43,6 +43,10 @@ test('cria cliente e produtos novos sem sair da tela do pedido', async ({ page }
   // Criar abre o cadastro completo numa folha, já com o nome.
   await expect(sheet.getByLabel('Nome')).toHaveValue('Carla Souza');
   await expectAccessible(page, 'pedido novo, cadastro do cliente');
+  // O documento é obrigatório e ganha a máscara enquanto se digita.
+  await tap(sheet.getByLabel('CPF ou CNPJ'));
+  await type('52998224725');
+  await expect(sheet.getByLabel('CPF ou CNPJ')).toHaveValue('529.982.247-25');
   await tap(sheet.getByRole('button', { name: 'Salvar cliente' }));
   await expect(page.getByRole('button', { name: 'Trocar' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Editar Carla Souza' })).toBeVisible();
@@ -77,8 +81,8 @@ test('cria cliente e produtos novos sem sair da tela do pedido', async ({ page }
     description: `${seconds.toFixed(1)} s (${taps} toques, ${keys} letras)`,
   });
   // Um toque a mais que isto é uma regressão do fluxo rápido. Desde 05/12/2026, abrir a busca
-  // do cliente e salvar cada cadastro novo na folha são toques à parte.
-  expect(taps).toBeLessThanOrEqual(10);
+  // do cliente, informar o CPF e salvar cada cadastro novo na folha são toques à parte.
+  expect(taps).toBeLessThanOrEqual(11);
 });
 
 test('recebe, edita, envia a proposta, estorna e cancela', async ({ page }) => {

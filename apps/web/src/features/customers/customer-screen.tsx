@@ -1,6 +1,7 @@
 'use client';
 
 import type { CustomerActivityDto, CustomerDto, OrderSummaryDto } from '@ordely/contracts';
+import { formatDocument } from '@ordely/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -202,6 +203,7 @@ function CustomerView({ customer }: { customer: CustomerDto }) {
           <Panel title="Contato">
             <Facts
               facts={[
+                ['CPF ou CNPJ', customer.document ? formatDocument(customer.document) : '–'],
                 ['WhatsApp', customer.whatsapp ? formatPhone(customer.whatsapp) : '–'],
                 ['Telefone', customer.phone ? formatPhone(customer.phone) : '–'],
                 ['E-mail', customer.email ?? '–'],
