@@ -61,6 +61,7 @@ export function ProductsScreen() {
       ? `≈ ${amount(product.estimatedCost.amountMinor, product.estimatedCost.currency)}`
       : '';
   const filtered = Boolean(term || categoryId);
+  const hasCategories = Boolean(categories.data?.length);
 
   return (
     <>
@@ -87,111 +88,123 @@ export function ProductsScreen() {
           </>
         }
       />
-      <div className="mb-4 flex flex-col gap-2 lg:flex-row lg:items-center">
-        <SearchField
-          ref={searchRef}
-          label="Buscar por nome ou SKU"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        <Select
-          label="Categoria"
-          className="lg:w-56!"
-          value={categoryId}
-          options={[
-            { value: '', label: 'Todas as categorias' },
-            ...(categories.data ?? []).map(({ id, name }) => ({ value: id, label: name })),
-          ]}
-          onChange={(value) => set('categoria', value)}
-        />
-        <div className="min-w-0 lg:ml-auto">
-          <FilterTabs
-            label="Situação"
-            value={status}
-            onChange={(value) => set('situacao', value === 'inactive' ? 'inativos' : '')}
-            options={[
-              { value: 'active', label: 'Ativos', count: counts.data?.active ?? 0 },
-              { value: 'inactive', label: 'Inativos', count: counts.data?.inactive ?? 0 },
-            ]}
+      <div className="min-w-0">
+        <div className="mb-4 flex flex-col gap-2 lg:flex-row lg:items-center">
+          <SearchField
+            ref={searchRef}
+            label="Buscar por nome ou SKU"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
           />
+          {hasCategories ? (
+            <Select
+              label="Categoria"
+              className="lg:w-56!"
+              value={categoryId}
+              options={[
+                { value: '', label: 'Todas as categorias' },
+                ...(categories.data ?? []).map(({ id, name }) => ({ value: id, label: name })),
+              ]}
+              onChange={(value) => set('categoria', value)}
+            />
+          ) : null}
+          <div className="min-w-0 lg:ml-auto">
+            <FilterTabs
+              label="Situação"
+              value={status}
+              onChange={(value) => set('situacao', value === 'inactive' ? 'inativos' : '')}
+              options={[
+                { value: 'active', label: 'Ativos', count: counts.data?.active ?? 0 },
+                { value: 'inactive', label: 'Inativos', count: counts.data?.inactive ?? 0 },
+              ]}
+            />
+          </div>
         </div>
-      </div>
-      <PagedList
-        label="produtos"
-        list={list}
-        empty={
-          filtered ? (
-            <>
-              <p>Nenhum produto com esses filtros.</p>
-              <Button
-                className="mt-3"
-                onClick={() => {
-                  setSearch('');
-                  set('categoria', '');
-                }}
-              >
-                Limpar filtros
-              </Button>
-            </>
-          ) : status === 'inactive' ? (
-            'Nenhum produto inativo.'
-          ) : (
-            'Cadastre o primeiro produto: só o nome é obrigatório.'
-          )
-        }
-      >
-        {(items) => (
-          <RecordList
-            label={messages.nav.products}
-            rows={items}
-            onOpen={open}
-            columns={[
-              {
-                header: 'Produto',
-                cell: (product) => (
-                  <span className="flex items-center gap-3">
-                    <ProductPhoto
-                      product={{
-                        productId: product.id,
-                        name: product.name,
-                        photoVersion: product.photoVersion,
-                      }}
-                      size="sm"
-                    />
-                    <span className="truncate">{product.name}</span>
-                  </span>
-                ),
-              },
-              {
-                header: 'SKU',
-                cell: (product) => <span className="font-mono">{product.sku}</span>,
-              },
-              { header: 'Categoria', cell: (product) => product.category?.name },
-              ...(can('cost.read')
-                ? [{ header: 'Custo estimado', cell: cost, numeric: true }]
-                : []),
-              { header: 'Preço sugerido', cell: price, numeric: true },
-            ]}
-            summary={(product) => ({
-              visual: (
-                <ProductPhoto
-                  product={{
-                    productId: product.id,
-                    name: product.name,
-                    photoVersion: product.photoVersion,
+        <PagedList
+          label="produtos"
+          list={list}
+          empty={
+            filtered ? (
+              <>
+                <p>Nenhum produto com esses filtros.</p>
+                <Button
+                  className="mt-3"
+                  onClick={() => {
+                    setSearch('');
+                    set('categoria', '');
                   }}
-                  size="sm"
-                />
-              ),
-              title: product.name,
-              value: price(product),
-              meta: [product.sku, product.category?.name, can('cost.read') ? cost(product) : null]
-                .filter(Boolean)
-                .join(' · '),
-            })}
-          />
-        )}
-      </PagedList>
+                >
+                  Limpar filtros
+                </Button>
+              </>
+            ) : status === 'inactive' ? (
+              'Nenhum produto inativo.'
+            ) : (
+              'Cadastre o primeiro produto: só o nome é obrigatório.'
+            )
+          }
+        >
+          {(items) => (
+            <RecordList
+              label={messages.nav.products}
+              rows={items}
+              onOpen={open}
+              columns={[
+                {
+                  header: 'Produto',
+                  cell: (product) => (
+                    <span className="flex items-center gap-3">
+                      <ProductPhoto
+                        product={{
+                          productId: product.id,
+                          name: product.name,
+                          photoVersion: product.photoVersion,
+                        }}
+                        size="sm"
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold">{product.name}</span>
+                        <span className="block truncate text-xs font-normal text-text-muted">
+                          {product.sku}
+                        </span>
+                      </span>
+                    </span>
+                  ),
+                },
+                ...(items.some((product) => product.category)
+                  ? [
+                      {
+                        header: 'Categoria',
+                        cell: (product: ProductDto) => product.category?.name,
+                      },
+                    ]
+                  : []),
+                ...(can('cost.read') && items.some((product) => product.estimatedCost)
+                  ? [{ header: 'Custo estimado', cell: cost, numeric: true }]
+                  : []),
+                { header: 'Preço sugerido', cell: price, numeric: true },
+              ]}
+              summary={(product) => ({
+                visual: (
+                  <ProductPhoto
+                    product={{
+                      productId: product.id,
+                      name: product.name,
+                      photoVersion: product.photoVersion,
+                    }}
+                    size="sm"
+                  />
+                ),
+                title: product.name,
+                value: price(product),
+                meta: [product.sku, product.category?.name, can('cost.read') ? cost(product) : null]
+                  .filter(Boolean)
+                  .join(' · '),
+              })}
+            />
+          )}
+        </PagedList>
+      </div>
       {adding ? (
         <ProductForm
           product={null}

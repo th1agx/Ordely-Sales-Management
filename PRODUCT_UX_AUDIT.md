@@ -3,6 +3,10 @@
 > Data: 01/12/2026 · Base: `main` em `29ecb7e` (E12) · Nada foi implementado nesta etapa.
 > Este relatório é uma proposta. Não substitui [docs/PRODUCT.md](docs/PRODUCT.md) nem [docs/DESIGN.md](docs/DESIGN.md): o que for aprovado entra neles, no mesmo commit da implementação.
 
+> **Atualização de 06/12/2026 — revisão pontual da interface:** concluída no código local, ainda sem commit. Configurações da loja separadas por assunto e sem cartão decorativo; Clientes e Produtos com ação de cadastro única e listas legíveis no celular; falhas de contagem ou atualização não ocultam os registros; busca por `/` respeita campos editáveis; erros do pedido ligados aos controles; rodapé fixo não encobre o foco; contraste do plano ajustado. A verificação incluiu lint, tipos, 104 testes web, 132 de domínio, 3 de contratos e navegação real nas 12 rotas principais em 320, 390, 768, 1024 e 1440 px, nos temas claro e escuro, sem overflow nem violações detectadas pelo axe WCAG 2.2 AA. Fluxos de busca, cadastro, configurações e estados de erro também foram exercitados no navegador. Os novos testes Playwright ficaram versionados e passaram no typecheck; seus cenários foram reproduzidos na instância local, pois a configuração E2E isolada exige o log de e-mail da API própria. VoiceOver/NVDA e o teste com vendedor real continuam como verificações humanas separadas. A reformulação visual ampla é a fase seguinte.
+
+> **Atualização da fase visual:** a revisão deixou de tratar apenas detalhes de linha. Produtos ganha navegação lateral por categoria quando a loja tem categorias; Compras separa listas em andamento do histórico concluído; os dois layouts foram conferidos em desktop e celular. As demais telas continuam na revisão visual.
+
 ---
 
 ## 0. Método e limites

@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { EmptyState, PageHeader } from '@/components/page-header';
+import { EmptyState, PageHeader, Panel } from '@/components/page-header';
 import { buttonClass } from '@/components/ui/button';
 import { ListSkeleton, RecordList } from '@/components/ui/record-list';
 import { amountIn } from '@/features/orders/labels';
@@ -28,6 +28,7 @@ export function CyclesScreen() {
     <>
       <PageHeader
         title={messages.nav.purchasing}
+        fullActions
         description={
           cycles.data
             ? `${missing} ${
@@ -62,28 +63,40 @@ export function CyclesScreen() {
           </Link>
         </EmptyState>
       ) : (
-        <RecordList
-          label="Listas de compras"
-          rows={cycles.data}
-          onOpen={(cycle) => router.push(`/compras/${cycle.number}`)}
-          columns={[
-            { header: 'Lista', cell: (cycle) => cycle.name },
-            { header: 'Data', cell: (cycle) => dayOf(cycle.startsOn) },
-            {
-              header: 'Situação',
-              cell: (cycle) => (cycle.status === 'open' ? 'Aberta' : 'Fechada'),
-            },
-            { header: 'Falta', cell: (cycle) => units(cycle.missingUnits), numeric: true },
-            { header: 'Gasto', cell: (cycle) => amount(cycle.spentMinor), numeric: true },
-          ]}
-          summary={(cycle) => ({
-            title: cycle.name,
-            value: amount(cycle.spentMinor),
-            meta: `${dayOf(cycle.startsOn)} · ${
-              cycle.status === 'open' ? `falta ${units(cycle.missingUnits)}` : 'fechada'
-            }`,
+        <div className="space-y-8">
+          {(['open', 'closed'] as const).map((status) => {
+            const group = cycles.data.filter((cycle) => cycle.status === status);
+            if (group.length === 0) return null;
+            const title = status === 'open' ? 'Em andamento' : 'Concluídas';
+            return (
+              <Panel key={status} title={title} count={group.length} className="scroll-mt-6">
+                <span id={`listas-${status}`} className="sr-only">
+                  {title}
+                </span>
+                <RecordList
+                  label={`Listas de compras ${title.toLowerCase()}`}
+                  rows={group}
+                  onOpen={(cycle) => router.push(`/compras/${cycle.number}`)}
+                  columns={[
+                    { header: 'Lista', cell: (cycle) => cycle.name },
+                    { header: 'Data', cell: (cycle) => dayOf(cycle.startsOn) },
+                    {
+                      header: 'Falta',
+                      cell: (cycle) => units(cycle.missingUnits),
+                      numeric: true,
+                    },
+                    { header: 'Gasto', cell: (cycle) => amount(cycle.spentMinor), numeric: true },
+                  ]}
+                  summary={(cycle) => ({
+                    title: cycle.name,
+                    value: amount(cycle.spentMinor),
+                    meta: `${dayOf(cycle.startsOn)} · ${status === 'open' ? `falta ${units(cycle.missingUnits)}` : 'fechada'}`,
+                  })}
+                />
+              </Panel>
+            );
           })}
-        />
+        </div>
       )}
     </>
   );

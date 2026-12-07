@@ -86,10 +86,13 @@ function Finance({ data }: { data: FinanceDto }) {
         ]}
       />
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="order-2 min-w-0 xl:order-1 xl:row-span-2">
           <Movements data={data} base={base} />
         </div>
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="order-1 min-w-0 xl:order-2">
+          <Receivables data={data} base={base} />
+        </div>
+        <div className="order-3 min-w-0">
           <Panel title="No mês" label="Composição do mês">
             <dl className="divide-y divide-border">
               {(
@@ -110,7 +113,6 @@ function Finance({ data }: { data: FinanceDto }) {
               É movimento de dinheiro, não lucro: uma compra pesa no mês em que foi feita.
             </p>
           </Panel>
-          <Receivables data={data} base={base} />
         </div>
       </div>
     </>

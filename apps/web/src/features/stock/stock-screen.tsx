@@ -6,7 +6,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
-import { EmptyState, Summary } from '@/components/page-header';
+import { EmptyState, PageHeader, Summary } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
 import { Field, Input, SearchField } from '@/components/ui/field';
@@ -64,25 +64,48 @@ function Stock({ data, base }: { data: LeftoverListDto; base: CurrencyCode }) {
 
   return (
     <>
-      <Summary
-        title={messages.nav.stock}
-        aside={
-          <Button variant="primary" onClick={() => setBuying(true)}>
-            Compra avulsa
-          </Button>
-        }
-        figure={total}
-        caption={total === 1 ? 'unidade em mãos' : 'unidades em mãos'}
-        stats={[
-          { label: 'Sobras', value: surplus },
-          { label: 'Para entregar', value: waiting },
-          { label: 'Parado em sobras', value: amountIn(base)(surplusCost) },
-        ]}
-      />
+      {rows.length === 0 ? (
+        <PageHeader
+          title={messages.nav.stock}
+          description="O que está disponível e o que falta entregar"
+        />
+      ) : (
+        <Summary
+          title={messages.nav.stock}
+          aside={
+            <Button variant="primary" onClick={() => setBuying(true)}>
+              Compra avulsa
+            </Button>
+          }
+          figure={total}
+          caption={total === 1 ? 'unidade em mãos' : 'unidades em mãos'}
+          stats={[
+            { label: 'Sobras', value: surplus },
+            { label: 'Para entregar', value: waiting },
+            { label: 'Parado em sobras', value: amountIn(base)(surplusCost) },
+          ]}
+        />
+      )}
       {rows.length === 0 ? (
         <EmptyState>
-          O que você compra e ainda não entregou aparece aqui. O que você já tinha entra como compra
-          avulsa.
+          <h2 className="font-display text-[17px] font-semibold text-text">
+            Nenhum produto em mãos
+          </h2>
+          <p className="mx-auto mt-2 max-w-[52ch] text-[13px] leading-5">
+            Compras avulsas, sobras e unidades aguardando entrega aparecem aqui conforme você
+            registra a operação.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+            <Button variant="primary" onClick={() => setBuying(true)}>
+              Registrar compra avulsa
+            </Button>
+            <Link
+              href="/compras"
+              className="text-[13px] font-medium text-accent-text hover:underline"
+            >
+              Ver listas de compras
+            </Link>
+          </div>
         </EmptyState>
       ) : (
         <>

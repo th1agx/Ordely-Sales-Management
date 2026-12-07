@@ -14,12 +14,12 @@
 /* Marca Ordely (docs/brand) na direção "Operacional". Tokens documentados em docs/DESIGN.md. */
 :root {
   /* Moldura atrás do painel de conteúdo (DESIGN §2, 03/12/2026). */
-  --canvas: #e8eaee;
-  --bg: #fbfbfc;
-  --surface: #ffffff;
-  --surface-subtle: #f7f8f9;
-  --border: #dde1e7;
-  --border-strong: #c2c8d2;
+  --canvas: #e5e3e9;
+  --bg: #f3f2f6;
+  --surface: #fcfbfd;
+  --surface-subtle: #eceaf1;
+  --border: #d8d5df;
+  --border-strong: #bcb8c7;
   --text: #11151b;
   --text-muted: #5e687c;
   --text-faint: #8a93a1;
@@ -895,4 +895,69 @@ a {
     width: 40px;
     font-weight: 700;
   }
+}
+/* Luz pequena para estados: o texto continua a carregar o significado. */
+.status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    var(--dot-tip) 0%,
+    var(--dot-core) 48%,
+    var(--dot-edge) 100%
+  );
+  box-shadow:
+    0 0 0 0.5px var(--dot-ring),
+    0 0 3px var(--dot-glow);
+}
+
+.status-dot[data-tone='warning'],
+.status-dot[data-tone='half'] {
+  --dot-tip: #ffe28a;
+  --dot-core: #ff9a16;
+  --dot-edge: #cf4c04;
+  --dot-ring: #ff9a165c;
+  --dot-glow: #ff8a2680;
+}
+
+.status-dot[data-tone='ready'] {
+  --dot-tip: #bdffe5;
+  --dot-core: #27d5a0;
+  --dot-edge: #087b66;
+  --dot-ring: #27d5a066;
+  --dot-glow: #24c9a273;
+}
+
+.status-dot[data-tone='success'] {
+  --dot-tip: #c3ffb7;
+  --dot-core: #39d76b;
+  --dot-edge: #13843f;
+  --dot-ring: #39d76b66;
+  --dot-glow: #31d56e73;
+}
+
+.status-dot[data-tone='danger'] {
+  --dot-tip: #ffc0a8;
+  --dot-core: #ff5d48;
+  --dot-edge: #b52030;
+  --dot-ring: #ff5d4866;
+  --dot-glow: #ff534873;
+}
+
+.status-dot[data-tone='outline'] {
+  --dot-tip: #e8d3ff;
+  --dot-core: #a776ff;
+  --dot-edge: #6737c8;
+  --dot-ring: #a776ff66;
+  --dot-glow: #a776ff70;
+}
+
+.status-dot[data-tone='faint'] {
+  --dot-tip: #edf1ff;
+  --dot-core: #a4b1ca;
+  --dot-edge: #626d86;
+  --dot-ring: #a4b1ca59;
+  --dot-glow: #9eadca70;
 }

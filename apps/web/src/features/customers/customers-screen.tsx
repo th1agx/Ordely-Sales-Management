@@ -95,7 +95,7 @@ export function CustomersScreen() {
           </Button>
         </div>
       ) : null}
-      <div className="flex flex-col gap-2">
+      <div className="min-w-0">
         <SearchField
           full
           ref={searchRef}
@@ -103,39 +103,47 @@ export function CustomersScreen() {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
-        <StageTabs
-          label="Situação"
-          tabs={TABS.map(({ value, label }) => ({ value, label }))}
-          value={status ?? 'active'}
-          onChange={(value) => set('situacao', TABS.find((tab) => tab.value === value)!.slug)}
-        />
+        <div className="mt-2">
+          <StageTabs
+            label="Situação"
+            tabs={TABS.map(({ value, label }) => ({
+              value,
+              label,
+              ...(counts.data ? { count: counts.data[value] } : {}),
+            }))}
+            value={status ?? 'active'}
+            onChange={(value) => set('situacao', TABS.find((tab) => tab.value === value)!.slug)}
+          />
+        </div>
+        {status && counts.data ? (
+          <div>
+            <TabTotal
+              value={
+                status === 'owing' && !term && receivable.data?.receivableMinor
+                  ? amount(receivable.data.receivableMinor)
+                  : undefined
+              }
+            >
+              {status === 'owing' && !term && receivable.data?.receivableMinor ? (
+                <span>em aberto</span>
+              ) : null}
+              <span>
+                {counts.data[status]} {counts.data[status] === 1 ? 'cliente' : 'clientes'}
+              </span>
+            </TabTotal>
+          </div>
+        ) : null}
+        {status ? (
+          <List
+            key={status}
+            status={status}
+            term={term}
+            amount={amount}
+            onClear={() => setSearch('')}
+            onOpen={(customer) => router.push(`/clientes/${customer.number}`)}
+          />
+        ) : null}
       </div>
-      {status && counts.data ? (
-        <TabTotal
-          value={
-            status === 'owing' && !term && receivable.data?.receivableMinor
-              ? amount(receivable.data.receivableMinor)
-              : undefined
-          }
-        >
-          {status === 'owing' && !term && receivable.data?.receivableMinor ? (
-            <span>em aberto</span>
-          ) : null}
-          <span>
-            {counts.data[status]} {counts.data[status] === 1 ? 'cliente' : 'clientes'}
-          </span>
-        </TabTotal>
-      ) : null}
-      {status ? (
-        <List
-          key={status}
-          status={status}
-          term={term}
-          amount={amount}
-          onClear={() => setSearch('')}
-          onOpen={(customer) => router.push(`/clientes/${customer.number}`)}
-        />
-      ) : null}
       {creating ? <CustomerForm customer={null} onClose={() => setCreating(false)} /> : null}
     </>
   );
@@ -180,16 +188,7 @@ function List({
     >
       {(items) => (
         <>
-          <div
-            aria-hidden="true"
-            className="mt-3 hidden grid-cols-[minmax(0,1fr)_minmax(0,15rem)_8rem_8rem] gap-4 border-b border-border pb-2 text-xs text-text-muted md:grid"
-          >
-            <span>Cliente</span>
-            <span>Produtos comprados</span>
-            <span className="text-right">Total comprado</span>
-            <span className="text-right">A receber</span>
-          </div>
-          <ul aria-label={messages.nav.customers} className="mt-1">
+          <ul aria-label={messages.nav.customers} className="mt-3 border-t border-border">
             {items.map((customer) => (
               <li key={customer.id} className="border-b border-border last:border-b-0">
                 <Row customer={customer} amount={amount} onOpen={() => onOpen(customer)} />
@@ -213,7 +212,7 @@ function Row({
 }) {
   const number = customer.whatsapp ?? customer.phone;
   const owes = customer.balanceMinor !== '0';
-  const contact = number ? formatPhone(number) : (customer.email ?? 'Sem contato');
+  const contact = number ? formatPhone(number) : customer.email;
   const about = [
     customer.orders > 0
       ? `${customer.orders} ${customer.orders === 1 ? 'pedido' : 'pedidos'}`
@@ -226,41 +225,27 @@ function Row({
     <button
       type="button"
       onClick={onOpen}
-      className="-mx-2 grid min-h-16 w-[calc(100%+1rem)] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-lg px-2 py-2.5 text-left -outline-offset-2 hover:bg-surface-subtle md:grid-cols-[minmax(0,1fr)_minmax(0,15rem)_8rem_8rem]"
+      className="-mx-2 grid min-h-20 w-[calc(100%+1rem)] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-2 py-3 text-left -outline-offset-2 transition-colors hover:bg-surface-subtle"
     >
-      <span className="min-w-0">
-        <span className="block truncate text-[15px] font-semibold md:text-[14px]">
-          {customer.name}
-        </span>
-        <span className="block truncate text-xs text-text-muted">
-          {/* No celular, o contato só aparece quando não há pedidos a contar. */}
-          <span className={customer.orders > 0 ? 'max-md:hidden' : ''}>
-            {contact}
-            {customer.orders > 0 ? ' · ' : ''}
-          </span>
-          {about.filter(Boolean).join(' · ')}
-        </span>
-      </span>
-      <span className="hidden min-w-0 items-center gap-2.5 md:flex">
+      <span className="flex min-w-0 items-center gap-3">
         {customer.products.length > 0 ? (
-          <>
+          <span className="shrink-0" aria-hidden="true">
             <PhotoStack products={customer.products} size="sm" max={1} />
-            <span className="min-w-0 text-xs text-text-muted">
-              <span className="sr-only">Mais compra: </span>
-              <span className="line-clamp-2">
-                {customer.products.map((product) => product.name).join(', ')}
-              </span>
+          </span>
+        ) : null}
+        <span className="min-w-0">
+          <span className="block truncate text-[15px] font-semibold md:text-[14px]">
+            {customer.name}
+          </span>
+          <span className="block truncate text-xs text-text-muted">
+            {[contact, ...about].filter(Boolean).join(' · ') || 'Sem contato'}
+          </span>
+          {customer.products.length > 0 ? (
+            <span className="block truncate text-xs text-text-muted">
+              {customer.products.map((product) => product.name).join(', ')}
             </span>
-          </>
-        ) : null}
-      </span>
-      <span className="hidden text-right md:block">
-        {customer.orders > 0 ? (
-          <>
-            <span className="block font-mono text-[13px]">{amount(customer.purchasedMinor)}</span>
-            <span className="block text-xs text-text-muted">comprado</span>
-          </>
-        ) : null}
+          ) : null}
+        </span>
       </span>
       <span className="text-right">
         {owes ? (
@@ -275,6 +260,11 @@ function Row({
             {customer.orders > 0 ? 'em dia' : 'sem pedidos'}
           </span>
         )}
+        {customer.orders > 0 && customer.purchasedMinor !== customer.balanceMinor ? (
+          <span className="mt-1 hidden text-xs text-text-muted sm:block">
+            {amount(customer.purchasedMinor)} comprado
+          </span>
+        ) : null}
       </span>
     </button>
   );

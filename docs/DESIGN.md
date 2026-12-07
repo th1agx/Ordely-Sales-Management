@@ -46,6 +46,7 @@ Quem usa a Ordely está conduzindo pedidos: vender, comprar, entregar, receber. 
 - **O painel é uma mesa de análise** (05/12/2026): os números do mês com a tendência, o gráfico dos seis meses ao lado de "Para fazer" e um gráfico por pergunta (§9).
 - **Menu lateral escuro e largo**, com ícone e nome, em grupos (03/12/2026); no celular, barra inferior escura.
 - **Filetes no lugar de caixas** nas listas, nos formulários e nas telas de um registro. Cada seção tem um filete no alto e o título; as linhas se separam por filetes, direto sobre o fundo.
+- Na revisão das listas, o celular mantém produto e cliente juntos: Clientes mostra a foto ou inicial do produto mais comprado e o nome dos produtos sob a pessoa; Pedidos mostra a data junto do número no desktop. Produtos reúne nome e SKU na primeira coluna, em duas linhas, para reduzir colunas sem perder o código. As linhas compartilhadas ganham altura para separar registros sem cartões. Em Compras, as ações do cabeçalho descem juntas no celular para preservar o título da tela.
 - **Números grandes sobre a página**, entre dois filetes: o saldo de um pedido, o que falta comprar numa lista. Sem cartão em volta.
 - **Cantos quase retos.** Nada em formato de pílula.
 - **Violeta significa "agir".** Nas listas, o quadro violeta claro é a quantidade que falta comprar. Fora delas, violeta é a ação primária.
@@ -90,11 +91,11 @@ Definidos em `apps/web/src/app/globals.css`.
 
 | Token | Claro | Escuro | Uso |
 |---|---|---|---|
-| `--bg` | `#F3F4F6` | `#0F1216` | Fundo da aplicação (superfície da marca) |
-| `--surface` | `#FFFFFF` | `#171B21` | Listas, painéis, campos |
-| `--surface-subtle` | `#F7F8F9` | `#1F242C` | Hover, quadros neutros |
-| `--border` | `#DDE1E7` | `#2A313B` | Divisórias |
-| `--border-strong` | `#C2C8D2` | `#3B4452` | Campos, barra de unidade vazia |
+| `--bg` | `#F3F2F6` | `#13171C` | Fundo da aplicação, com menos brilho no tema claro |
+| `--surface` | `#FCFBFD` | `#171B21` | Listas, painéis, campos |
+| `--surface-subtle` | `#ECEAF1` | `#1F242C` | Hover, quadros neutros |
+| `--border` | `#D8D5DF` | `#2A313B` | Divisórias |
+| `--border-strong` | `#BCB8C7` | `#3B4452` | Campos, barra de unidade vazia |
 | `--text` | `#11151B` | `#E8EBF0` | Texto principal (carvão da marca) |
 | `--text-muted` | `#5E687C` | `#A0A9B8` | Rótulos e metadados |
 | `--text-faint` | `#8A93A1` | `#6B7485` | **Só elementos não textuais** |
@@ -311,9 +312,9 @@ Objetivo: em 3 segundos, saber o que falta comprar, quanto e para quem.
 ### Fichas
 Pedido, cliente e produto seguem o mesmo desenho (aprovado em 30/11/2026): voltar, título e uma linha de contexto; as ações (componente `Actions`: a principal e o menu) no cabeçalho, à direita do título, e no celular numa linha própria abaixo dele (02/12/2026); os números entre dois filetes (`KeyFigures`), o primeiro em destaque; o que se movimenta à esquerda e os dados à direita (abaixo, no celular e em telas médias). Sem cartões.
 
-- **Pedido:** título "Pedido #n" com o cliente em link; status e ações (principal: a primeira que valer entre Confirmar pedido, Confirmar entrega e Registrar pagamento; no menu: WhatsApp, Enviar proposta, Duplicar, Imprimir recibo, Editar e Cancelar); A receber, Total, Pago e Lucro; as quatro etapas em texto, com um filete no alto e a que pede ação em violeta; itens em tabela (barras do que foi comprado, entregues, preço, custo com a moeda de origem e a lista), entregas, observações e histórico com "Anotar"; ao lado, pagamentos, resultado e cliente.
+- **Pedido:** título "Pedido #n" com o cliente em link; status e ações (principal: a primeira que valer entre Confirmar pedido, Confirmar entrega e Registrar pagamento; no menu: WhatsApp, Enviar proposta, Duplicar, Imprimir recibo, Editar e Cancelar); A receber, Total, Pago e Lucro; as quatro etapas em texto, com um filete no alto e a que pede ação em violeta; itens em tabela (barras do que foi comprado, entregues, preço, custo com a moeda de origem e a lista), entregas, observações e histórico com "Anotar"; ao lado, pagamentos, resultado e cliente. Os pontos de situação usam um gradiente radial e brilho curto por cor, mantendo sempre o nome textual do estado.
 - **Pedido do site (01/12/2026):** enquanto é rascunho, uma faixa sob as etapas diz de onde veio e o número no site, lista os itens que a Ordely não pôs no pedido, o desconto ignorado e o pagamento que o site disse ter recebido. O aviso do pagamento segue à vista, mesmo depois de confirmado, até haver um pagamento registrado. No histórico, "Rascunho recebido de Shopify, nº 1001".
-- **Cliente (30/11/2026):** a lista tem as abas Com saldo, Todos e Arquivados, e cada linha traz as fotos do que a pessoa mais compra, o comprado e o saldo.
+- **Cliente:** no desktop, a carteira ocupa uma coluna lateral com total a receber e navegação Com saldo, Todos e Arquivados; busca e registros ocupam a área principal. No celular, as mesmas situações aparecem em abas acima da lista. Cada registro reúne nome, contato, pedidos, produto mais comprado, valor comprado e saldo, sem cabeçalho de tabela.
 - **Cliente:** Novo pedido, Receber (abre a folha que reparte o valor entre os pedidos com saldo, do mais antigo ao mais novo, com cada parte ajustável, PRODUCT §6.8), Enviar saldo, WhatsApp, Editar e Arquivar; pedidos e pagamentos; contato e o que mais compra. O clique na lista abre a ficha, e o cadastro se edita numa folha dentro dela.
 - **Produto:** Novo pedido com ele, Compra avulsa, Editar, Duplicar e Inativar; pedidos; compras recentes e cadastro. O clique na lista abre a ficha.
 
@@ -323,16 +324,18 @@ Pedido, cliente e produto seguem o mesmo desenho (aprovado em 30/11/2026): volta
 - Busca por produto ou SKU e filtros Tudo · Com sobra · Para entregar.
 - Uma linha por produto, 20 por página: em mãos, sobra, para entregar, custo parado, quem aguarda entrega, "Alocar" e "Dar baixa". A sobra que um pedido ainda precisa comprar diz "faltam N em pedidos". A linha se abre nas compras que sobraram (custo e origem) e nos pedidos que aguardam entrega. Nas telas estreitas ficam o nome, o número em mãos e o botão de abrir.
 - Primeiro as sobras que um pedido está esperando.
+- Com estoque vazio, a tela explica quais movimentações aparecem ali e oferece diretamente Registrar compra avulsa ou Ver listas de compras, sem exibir três métricas zeradas.
 
 ### Financeiro
 - No topo: **a receber** como número principal, entradas, saídas e entradas menos saídas do mês; o mês se escolhe no cabeçalho.
-- Movimentos do mês, com filtro Todos · Entradas · Saídas e o link para o pedido ou a lista; composição do mês e a receber por cliente ao lado no desktop largo e abaixo no restante.
+- A receber por cliente vem logo depois dos números principais no celular. No desktop largo, fica à direita dos movimentos; a composição do mês aparece abaixo dele. Movimentos do mês traz o filtro Todos · Entradas · Saídas e o link para o pedido ou a lista.
 - Movimentos de 15 em 15 e quem deve de 8 em 8, com `Pagination`; o CSV leva todos.
 
 ### Pedidos, Clientes e Produtos (listas)
 - Pedidos (30/11/2026): abas Todos, Entregar, Comprar, Receber, Rascunhos, Concluídos e Cancelados, nesta ordem (decidida pelo dono do projeto); Rascunhos e Cancelados só aparecem quando há algum. Abre na primeira etapa com algo a fazer; uma busca procura em todas. Cada aba traz a contagem. No desktop, uma tabela (03/12/2026): Pedido · Cliente e itens (com a foto) · Próximo passo · Falta receber (some quando o trilho está aberto e a tabela fica estreita) · Total; no celular, uma lista de duas linhas. A partir de 1280 px, o pedido escolhido abre no trilho: número e datas, o cliente como título, ações, "Próximo passo" e "Falta receber" em texto, itens, pagamentos com o lucro e histórico.
 - (02/12/2026) O saldo da linha fica na cor do texto; âmbar só quando o pedido já foi entregue e não foi pago, a mesma regra do próximo passo "Receber".
 - Clientes: ver Fichas. Produtos: lista com a foto; o clique abre a ficha.
+- Em Produtos, situação e categoria ficam junto da busca e dos registros, sem uma segunda coluna de navegação. Colunas sem nenhum dado na página atual não ocupam espaço. Clientes mostra as situações e o total a receber acima da lista. Em Compras, listas abertas aparecem em "Em andamento" antes das fechadas em "Concluídas", com contagem por grupo; a situação não precisa repetir-se em cada linha.
 - Se a contagem das abas de Clientes falhar, a lista abre em Todos e continua utilizável. Um aviso persistente oferece nova tentativa; os números só aparecem quando puderem ser carregados. Uma falha de atualização em lista paginada mantém os registros anteriores à vista, com aviso de dados possivelmente desatualizados e nova tentativa.
 
 ### Configurações

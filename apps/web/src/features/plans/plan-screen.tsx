@@ -16,6 +16,7 @@ import { Check, Minus } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { StageTabs } from '@/components/ui/stage-tabs';
+import { StatusDot, type StatusTone } from '@/components/ui/status-indicator';
 import { useToast } from '@/components/ui/toast';
 import { Meter } from '@/features/dashboard/charts';
 import { useSession } from '@/features/session/session-gate';
@@ -27,11 +28,11 @@ import { CancelSheet, SubscribeSheet } from './plan-sheets';
 import { type Tone, planAction, reais, standing } from './standing';
 import { useSubscription } from './use-subscription';
 
-const dot: Record<Tone, string> = {
-  ok: 'bg-success',
-  warning: 'bg-warning',
-  danger: 'bg-danger',
-  neutral: 'bg-text-faint',
+const dot: Record<Tone, StatusTone> = {
+  ok: 'success',
+  warning: 'warning',
+  danger: 'danger',
+  neutral: 'faint',
 };
 
 /** Uma folha dividida por filetes, como o painel (DESIGN §9). */
@@ -125,7 +126,7 @@ function MyPlan({
             {data.status === 'pilot' ? 'Gratuito' : data.planName}
           </h2>
           <span className="inline-flex items-center gap-1.5 text-[13px] font-medium">
-            <span aria-hidden className={`size-2 rounded-full ${dot[state.tone]}`} />
+            <StatusDot tone={dot[state.tone]} />
             {state.label}
           </span>
         </div>

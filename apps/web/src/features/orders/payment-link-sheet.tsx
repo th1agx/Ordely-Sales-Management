@@ -12,6 +12,7 @@ import { Field } from '@/components/ui/field';
 import { SectionSkeleton } from '@/components/ui/loading';
 import { MoneyInput } from '@/components/ui/money-input';
 import { Sheet } from '@/components/ui/sheet';
+import { StatusDot } from '@/components/ui/status-indicator';
 import { useToast } from '@/components/ui/toast';
 import { FormError } from '@/features/auth/auth-shell';
 import { paymentsApi, providerNames } from '@/features/settings/payments-api';
@@ -221,10 +222,7 @@ function Existing({ order, link }: { order: OrderDto; link: PaymentLinkDto }) {
 
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2 text-[13px]">
-          <span className="relative flex size-2" aria-hidden>
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
-            <span className="relative inline-flex size-2 rounded-full bg-success" />
-          </span>
+          <StatusDot tone="success" />
           <span className="font-medium">Ativo</span>
           <span className="text-text-muted">
             · {created}

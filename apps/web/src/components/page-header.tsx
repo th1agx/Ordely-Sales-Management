@@ -163,8 +163,8 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section aria-label={label ?? title} className={`min-w-0 ${className}`}>
-      <header className="flex min-h-10 items-center justify-between gap-3">
+    <section aria-label={label ?? title} className={`min-w-0 border-t border-border ${className}`}>
+      <header className="flex min-h-11 items-center justify-between gap-3">
         <h2 className="text-[14px] font-semibold">
           {title}
           {count === undefined ? null : (

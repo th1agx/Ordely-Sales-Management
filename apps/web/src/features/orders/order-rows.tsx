@@ -1,5 +1,6 @@
 import type { OrderSummaryDto } from '@ordely/contracts';
 import { PhotoStack } from '@/components/ui/product-photo';
+import { formatShortDate } from '@/lib/format';
 import { amountIn, balanceOf } from './labels';
 import { itemsText, nextStep } from './next-step';
 
@@ -81,7 +82,7 @@ export function OrderRows({
       <table className="hidden w-full table-fixed text-left text-[13px] md:table">
         <caption className="sr-only">Pedidos</caption>
         <colgroup>
-          <col className="w-16" />
+          <col className="w-24" />
           <col />
           <col className="w-44" />
           <col className="hidden w-32 @3xl:table-column" />
@@ -113,7 +114,12 @@ export function OrderRows({
               onClick={() => onOpen(order)}
               className={`cursor-pointer ${active ? 'bg-accent-subtle' : 'hover:bg-surface-subtle'}`}
             >
-              <td className="py-2.5 pr-3 pl-4 font-semibold text-accent-text">#{order.number}</td>
+              <td className="py-2.5 pr-3 pl-4">
+                <span className="block font-semibold text-accent-text">#{order.number}</span>
+                <span className="block text-xs text-text-muted">
+                  {formatShortDate(new Date(order.createdAt))}
+                </span>
+              </td>
               <td className="px-3 py-2">
                 <span className="flex min-w-0 items-center gap-3">
                   <PhotoStack products={order.preview} size="sm" max={2} />

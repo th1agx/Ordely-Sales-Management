@@ -38,7 +38,7 @@ export function RecordList<Row extends { id: string }>({
               <button
                 type="button"
                 onClick={() => onOpen(row)}
-                className="flex min-h-16 w-full items-center gap-3 px-2 py-2.5 text-left transition-colors hover:bg-surface-subtle active:bg-surface-subtle"
+                className="flex min-h-18 w-full items-center gap-3 px-2 py-3 text-left transition-colors hover:bg-surface-subtle active:bg-surface-subtle"
               >
                 {visual}
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -80,7 +80,7 @@ export function RecordList<Row extends { id: string }>({
               {columns.map((column, index) => (
                 <td
                   key={column.header}
-                  className={`h-12 px-3 text-[13px] first:pl-4 last:pr-4 ${
+                  className={`h-15 px-3 text-[13px] first:pl-4 last:pr-4 ${
                     column.numeric ? 'whitespace-nowrap text-right font-mono' : 'truncate'
                   }`}
                 >
