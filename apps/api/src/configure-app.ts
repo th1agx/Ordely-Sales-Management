@@ -2,6 +2,8 @@ import type { ServerResponse } from 'node:http';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { LOGO_MAX_BYTES, LOGO_TYPES } from '@ordely/contracts';
 import { toNodeHandler } from 'better-auth/node';
+import { PrismaService } from './infrastructure/prisma.service.js';
+import { requestMetrics } from './infrastructure/request-metrics.js';
 import { TenantContext } from './infrastructure/tenant-context.js';
 import { AUTH, AUTH_BASE_PATH, type Auth } from './modules/identity/auth.js';
 
@@ -25,6 +27,8 @@ export function configureApp(app: NestExpressApplication): void {
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) response.setHeader(name, value);
     next();
   });
+  // Também antes de tudo: o console conta o que a API recusa, não só o que ela atende.
+  app.use(requestMetrics(app.get(PrismaService)));
   // A Better Auth lê o corpo bruto: o handler dela vem antes do parser de JSON.
   app
     .getHttpAdapter()

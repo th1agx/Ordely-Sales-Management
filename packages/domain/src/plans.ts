@@ -55,12 +55,20 @@ export type BillingPeriod = (typeof BILLING_PERIODS)[number];
 export const ANNUAL_MONTHS_CHARGED = 10n;
 
 /** Quanto se paga por período, em centavos de real. */
-export const pricePerPeriod = (plan: PlanSpec, period: BillingPeriod): bigint =>
-  period === 'annual' ? plan.priceMonthlyMinor * ANNUAL_MONTHS_CHARGED : plan.priceMonthlyMinor;
+export const pricePerPeriod = (
+  plan: PlanSpec,
+  period: BillingPeriod,
+  annualMonths: number = Number(ANNUAL_MONTHS_CHARGED),
+): bigint =>
+  period === 'annual' ? plan.priceMonthlyMinor * BigInt(annualMonths) : plan.priceMonthlyMinor;
 
 /** O anual dividido por doze, sem a fração de centavo: o que ele custa por mês. */
-export const monthlyEquivalent = (plan: PlanSpec, period: BillingPeriod): bigint =>
-  period === 'annual' ? pricePerPeriod(plan, 'annual') / 12n : plan.priceMonthlyMinor;
+export const monthlyEquivalent = (
+  plan: PlanSpec,
+  period: BillingPeriod,
+  annualMonths?: number,
+): bigint =>
+  period === 'annual' ? pricePerPeriod(plan, 'annual', annualMonths) / 12n : plan.priceMonthlyMinor;
 
 /**
  * `pilot`: quem participa do piloto não paga e tem tudo liberado, sem limites. É também o que
@@ -94,6 +102,25 @@ export const TRIAL_DAYS = 14;
 /** A partir de quanto do limite de pedidos o sistema avisa. */
 export const ORDERS_WARNING_SHARE = 0.8;
 
+/**
+ * O que a Ordely vende: os planos e os prazos. Os valores abaixo são o ponto de partida; quem
+ * cuida da plataforma os ajusta no console, e é o catálogo guardado que vale (PRODUCT §6.12).
+ */
+export interface PlanCatalog {
+  readonly plans: Readonly<Record<PlanId, PlanSpec>>;
+  readonly trialDays: number;
+  readonly graceDays: number;
+  /** Quantas mensalidades o plano anual cobra. */
+  readonly annualMonths: number;
+}
+
+export const DEFAULT_CATALOG: PlanCatalog = {
+  plans: PLANS,
+  trialDays: TRIAL_DAYS,
+  graceDays: GRACE_DAYS,
+  annualMonths: Number(ANNUAL_MONTHS_CHARGED),
+};
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const after = (date: Date, days: number) => new Date(date.getTime() + days * DAY_MS);
 
@@ -107,21 +134,29 @@ export interface Entitlements {
   readonly ordersPerMonth: number | null;
   /** Quando a loja passa a somente leitura, se isso ainda vai acontecer. */
   readonly readOnlyFrom: Date | null;
+  /** Dias de tolerância depois do atraso ou do limite de pedidos. */
+  readonly graceDays: number;
 }
 
-/** Um plano sem nenhum limite: o do piloto. */
-const UNLIMITED: PlanSpec = { ...PLANS.team, people: null, ordersPerMonth: null };
-
-export function entitlements(state: SubscriptionState, now: Date): Entitlements {
+export function entitlements(
+  state: SubscriptionState,
+  now: Date,
+  catalog: PlanCatalog = DEFAULT_CATALOG,
+): Entitlements {
   const pilot = state.status === 'pilot';
   const trial = state.status === 'trialing';
   // O teste é do Profissional, seja qual for o plano que a pessoa vai escolher.
-  const plan = pilot ? UNLIMITED : trial ? PLANS.professional : PLANS[state.plan];
+  // O piloto tem todos os recursos e nenhum limite, qualquer que seja o catálogo.
+  const plan: PlanSpec = pilot
+    ? { ...catalog.plans.team, people: null, ordersPerMonth: null, features: FEATURES }
+    : trial
+      ? catalog.plans.professional
+      : catalog.plans[state.plan];
 
   let readOnlyFrom: Date | null = null;
   if (trial) readOnlyFrom = state.trialEndsAt;
   else if (state.status === 'past_due' && state.pastDueSince) {
-    readOnlyFrom = after(state.pastDueSince, GRACE_DAYS);
+    readOnlyFrom = after(state.pastDueSince, catalog.graceDays);
   } else if (state.status === 'canceled') readOnlyFrom = state.periodEndsAt ?? new Date(0);
   const mode = readOnlyFrom && readOnlyFrom.getTime() <= now.getTime() ? 'read_only' : 'full';
 
@@ -132,6 +167,7 @@ export function entitlements(state: SubscriptionState, now: Date): Entitlements 
     people: plan.people,
     ordersPerMonth: plan.ordersPerMonth,
     readOnlyFrom: mode === 'full' ? readOnlyFrom : null,
+    graceDays: catalog.graceDays,
   };
 }
 
@@ -172,6 +208,7 @@ export function ordersLimit(
   limit: number | null,
   exceededAt: Date | null,
   now: Date,
+  graceDays: number = GRACE_DAYS,
 ): OrdersLimit {
   if (limit === null) return { level: 'ok', percent: null, blockedFrom: null };
   const percent = Math.floor((used / limit) * 100);
@@ -183,7 +220,7 @@ export function ordersLimit(
     };
   }
   const since = exceededAt ?? now;
-  const blockedFrom = after(since, GRACE_DAYS);
+  const blockedFrom = after(since, graceDays);
   return {
     level: blockedFrom.getTime() <= now.getTime() ? 'blocked' : 'over',
     percent,

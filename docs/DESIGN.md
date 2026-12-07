@@ -353,7 +353,7 @@ Pedido, cliente e produto seguem o mesmo desenho (aprovado em 30/11/2026): volta
   - Assinar ou trocar abre uma folha com plano, período, valor e a data da primeira cobrança, e os passos até o Mercado Pago; "Continuar para o Mercado Pago" fica desligado enquanto a cobrança não está ativa, com a frase que explica. Cancelar abre uma folha que diz o que acontece, pergunta o motivo (opcional) e oferece "Manter assinatura" ao lado do botão destrutivo.
   - A faixa de aviso do teste, do atraso e do limite de pedidos leva "Ver planos".
 - **Faixa de aviso** no topo do app: limite de pedidos perto ou passado, atraso, teste acabando e somente leitura. Informa e diz o que fazer; não bloqueia a leitura.
-- **Administração** (`/admin`, só quem cuida da plataforma, no menu da conta): lista das lojas com plano, situação e pessoas, e uma folha para editar. Não mostra pedidos, clientes nem valores.
+- **Console da plataforma** (`/admin`, só quem cuida da plataforma; [ADMIN_CONSOLE.md](ADMIN_CONSOLE.md)): menu na tinta escura e a tela dentro de uma moldura com borda e cantos de 10 px, que rola sozinha (no celular, sem moldura). Números, gráficos e listas ficam em folhas com borda e cantos de 8 px, como no painel (07/12/2026, aprovado em maquete).
 
 ### O que o perfil não permite
 - A ação some, em vez de aparecer desabilitada. O item de menu também (sem "Compras" para o Vendedor, sem "+" para o Comprador).

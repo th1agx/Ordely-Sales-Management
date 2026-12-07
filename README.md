@@ -137,6 +137,7 @@ Testes de navegador: depois de `pnpm build` e das migrations, rode `pnpm --filte
 | [docs/DESIGN.md](docs/DESIGN.md)             | Marca, direção visual e design system                           |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)     | Publicação e banco local                                        |
 | [docs/OPERATIONS.md](docs/OPERATIONS.md)     | Acompanhamento, backup, LGPD e segurança                        |
+| [docs/ADMIN_CONSOLE.md](docs/ADMIN_CONSOLE.md) | Painel de administração interna: plano e etapas                |
 | [docs/ROADMAP.md](docs/ROADMAP.md)           | Entregas e critérios de aceite                                  |
 
 Esses documentos são a fonte de verdade do projeto, para pessoas e agentes de IA.

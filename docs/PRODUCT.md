@@ -418,6 +418,8 @@ A alocação é o ponto em que inconsistências quantitativas surgiriam. Por iss
 
 **[DECIDIDO]** (28/11/2026; preços e limites revistos em 05/12/2026) Planos abaixo. Os preços são uma hipótese a validar com os primeiros clientes. Na revisão, o Profissional ganhou limite de pedidos: com tudo ilimitado por R$ 59, nenhuma loja tinha motivo para subir ao Equipe.
 
+**[DECIDIDO]** (07/12/2026) Preço, pessoas, pedidos por mês, os quatro recursos (financeiro, link de pagamento, perfis de acesso, pedidos pelo site), dias de teste, dias de tolerância e mensalidades do anual são ajustados no console da plataforma ([ADMIN_CONSOLE.md](ADMIN_CONSOLE.md)). A tabela abaixo é o ponto de partida. Limites e recursos mudam na hora para quem está no plano; o plano gratuito continua com tudo.
+
 | | Essencial | Profissional | Equipe |
 |---|---|---|---|
 | Preço por mês, por loja | R$ 39 | R$ 89 | R$ 179 |

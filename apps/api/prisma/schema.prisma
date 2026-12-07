@@ -10,15 +10,18 @@ datasource db {
 // Identidade (tabelas usadas pela Better Auth; ARCHITECTURE.md §6)
 
 model User {
-  id               String   @id @default(uuid(7)) @db.Uuid
+  id               String            @id @default(uuid(7)) @db.Uuid
   name             String
-  email            String   @unique
-  emailVerified    Boolean  @default(false) @map("email_verified")
+  email            String            @unique
+  emailVerified    Boolean           @default(false) @map("email_verified")
   image            String?
   /// Segundo fator ativo: entrar com senha pede também o código do aplicativo.
-  twoFactorEnabled Boolean  @default(false) @map("two_factor_enabled")
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  twoFactorEnabled Boolean           @default(false) @map("two_factor_enabled")
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+  /// Último uso, atualizado no máximo uma vez por hora.
+  lastSeenAt       DateTime?         @map("last_seen_at") @db.Timestamptz
+  activityDays     UserActivityDay[]
 
   sessions    Session[]
   accounts    Account[]
@@ -29,15 +32,17 @@ model User {
 }
 
 model Session {
-  id                   String   @id @default(uuid(7)) @db.Uuid
-  token                String   @unique
-  userId               String   @map("user_id") @db.Uuid
-  activeOrganizationId String?  @map("active_organization_id") @db.Uuid
-  expiresAt            DateTime @map("expires_at") @db.Timestamptz
-  ipAddress            String?  @map("ip_address")
-  userAgent            String?  @map("user_agent")
-  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  id                   String    @id @default(uuid(7)) @db.Uuid
+  token                String    @unique
+  userId               String    @map("user_id") @db.Uuid
+  activeOrganizationId String?   @map("active_organization_id") @db.Uuid
+  /// Quando o segundo fator foi confirmado nesta sessão; sem ele não há administração.
+  mfaVerifiedAt        DateTime? @map("mfa_verified_at") @db.Timestamptz
+  expiresAt            DateTime  @map("expires_at") @db.Timestamptz
+  ipAddress            String?   @map("ip_address")
+  userAgent            String?   @map("user_agent")
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -149,6 +154,7 @@ model Organization {
   updatedAt             DateTime        @updatedAt @map("updated_at") @db.Timestamptz
 
   memberships        Membership[]
+  subscriptionEvents SubscriptionEvent[]
   invitations        Invitation[]
   auditEvents        AuditEvent[]
   customers          Customer[]
@@ -235,6 +241,66 @@ model Membership {
 
 /// A assinatura da loja (PRODUCT §6.12). O que ela pode é calculado a cada requisição a partir
 /// do que está aqui; vencer nunca apaga dados.
+/// Histórico de plano e situação, gravado por gatilho em `subscriptions`.
+model SubscriptionEvent {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  fromPlan       String?  @map("from_plan")
+  fromStatus     String?  @map("from_status")
+  toPlan         String   @map("to_plan")
+  toStatus       String   @map("to_status")
+  occurredAt     DateTime @default(now()) @map("occurred_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, occurredAt])
+  @@map("subscription_events")
+}
+
+/// Requisições somadas por hora e rota, sem nada que identifique alguém.
+model ApiMetric {
+  hour        DateTime @db.Timestamptz
+  method      String
+  route       String
+  statusClass Int      @map("status_class")
+  count       Int
+  totalMs     BigInt   @map("total_ms")
+  under100    Int      @map("under_100")
+  under300    Int      @map("under_300")
+  under1000   Int      @map("under_1000")
+  under3000   Int      @map("under_3000")
+
+  @@id([hour, method, route, statusClass])
+  @@map("api_metrics")
+}
+
+/// O que entrou e saiu do caixa da própria Ordely, lançado por quem administra a plataforma.
+model PlatformEntry {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  /// 'income' | 'cost'
+  kind            String
+  description     String
+  amountMinor     BigInt   @map("amount_minor")
+  occurredOn      DateTime @map("occurred_on") @db.Date
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([occurredOn])
+  @@map("platform_entries")
+}
+
+/// Um dia de uso de uma pessoa.
+model UserActivityDay {
+  userId String   @map("user_id") @db.Uuid
+  day    DateTime @db.Date
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@index([day])
+  @@map("user_activity_days")
+}
+
 model Subscription {
   organizationId         String    @id @map("organization_id") @db.Uuid
   /// 'essential' | 'professional' | 'team'
@@ -573,7 +639,7 @@ model PurchaseCycle {
   createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz
 
-  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   products     CycleProduct[]
   purchases    PurchaseLine[]
   items        OrderItem[]
@@ -889,4 +955,28 @@ model PaymentCheckout {
   @@unique([organizationId, id])
   @@index([organizationId, linkId])
   @@map("payment_checkouts")
+}
+
+/// Quem administrou a plataforma, o que viu e o que mudou. Só inserção (gatilho no banco).
+/// Sem chaves estrangeiras: o registro fica mesmo depois de a conta ou a loja sair.
+model AdminAccessLog {
+  id                   String   @id @default(uuid(7)) @db.Uuid
+  actorUserId          String   @map("actor_user_id") @db.Uuid
+  action               String
+  targetOrganizationId String?  @map("target_organization_id") @db.Uuid
+  data                 Json?
+  occurredAt           DateTime @default(now()) @map("occurred_at") @db.Timestamptz
+
+  @@index([occurredAt])
+  @@map("admin_access_log")
+}
+
+/// Planos e prazos ajustados no console da plataforma; uma linha só.
+model PlanSettings {
+  id              Int      @id @default(1)
+  catalog         Json
+  updatedAt       DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+  updatedByUserId String?  @map("updated_by_user_id") @db.Uuid
+
+  @@map("plan_settings")
 }

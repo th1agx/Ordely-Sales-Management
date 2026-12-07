@@ -175,6 +175,8 @@ describe.skipIf(!databaseUrl)('tenant isolation', () => {
     const apiKey = await beto.post('/api/v1/api-keys').send({ name: 'Chave do Beto' }).expect(201);
     Object.assign(foreignIds, {
       organizationId: betoOrganization,
+      // Lançamento do caixa da plataforma: ninguém de loja alcança.
+      entryId: '018f0000-0000-7000-8000-000000000000',
       keyId: apiKey.body.id as string,
       expenseId: spent.body.id as string,
       exchangeId: exchanged.body.id as string,

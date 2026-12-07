@@ -10,6 +10,7 @@ import type { AuthenticatedSession } from './access.js';
 import { AUTH, type Auth, LAST_OWNER_MESSAGE, isLastOwner } from './auth.js';
 import { organizationSelect, toOrganizationDto } from './organization-view.js';
 import { isPlatformAdmin } from './platform-admin.js';
+import { loadPlanCatalog } from './plan-catalog.js';
 import { stateOf } from './subscription-access.js';
 
 /** Operações do próprio usuário, antes de existir uma organização ativa. */
@@ -50,11 +51,12 @@ export class AccountService {
       select: { twoFactorEnabled: true },
     });
     const now = new Date();
+    const catalog = await loadPlanCatalog(this.prisma);
     const organizations = memberships.map(({ role, organization }) => {
       const state = stateOf(
         subscriptions.find((row) => row.organizationId === organization.id) ?? null,
       );
-      const access = entitlements(state, now);
+      const access = entitlements(state, now, catalog);
       return {
         ...toOrganizationDto(organization),
         role,

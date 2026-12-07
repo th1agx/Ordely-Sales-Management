@@ -17,6 +17,7 @@ import {
   createResource,
   createTestApp,
   databaseUrl,
+  enableSecondFactor,
   invite,
   membershipIdOf,
   resetDatabase,
@@ -394,6 +395,45 @@ describe.skipIf(!databaseUrl)('plans and subscription', () => {
     let admin: Client;
     beforeEach(async () => {
       admin = await signUp(context, ADMIN);
+      await enableSecondFactor(admin);
+    });
+
+    const log = () => context.prisma.adminAccessLog.findMany({ orderBy: { occurredAt: 'asc' } });
+
+    it('asks the administrator for a session opened with the second factor', async () => {
+      await context.prisma.session.updateMany({ data: { mfaVerifiedAt: null } });
+      const without = await admin.get('/api/v1/admin/subscriptions').expect(403);
+      expect(without.body.code).toBe('ADMIN_MFA_REQUIRED');
+      await admin
+        .patch(`/api/v1/admin/subscriptions/${organizationId}`)
+        .send({ status: 'pilot' })
+        .expect(403);
+      // Passadas doze horas, é preciso entrar de novo.
+      await context.prisma.session.updateMany({ data: { mfaVerifiedAt: ago(0.51) } });
+      await admin.get('/api/v1/admin/session').expect(403);
+      await context.prisma.session.updateMany({ data: { mfaVerifiedAt: ago(0.4) } });
+      await admin.get('/api/v1/admin/session').expect(200);
+      expect(await log()).toHaveLength(1);
+    });
+
+    it('records what the administrator read and changed, and never lets it be rewritten', async () => {
+      await admin.get('/api/v1/admin/subscriptions').expect(200);
+      await admin
+        .patch(`/api/v1/admin/subscriptions/${organizationId}`)
+        .send({ plan: 'essential', status: 'active' })
+        .expect(200);
+      expect(await log()).toEqual([
+        expect.objectContaining({ action: 'GET /api/v1/admin/subscriptions' }),
+        expect.objectContaining({
+          action: 'subscription.changed',
+          targetOrganizationId: organizationId,
+          data: {
+            before: { plan: 'team', status: 'pilot' },
+            after: { plan: 'essential', status: 'active' },
+          },
+        }),
+      ]);
+      await expect(context.prisma.adminAccessLog.deleteMany()).rejects.toThrow(/append-only/);
     });
 
     it('answers 404 to everyone who does not take care of the platform', async () => {

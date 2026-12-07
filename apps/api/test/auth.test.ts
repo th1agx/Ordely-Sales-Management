@@ -1,4 +1,3 @@
-import { createHmac } from 'node:crypto';
 import { meSchema } from '@ordely/contracts';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -12,26 +11,11 @@ import {
   databaseUrl,
   resetDatabase,
   signUp,
+  totpCode,
 } from './support/app.js';
 
 const signIn = (client: ReturnType<typeof createClient>, email: string, password = PASSWORD) =>
   client.post('/api/v1/auth/sign-in/email').send({ email, password });
-
-/** O código de 6 dígitos que o aplicativo autenticador mostraria agora (RFC 6238). */
-function totpCode(uri: string, at = Date.now()): string {
-  const secret = new URL(uri).searchParams.get('secret')!;
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  let bits = '';
-  for (const char of secret.replace(/=+$/, '')) {
-    bits += alphabet.indexOf(char.toUpperCase()).toString(2).padStart(5, '0');
-  }
-  const key = Buffer.from(bits.match(/.{8}/g)!.map((byte) => Number.parseInt(byte, 2)));
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(at / 30_000)));
-  const hash = createHmac('sha1', key).update(counter).digest();
-  const offset = hash[hash.length - 1]! & 0xf;
-  return String((hash.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0');
-}
 
 describe.skipIf(!databaseUrl)('authentication', () => {
   let context: TestApp;
@@ -76,7 +60,10 @@ describe.skipIf(!databaseUrl)('authentication', () => {
 
   it('asks for the authenticator code after the password once two-step sign-in is on', async () => {
     const ana = await signUp(context, 'ana@teste.dev');
-    await ana.post('/api/v1/auth/two-factor/enable').send({ password: 'errada-123456' }).expect(400);
+    await ana
+      .post('/api/v1/auth/two-factor/enable')
+      .send({ password: 'errada-123456' })
+      .expect(400);
     const enabled = await ana
       .post('/api/v1/auth/two-factor/enable')
       .send({ password: PASSWORD })
@@ -85,9 +72,16 @@ describe.skipIf(!databaseUrl)('authentication', () => {
     expect(totpURI).toMatch(/^otpauth:\/\/totp\/Ordely:/);
     expect(backupCodes.length).toBeGreaterThan(0);
     // Só liga depois de confirmar um código do aplicativo.
-    expect(meSchema.parse((await ana.get('/api/v1/me').expect(200)).body).user.twoFactorEnabled).toBe(false);
-    await ana.post('/api/v1/auth/two-factor/verify-totp').send({ code: totpCode(totpURI) }).expect(200);
-    expect(meSchema.parse((await ana.get('/api/v1/me').expect(200)).body).user.twoFactorEnabled).toBe(true);
+    expect(
+      meSchema.parse((await ana.get('/api/v1/me').expect(200)).body).user.twoFactorEnabled,
+    ).toBe(false);
+    await ana
+      .post('/api/v1/auth/two-factor/verify-totp')
+      .send({ code: totpCode(totpURI) })
+      .expect(200);
+    expect(
+      meSchema.parse((await ana.get('/api/v1/me').expect(200)).body).user.twoFactorEnabled,
+    ).toBe(true);
     const stored = await context.prisma.twoFactor.findFirstOrThrow();
     expect(stored.secret).not.toContain(new URL(totpURI).searchParams.get('secret'));
 
@@ -98,17 +92,26 @@ describe.skipIf(!databaseUrl)('authentication', () => {
     await phone.get('/api/v1/me').expect(401);
     await phone.post('/api/v1/auth/two-factor/verify-totp').send({ code: '000000' }).expect(401);
     await phone.get('/api/v1/me').expect(401);
-    await phone.post('/api/v1/auth/two-factor/verify-totp').send({ code: totpCode(totpURI) }).expect(200);
+    await phone
+      .post('/api/v1/auth/two-factor/verify-totp')
+      .send({ code: totpCode(totpURI) })
+      .expect(200);
     await phone.get('/api/v1/me').expect(200);
 
     // Um código de reserva entra uma vez só.
     const laptop = createClient(context);
     await signIn(laptop, 'ana@teste.dev').expect(200);
-    await laptop.post('/api/v1/auth/two-factor/verify-backup-code').send({ code: backupCodes[0] }).expect(200);
+    await laptop
+      .post('/api/v1/auth/two-factor/verify-backup-code')
+      .send({ code: backupCodes[0] })
+      .expect(200);
     await laptop.get('/api/v1/me').expect(200);
     const again = createClient(context);
     await signIn(again, 'ana@teste.dev').expect(200);
-    await again.post('/api/v1/auth/two-factor/verify-backup-code').send({ code: backupCodes[0] }).expect(401);
+    await again
+      .post('/api/v1/auth/two-factor/verify-backup-code')
+      .send({ code: backupCodes[0] })
+      .expect(401);
     await again.get('/api/v1/me').expect(401);
 
     // Desligar pede a senha; depois a senha basta de novo.

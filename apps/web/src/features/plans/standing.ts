@@ -1,12 +1,5 @@
-import type { SubscriptionDto } from '@ordely/contracts';
-import {
-  type BillingPeriod,
-  PLANS,
-  type PlanId,
-  TRIAL_DAYS,
-  money,
-  pricePerPeriod,
-} from '@ordely/domain';
+import { type SubscriptionDto, catalogFromDto } from '@ordely/contracts';
+import { type BillingPeriod, type PlanId, money, pricePerPeriod } from '@ordely/domain';
 import { formatMoney, formatShortDate } from '@/lib/format';
 
 const DAY_MS = 86_400_000;
@@ -110,16 +103,21 @@ export function planAction(sub: Pick<Subscription, 'plan' | 'status'>, plan: Pla
 
 /** Quanto e quando a primeira cobrança sai, mostrado antes de ir ao Mercado Pago (PRODUCT §6.12). */
 export function firstCharge(
-  sub: Pick<Subscription, 'status' | 'trialEndsAt' | 'periodEndsAt'>,
+  sub: Pick<SubscriptionDto, 'status' | 'trialEndsAt' | 'periodEndsAt' | 'catalog'>,
   plan: PlanId,
   period: BillingPeriod,
   now: Date,
 ): { amountMinor: bigint; date: Date; trial: boolean } {
-  const amountMinor = pricePerPeriod(PLANS[plan], period);
+  const catalog = catalogFromDto(sub.catalog);
+  const amountMinor = pricePerPeriod(catalog.plans[plan], period, catalog.annualMonths);
   switch (sub.status) {
     // Quem começa agora ganha os dias de teste; a cobrança vem no fim deles.
     case 'pilot':
-      return { amountMinor, date: new Date(now.getTime() + TRIAL_DAYS * DAY_MS), trial: true };
+      return {
+        amountMinor,
+        date: new Date(now.getTime() + catalog.trialDays * DAY_MS),
+        trial: true,
+      };
     case 'trialing':
       return {
         amountMinor,

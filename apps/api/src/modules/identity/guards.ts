@@ -91,9 +91,31 @@ export class SessionGuard implements CanActivate {
     request.auth = {
       sessionId: result.session.id,
       activeOrganizationId: result.session.activeOrganizationId ?? null,
+      mfaVerifiedAt: result.session.mfaVerifiedAt ?? null,
       user: result.user,
     };
+    await this.markSeen(result.user.id);
     return true;
+  }
+
+  /**
+   * Último uso e dia de uso, para o console da plataforma. Escreve no máximo uma vez por hora (ou
+   * na virada do dia em São Paulo); falhar aqui não pode derrubar a requisição.
+   */
+  private async markSeen(userId: string): Promise<void> {
+    await this.prisma.$executeRaw`
+      WITH seen AS (
+        UPDATE users SET last_seen_at = now()
+        WHERE id = ${userId}::uuid AND (
+          last_seen_at IS NULL OR last_seen_at < now() - interval '1 hour'
+          OR (last_seen_at AT TIME ZONE 'America/Sao_Paulo')::date
+             < (now() AT TIME ZONE 'America/Sao_Paulo')::date
+        )
+        RETURNING id
+      )
+      INSERT INTO user_activity_days (user_id, day)
+      SELECT id, (now() AT TIME ZONE 'America/Sao_Paulo')::date FROM seen
+      ON CONFLICT DO NOTHING`.catch(() => undefined);
   }
 }
 

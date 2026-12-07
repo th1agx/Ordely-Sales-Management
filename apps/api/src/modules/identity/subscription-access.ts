@@ -8,6 +8,7 @@ import {
   entitlements,
 } from '@ordely/domain';
 import type { PrismaService } from '../../infrastructure/prisma.service.js';
+import { loadPlanCatalog } from './plan-catalog.js';
 
 interface Row {
   plan: string;
@@ -46,10 +47,10 @@ export function stateOf(row: Row | null): SubscriptionState {
 
 /** O que a loja pode agora. Roda a cada requisição de uma loja, antes de qualquer rota. */
 export async function loadAccess(
-  prisma: Pick<PrismaService, 'subscription'>,
+  prisma: Pick<PrismaService, 'subscription' | 'planSettings'>,
   organizationId: string,
   now = new Date(),
 ): Promise<Entitlements> {
   const row = await prisma.subscription.findUnique({ where: { organizationId } });
-  return entitlements(stateOf(row), now);
+  return entitlements(stateOf(row), now, await loadPlanCatalog(prisma));
 }

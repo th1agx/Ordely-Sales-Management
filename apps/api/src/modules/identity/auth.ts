@@ -43,6 +43,9 @@ export function sessionOutlived(createdAt: Date, now = new Date()): boolean {
   return now.getTime() - createdAt.getTime() > SESSION_MAX_DAYS * DAY_IN_SECONDS * 1000;
 }
 
+/** As rotas que só respondem bem com o código do segundo fator na mão. */
+const SECOND_FACTOR_PATHS = new Set(['/two-factor/verify-totp', '/two-factor/verify-backup-code']);
+
 export function createAuth(env: Env, prisma: PrismaService, mailer: Mailer) {
   return betterAuth({
     appName: 'Ordely',
@@ -151,17 +154,25 @@ export function createAuth(env: Env, prisma: PrismaService, mailer: Mailer) {
       updateAge: DAY_IN_SECONDS,
       additionalFields: {
         activeOrganizationId: { type: 'string', required: false, input: false },
+        mfaVerifiedAt: { type: 'date', required: false, input: false },
       },
     },
     databaseHooks: {
       session: {
         create: {
-          before: async (session) => {
+          before: async (session, context) => {
             const membership = await prisma.membership.findFirst({
               where: { userId: session.userId, deactivatedAt: null },
               orderBy: { createdAt: 'asc' },
             });
-            return { data: { ...session, activeOrganizationId: membership?.organizationId } };
+            return {
+              data: {
+                ...session,
+                activeOrganizationId: membership?.organizationId,
+                // Nunca herdado de outra sessão: vale só para a que o código acabou de abrir.
+                mfaVerifiedAt: SECOND_FACTOR_PATHS.has(context?.path ?? '') ? new Date() : null,
+              },
+            };
           },
         },
       },

@@ -17,6 +17,8 @@
 | Dados da organização, clientes, produtos, pedidos, compras, pagamentos e despesas | prestar o serviço |
 | Registro de operações (quem fez o quê e quando) | histórico e segurança |
 | Registros técnicos de requisições | diagnosticar falhas |
+| Último acesso e dias em que a conta foi usada | acompanhar o uso do serviço e oferecer ajuda |
+| E-mail da conta e telefone da loja | falar com você sobre a assinatura e o uso (suporte; nunca publicidade de terceiros) |
 
 Não vendemos dados nem usamos os dados dos seus clientes para publicidade.
 
@@ -26,7 +28,7 @@ Só com os fornecedores que operam o serviço: Vercel (hospedagem), Neon (banco 
 Quando a loja usa o link de pagamento, a Ordely envia ao Mercado Pago ou à InfinitePay, conforme a conta que a loja conectou, só o número do pedido, o nome da loja e o valor. O cliente informa os dados de pagamento direto na página do provedor, que os trata pela própria política; a Ordely não recebe dados de cartão. No Ton, a Ordely não envia nada: guarda o endereço que a loja colou e leva o cliente a ele.
 
 ## Por quanto tempo
-Enquanto a conta existir. Depois de um pedido de exclusão, os dados são apagados em até 30 dias, e as cópias de segurança expiram em até mais 30 dias.
+Enquanto a conta existir; o registro de dias de uso é apagado depois de 13 meses. Depois de um pedido de exclusão, os dados são apagados em até 30 dias, e as cópias de segurança expiram em até mais 30 dias.
 
 ## Seus direitos (LGPD)
 Acesso, correção, exportação, exclusão e informação sobre o tratamento, pelo contato acima. Você exclui a própria conta em Conta, "Excluir minha conta". Clientes cadastrados por um vendedor devem procurar o vendedor, que apaga os dados pessoais na ficha do cliente; nós ajudamos o vendedor a atender.

@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { AdminSubscriptionDto, AdminSubscriptionUpdate } from '@ordely/contracts';
-import { TRIAL_DAYS, entitlements } from '@ordely/domain';
+import { entitlements } from '@ordely/domain';
 import { PrismaService } from '../../infrastructure/prisma.service.js';
+import { loadPlanCatalog } from '../identity/plan-catalog.js';
 import { stateOf } from '../identity/subscription-access.js';
 import { AuditLog } from './audit-log.service.js';
 
@@ -34,6 +35,7 @@ export class AdminService {
         },
       },
     });
+    const catalog = await loadPlanCatalog(this.prisma);
     return organizations.map((organization) => {
       const state = stateOf(organization.subscription);
       const owner = organization.memberships.find((member) => member.role === 'owner');
@@ -44,7 +46,7 @@ export class AdminService {
         ownerEmail: owner?.user.email ?? null,
         plan: state.plan,
         status: state.status,
-        mode: entitlements(state, now).mode,
+        mode: entitlements(state, now, catalog).mode,
         trialEndsAt: state.trialEndsAt?.toISOString() ?? null,
         periodEndsAt: state.periodEndsAt?.toISOString() ?? null,
         pastDueSince: state.pastDueSince?.toISOString() ?? null,
@@ -68,6 +70,7 @@ export class AdminService {
     });
     if (!organization) throw new NotFoundException();
     const status = input.status ?? current?.status ?? 'pilot';
+    const { trialDays } = await loadPlanCatalog(this.prisma);
     const data = {
       ...(input.plan ? { plan: input.plan } : {}),
       status,
@@ -76,7 +79,7 @@ export class AdminService {
         status === 'trialing'
           ? (date(input.trialEndsAt) ??
             current?.trialEndsAt ??
-            new Date(now.getTime() + TRIAL_DAYS * DAY_MS))
+            new Date(now.getTime() + trialDays * DAY_MS))
           : null,
       pastDueSince:
         status === 'past_due' ? (date(input.pastDueSince) ?? current?.pastDueSince ?? now) : null,
@@ -85,18 +88,32 @@ export class AdminService {
           ? (date(input.periodEndsAt) ?? current?.periodEndsAt ?? null)
           : null,
     };
-    await this.prisma.subscription.upsert({
-      where: { organizationId },
-      create: { organizationId, ...data },
-      update: data,
-    });
-    await this.audit.record(this.prisma, {
-      organizationId,
-      actorUserId: adminUserId,
-      action: 'subscription.changed',
-      entityType: 'subscription',
-      entityId: organizationId,
-      data: { by: 'platform_admin', plan: input.plan ?? null, status },
+    // A mudança e os dois registros valem juntos: não há assinatura alterada sem autor.
+    await this.prisma.$transaction(async (tx) => {
+      const saved = await tx.subscription.upsert({
+        where: { organizationId },
+        create: { organizationId, ...data },
+        update: data,
+      });
+      await this.audit.record(tx, {
+        organizationId,
+        actorUserId: adminUserId,
+        action: 'subscription.changed',
+        entityType: 'subscription',
+        entityId: organizationId,
+        data: { by: 'platform_admin', plan: input.plan ?? null, status },
+      });
+      await tx.adminAccessLog.create({
+        data: {
+          actorUserId: adminUserId,
+          action: 'subscription.changed',
+          targetOrganizationId: organizationId,
+          data: {
+            before: current ? { plan: current.plan, status: current.status } : null,
+            after: { plan: saved.plan, status: saved.status },
+          },
+        },
+      });
     });
     const [updated] = (await this.list(now)).filter((row) => row.organizationId === organizationId);
     return updated!;

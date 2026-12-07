@@ -1,9 +1,10 @@
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
-import type { SubscriptionDto } from '@ordely/contracts';
+import { type SubscriptionDto, catalogToDto } from '@ordely/contracts';
 import { ordersLimit } from '@ordely/domain';
 import { businessMonth, monthInstants } from '../../infrastructure/business-time.js';
 import { TenantContext } from '../../infrastructure/tenant-context.js';
 import { TENANT_PRISMA, type TenantPrisma } from '../../infrastructure/tenant-prisma.js';
+import { PlanCatalogReader } from '../identity/plan-catalog.js';
 import { stateOf } from '../identity/subscription-access.js';
 
 const paymentRequired = (code: string, message: string) =>
@@ -20,6 +21,8 @@ export class PlansService {
   constructor(
     @Inject(TENANT_PRISMA) private readonly prisma: TenantPrisma,
     private readonly tenant: TenantContext,
+    // O catálogo é da plataforma, não de uma loja.
+    private readonly catalog: PlanCatalogReader,
   ) {}
 
   private state() {
@@ -51,6 +54,7 @@ export class PlansService {
       access.ordersPerMonth,
       state.ordersLimitExceededAt,
       now,
+      access.graceDays,
     );
     const pilot = state.status === 'pilot';
     return {
@@ -73,6 +77,7 @@ export class PlansService {
       },
       // Sem provedor de cobrança (T4) não há como assinar, trocar de plano nem cancelar.
       billingActive: false,
+      catalog: catalogToDto(await this.catalog.load()),
     };
   }
 
@@ -117,11 +122,17 @@ export class PlansService {
    * sete dias depois, deixa de criar pedidos novos até o mês virar ou o plano mudar.
    */
   async assertCanConfirmOrder(now = new Date()): Promise<void> {
-    const { ordersPerMonth: limit } = this.tenant.require().access;
+    const { ordersPerMonth: limit, graceDays } = this.tenant.require().access;
     if (limit === null) return;
     const state = stateOf(await this.state());
     const { ordersThisMonth } = await this.usage(now);
-    const level = ordersLimit(ordersThisMonth, limit, state.ordersLimitExceededAt, now).level;
+    const level = ordersLimit(
+      ordersThisMonth,
+      limit,
+      state.ordersLimitExceededAt,
+      now,
+      graceDays,
+    ).level;
     // O momento em que a loja passou do limite fica guardado, para os sete dias contarem.
     const over = ordersThisMonth >= limit;
     if (over !== (state.ordersLimitExceededAt !== null)) {

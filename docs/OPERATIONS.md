@@ -19,6 +19,8 @@ Publicação em [DEPLOYMENT.md](DEPLOYMENT.md); decisões em [ARCHITECTURE.md §
 ## Administração da plataforma
 
 - Defina `PLATFORM_ADMIN_EMAILS` (e-mails separados por vírgula) nas variáveis da Vercel e refaça o deploy. Só essas contas veem `/admin`, onde se muda plano e situação de cada loja; para as demais a rota não existe (`404`).
+- (07/12/2026) Administrar exige a verificação em duas etapas: ligar na própria tela `/admin` e, depois, entrar com e-mail, senha e código (o Google não vale). A confirmação dura 12 horas. **Ligue logo depois de publicar:** enquanto a verificação de um administrador estiver desligada, quem tiver a senha dele pode ligá-la no próprio celular.
+- O registro do que foi visto e mudado fica na tabela `admin_access_log`.
 
 ## Backup e restauração
 

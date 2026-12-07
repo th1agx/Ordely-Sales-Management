@@ -1,3 +1,5 @@
+import { catalogToDto } from '@ordely/contracts';
+import { DEFAULT_CATALOG } from '@ordely/domain';
 import { describe, expect, it } from 'vitest';
 import { firstCharge, planAction, reais, standing } from './standing';
 
@@ -10,6 +12,7 @@ const base = {
   trialEndsAt: null,
   periodEndsAt: null,
   readOnlyFrom: null,
+  catalog: catalogToDto(DEFAULT_CATALOG),
 };
 
 describe('reais', () => {

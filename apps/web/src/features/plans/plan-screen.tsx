@@ -1,13 +1,11 @@
 'use client';
 
-import type { SubscriptionDto } from '@ordely/contracts';
+import { type SubscriptionDto, catalogFromDto } from '@ordely/contracts';
 import {
   type BillingPeriod,
   type Feature,
   PLAN_IDS,
-  PLANS,
   type PlanId,
-  TRIAL_DAYS,
   monthlyEquivalent,
   pricePerPeriod,
 } from '@ordely/domain';
@@ -37,6 +35,11 @@ const dot: Record<Tone, StatusTone> = {
 
 /** Uma folha dividida por filetes, como o painel (DESIGN §9). */
 const sheet = 'grid gap-px overflow-hidden rounded-lg border border-border bg-border';
+
+const annualLabel = (months: number) =>
+  months >= 12
+    ? 'Anual'
+    : `Anual, ${12 - months === 1 ? '1 mês grátis' : `${12 - months} meses grátis`}`;
 
 /** A assinatura da loja: situação, uso, os planos lado a lado e como a cobrança funciona. */
 export function PlanScreen() {
@@ -70,7 +73,7 @@ export function PlanScreen() {
                 onChange={setPeriod}
                 tabs={[
                   { value: 'monthly', label: 'Mensal' },
-                  { value: 'annual', label: 'Anual, 2 meses grátis' },
+                  { value: 'annual', label: annualLabel(data.catalog.annualMonths) },
                 ]}
               />
             </header>
@@ -86,7 +89,7 @@ export function PlanScreen() {
               </p>
             )}
           </section>
-          <Billing />
+          <Billing trialDays={data.catalog.trialDays} />
           {owner ? <Export /> : null}
           {choice ? (
             <SubscribeSheet
@@ -235,10 +238,11 @@ function Comparison({
   owner: boolean;
   onChoose: (plan: PlanId) => void;
 }) {
+  const catalog = catalogFromDto(data.catalog);
   return (
     <div className={`${sheet} md:grid-cols-3`}>
       {PLAN_IDS.map((id) => {
-        const plan = PLANS[id];
+        const plan = catalog.plans[id];
         const action = planAction(data, id);
         const featured = id === 'professional';
         const current = action === 'current';
@@ -257,7 +261,7 @@ function Comparison({
                   <span className="text-[12px] font-semibold text-accent-text">Seu plano</span>
                 ) : featured ? (
                   <span className="text-[12px] text-text-muted">
-                    Teste grátis de {TRIAL_DAYS} dias
+                    Teste grátis de {catalog.trialDays} dias
                   </span>
                 ) : null}
               </div>
@@ -266,13 +270,13 @@ function Comparison({
             <div>
               <p>
                 <span className="font-display text-[32px] font-semibold leading-10 tracking-tight">
-                  {reais(monthlyEquivalent(plan, period))}
+                  {reais(monthlyEquivalent(plan, period, catalog.annualMonths))}
                 </span>
                 <span className="text-[13px] text-text-muted"> por mês</span>
               </p>
               <p className="h-5 text-[12px] text-text-muted">
                 {period === 'annual'
-                  ? `${reais(pricePerPeriod(plan, 'annual'))} por ano, em vez de ${reais(plan.priceMonthlyMinor * 12n)}`
+                  ? `${reais(pricePerPeriod(plan, 'annual', catalog.annualMonths))} por ano, em vez de ${reais(plan.priceMonthlyMinor * 12n)}`
                   : 'cobrado todo mês, sem fidelidade'}
               </p>
             </div>
@@ -308,14 +312,14 @@ function Comparison({
   );
 }
 
-const QUESTIONS: [string, string][] = [
+const questions = (trialDays: number): [string, string][] => [
   [
     'Onde eu pago?',
     'Na página do Mercado Pago, com cartão de crédito. O cartão é digitado e guardado lá: a Ordely não recebe nem armazena os dados dele.',
   ],
   [
     'Quando a cobrança acontece?',
-    `Quem assina pela primeira vez tem ${TRIAL_DAYS} dias de teste. A primeira cobrança sai no fim do teste, com aviso por e-mail antes. Depois, a cada mês ou a cada ano.`,
+    `Quem assina pela primeira vez tem ${trialDays} dias de teste. A primeira cobrança sai no fim do teste, com aviso por e-mail antes. Depois, a cada mês ou a cada ano.`,
   ],
   [
     'Posso trocar ou cancelar?',
@@ -335,14 +339,14 @@ const QUESTIONS: [string, string][] = [
   ],
 ];
 
-function Billing() {
+function Billing({ trialDays }: { trialDays: number }) {
   return (
     <section aria-labelledby="cobranca">
       <h2 id="cobranca" className="mb-3 text-[17px] font-semibold">
         Como funciona a cobrança
       </h2>
       <dl className="grid gap-x-10 border-t border-border md:grid-cols-2">
-        {QUESTIONS.map(([question, answer]) => (
+        {questions(trialDays).map(([question, answer]) => (
           <div key={question} className="border-b border-border py-3.5">
             <dt className="text-[14px] font-semibold">{question}</dt>
             <dd className="pt-1 text-[13px] leading-5 text-text-muted">{answer}</dd>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_CATALOG,
   GRACE_DAYS,
   PLANS,
   type SubscriptionState,
@@ -111,5 +112,46 @@ describe('preço por período', () => {
     // R$ 290,00 / 12 = R$ 24,1666…
     expect(monthlyEquivalent(PLANS.professional, 'annual')).toBe(7_416n);
     expect(monthlyEquivalent(PLANS.essential, 'monthly')).toBe(3_900n);
+  });
+});
+
+describe('catálogo ajustado no console', () => {
+  const catalog = {
+    ...DEFAULT_CATALOG,
+    graceDays: 2,
+    plans: {
+      ...DEFAULT_CATALOG.plans,
+      essential: { ...DEFAULT_CATALOG.plans.essential, people: 4, features: ['finance' as const] },
+      team: { ...DEFAULT_CATALOG.plans.team, features: [] },
+    },
+  };
+  const base = {
+    plan: 'essential' as const,
+    status: 'active' as const,
+    trialEndsAt: null,
+    periodEndsAt: null,
+    pastDueSince: null,
+    ordersLimitExceededAt: null,
+  };
+  const now = new Date('2026-12-07T12:00:00Z');
+
+  it('vale o que o catálogo diz', () => {
+    expect(entitlements(base, now, catalog)).toMatchObject({
+      people: 4,
+      features: ['finance'],
+      graceDays: 2,
+    });
+    const late = {
+      ...base,
+      status: 'past_due' as const,
+      pastDueSince: new Date('2026-12-05T12:00:00Z'),
+    };
+    expect(entitlements(late, now, catalog).mode).toBe('read_only');
+  });
+
+  it('o gratuito continua com tudo', () => {
+    const free = entitlements({ ...base, status: 'pilot' }, now, catalog);
+    expect(free.features).toEqual(['finance', 'paymentLink', 'accessProfiles', 'siteOrders']);
+    expect(free.people).toBeNull();
   });
 });

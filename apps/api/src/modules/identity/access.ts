@@ -39,7 +39,15 @@ export const Requires = (...permissions: [Permission, ...Permission[]]) =>
 export interface AuthenticatedSession {
   readonly sessionId: string;
   readonly activeOrganizationId: string | null;
-  readonly user: { id: string; name: string; email: string; emailVerified: boolean };
+  /** Quando o segundo fator foi confirmado nesta sessão, se foi. */
+  readonly mfaVerifiedAt: Date | null;
+  readonly user: {
+    id: string;
+    name: string;
+    email: string;
+    emailVerified: boolean;
+    twoFactorEnabled?: boolean | null | undefined;
+  };
 }
 
 export type AuthenticatedRequest = Request & { auth?: AuthenticatedSession };

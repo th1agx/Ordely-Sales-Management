@@ -41,6 +41,14 @@ export default function Page() {
           </li>
           <li>Registro de operações (quem fez o quê e quando): histórico e segurança.</li>
           <li>Registros técnicos de requisições: diagnosticar falhas.</li>
+          <li>
+            Último acesso e dias em que a conta foi usada: acompanhar o uso do serviço e oferecer
+            ajuda.
+          </li>
+          <li>
+            E-mail da conta e telefone da loja: falar com você sobre a assinatura e o uso (suporte;
+            nunca publicidade de terceiros).
+          </li>
         </ul>
         <p>Não vendemos dados nem usamos os dados dos seus clientes para publicidade.</p>
       </LegalSection>
@@ -57,14 +65,16 @@ export default function Page() {
           Quando a loja usa o link de pagamento, a Ordely envia ao Mercado Pago ou à InfinitePay,
           conforme a conta que a loja conectou, só o número do pedido, o nome da loja e o valor. O
           cliente informa os dados de pagamento direto na página do provedor, que os trata pela
-          própria política; a Ordely não recebe dados de cartão. No Ton, a Ordely não envia nada: guarda o endereço que a loja colou e leva o cliente a ele.
+          própria política; a Ordely não recebe dados de cartão. No Ton, a Ordely não envia nada:
+          guarda o endereço que a loja colou e leva o cliente a ele.
         </p>
       </LegalSection>
 
       <LegalSection title="Por quanto tempo">
         <p>
-          Enquanto a conta existir. Depois de um pedido de exclusão, os dados são apagados em até 30
-          dias, e as cópias de segurança expiram em até mais 30 dias.
+          Enquanto a conta existir; o registro de dias de uso é apagado depois de 13 meses. Depois
+          de um pedido de exclusão, os dados são apagados em até 30 dias, e as cópias de segurança
+          expiram em até mais 30 dias.
         </p>
       </LegalSection>
 

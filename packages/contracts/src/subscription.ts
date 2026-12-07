@@ -1,4 +1,12 @@
-import { BILLING_PERIODS, FEATURES, PLAN_IDS, SUBSCRIPTION_STATUSES } from '@ordely/domain';
+import {
+  BILLING_PERIODS,
+  FEATURES,
+  PLAN_IDS,
+  PLANS,
+  type PlanCatalog,
+  type PlanId,
+  SUBSCRIPTION_STATUSES,
+} from '@ordely/domain';
 import { z } from 'zod';
 
 export const planIdSchema = z.enum(PLAN_IDS);
@@ -17,6 +25,76 @@ export const subscriptionSummarySchema = z.object({
 export type SubscriptionSummaryDto = z.infer<typeof subscriptionSummarySchema>;
 
 const when = z.iso.datetime().nullable();
+
+const limit = z.number().int().min(1, 'Use 1 ou mais.').max(1_000_000).nullable();
+const days = (min: number, max: number) =>
+  z.number().int().min(min, `Use de ${min} a ${max}.`).max(max, `Use de ${min} a ${max}.`);
+
+const planSettingsSchema = z.object({
+  /** Em centavos de real, por mês. */
+  priceMonthlyMinor: z.string().regex(/^[1-9]\d{0,8}$/, 'Informe o preço.'),
+  /** `null` é sem limite. */
+  people: limit,
+  ordersPerMonth: limit,
+  features: z
+    .array(featureSchema)
+    .max(FEATURES.length)
+    .refine((list) => new Set(list).size === list.length, 'Recurso repetido.'),
+});
+
+/** Os planos e os prazos como vão pela rede e ficam guardados. Os nomes dos planos são fixos. */
+export const planCatalogSchema = z.object({
+  plans: z.object({
+    essential: planSettingsSchema,
+    professional: planSettingsSchema,
+    team: planSettingsSchema,
+  }),
+  trialDays: days(1, 90),
+  graceDays: days(0, 60),
+  annualMonths: days(1, 12),
+});
+export type PlanCatalogDto = z.infer<typeof planCatalogSchema>;
+
+export function catalogFromDto(dto: PlanCatalogDto): PlanCatalog {
+  const plan = (id: PlanId) => ({
+    ...dto.plans[id],
+    id,
+    name: PLANS[id].name,
+    priceMonthlyMinor: BigInt(dto.plans[id].priceMonthlyMinor),
+  });
+  return {
+    trialDays: dto.trialDays,
+    graceDays: dto.graceDays,
+    annualMonths: dto.annualMonths,
+    plans: {
+      essential: plan('essential'),
+      professional: plan('professional'),
+      team: plan('team'),
+    },
+  };
+}
+
+export function catalogToDto(catalog: PlanCatalog): PlanCatalogDto {
+  const plan = (id: PlanId) => {
+    const spec = catalog.plans[id];
+    return {
+      priceMonthlyMinor: String(spec.priceMonthlyMinor),
+      people: spec.people,
+      ordersPerMonth: spec.ordersPerMonth,
+      features: [...spec.features],
+    };
+  };
+  return {
+    trialDays: catalog.trialDays,
+    graceDays: catalog.graceDays,
+    annualMonths: catalog.annualMonths,
+    plans: {
+      essential: plan('essential'),
+      professional: plan('professional'),
+      team: plan('team'),
+    },
+  };
+}
 
 /** A assinatura da loja, com os limites e o quanto já foi usado. */
 export const subscriptionSchema = subscriptionSummarySchema.extend({
@@ -45,6 +123,8 @@ export const subscriptionSchema = subscriptionSummarySchema.extend({
   }),
   /** Falso até existir um provedor de cobrança: não há como assinar nem trocar de plano. */
   billingActive: z.boolean(),
+  /** Os planos à venda hoje. */
+  catalog: planCatalogSchema,
 });
 export type SubscriptionDto = z.infer<typeof subscriptionSchema>;
 
