@@ -67,6 +67,11 @@ const bodies: Record<string, object> = {
       },
     ],
   },
+  'POST /api/v1/purchase-cycles/:cycleId/exchanges': {
+    paidMinor: '1',
+    usdMinor: '1',
+    exchangedOn: '2026-12-12',
+  },
   'PATCH /api/v1/purchases/:purchaseId': { quantity: 1 },
   'POST /api/v1/leftovers/:productId/write-off': { quantity: 1, reason: 'Invasão' },
 };
@@ -161,12 +166,18 @@ describe.skipIf(!databaseUrl)('tenant isolation', () => {
       amount: { amountMinor: '6543', currency: 'BRL' },
       incurredOn: '2026-12-12',
     });
+    const exchanged = await send(`purchase-cycles/${cycle.body.id}/exchanges`, {
+      paidMinor: '540000',
+      usdMinor: '100000',
+      exchangedOn: '2026-12-12',
+    });
     await beto.put('/api/v1/currency-rates').send({ currency: 'USD', rate: '7.7777' }).expect(200);
     const apiKey = await beto.post('/api/v1/api-keys').send({ name: 'Chave do Beto' }).expect(201);
     Object.assign(foreignIds, {
       organizationId: betoOrganization,
       keyId: apiKey.body.id as string,
       expenseId: spent.body.id as string,
+      exchangeId: exchanged.body.id as string,
       cycleId: cycle.body.id as string,
       purchaseId: bought.body.id as string,
       deliveryId: delivered.body.deliveries[0].id as string,
