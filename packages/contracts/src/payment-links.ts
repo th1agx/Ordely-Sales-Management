@@ -19,6 +19,7 @@ export const paymentProvidersSchema = z.object({
     connected: z.boolean(),
     handle: z.string().nullable(),
   }),
+  ton: z.object({ connected: z.boolean() }),
 });
 export type PaymentProvidersDto = z.infer<typeof paymentProvidersSchema>;
 
@@ -36,7 +37,11 @@ export const providerAuthorizationSchema = z.object({ url: z.url() });
 const minor = z.string().regex(/^\d{1,12}$/, 'Informe um valor inteiro, em centavos.');
 
 /** Sem valor, o link cobra o saldo do pedido; com valor, um sinal fixo (nunca acima do saldo). */
-export const paymentLinkInputSchema = z.object({ amountMinor: minor.nullable().optional() });
+export const paymentLinkInputSchema = z.object({
+  amountMinor: minor.nullable().optional(),
+  /** Só no Ton: o link criado no app dele, com esse valor. */
+  externalUrl: z.string().trim().max(500).optional(),
+});
 export type PaymentLinkInput = z.infer<typeof paymentLinkInputSchema>;
 
 export const paymentLinkSchema = z.object({
@@ -48,9 +53,20 @@ export const paymentLinkSchema = z.object({
   createdByName: z.string().nullable(),
 });
 export type PaymentLinkDto = z.infer<typeof paymentLinkSchema>;
-export const orderPaymentLinkSchema = z.object({ link: paymentLinkSchema.nullable() });
+export const orderPaymentLinkSchema = z.object({
+  link: paymentLinkSchema.nullable(),
+  /** O provedor que um link novo usaria; `null` sem conta conectada. */
+  provider: paymentProviderSchema.nullable(),
+});
 
-export const linkRefusalSchema = z.enum(['revoked', 'draft', 'cancelled', 'paid', 'below_minimum']);
+export const linkRefusalSchema = z.enum([
+  'revoked',
+  'draft',
+  'cancelled',
+  'paid',
+  'below_minimum',
+  'outdated',
+]);
 
 /** O que o cliente vê no link: o pedido, sem custo, lucro nem dados de outros pedidos. */
 export const publicPaymentPageSchema = z.object({

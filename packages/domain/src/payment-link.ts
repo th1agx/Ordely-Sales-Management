@@ -3,28 +3,31 @@
  * da loja, e o aviso do provedor dá a baixa. A Ordely não guarda nem repassa dinheiro.
  */
 
-export const PAYMENT_PROVIDERS = ['mercadopago', 'infinitepay'] as const;
+export const PAYMENT_PROVIDERS = ['mercadopago', 'infinitepay', 'ton'] as const;
 export type PaymentProvider = (typeof PAYMENT_PROVIDERS)[number];
 
-/** O menor valor que os dois provedores cobram: R$ 1,00. */
+/** O menor valor que os provedores com API cobram: R$ 1,00. */
 export const MIN_LINK_AMOUNT_MINOR = 100n;
 
-export type LinkRefusal = 'revoked' | 'draft' | 'cancelled' | 'paid' | 'below_minimum';
+export type LinkRefusal = 'revoked' | 'draft' | 'cancelled' | 'paid' | 'below_minimum' | 'outdated';
 
 /**
  * Por que o link não aceita pagamento agora, ou `null` se aceita. O link nunca cobra mais que o
- * saldo: um valor fixo (sinal) acima dele cai para o saldo.
+ * saldo: um valor fixo (sinal) acima dele cai para o saldo. O link do Ton é a exceção: o valor
+ * foi digitado no app dele, então com valor acima do saldo o link para de valer (`externalMinor`).
  */
 export function linkRefusal(order: {
   revoked: boolean;
   lifecycle: 'draft' | 'confirmed' | 'cancelled';
   balanceMinor: bigint;
+  externalMinor?: bigint | null;
 }): LinkRefusal | null {
   if (order.revoked) return 'revoked';
   if (order.lifecycle === 'cancelled') return 'cancelled';
   if (order.lifecycle === 'draft') return 'draft';
   if (order.balanceMinor <= 0n) return 'paid';
   if (order.balanceMinor < MIN_LINK_AMOUNT_MINOR) return 'below_minimum';
+  if (order.externalMinor != null && order.externalMinor > order.balanceMinor) return 'outdated';
   return null;
 }
 
@@ -58,4 +61,20 @@ export function providerPaymentMethod(
 export function infinitePayHandle(value: string): string | null {
   const handle = value.trim().replace(/^\$/, '');
   return /^[A-Za-z0-9._-]{2,40}$/.test(handle) ? handle : null;
+}
+
+/** Onde um link do Ton pode estar: o próprio Ton e o grupo Stone, dono dele. */
+const TON_LINK_DOMAINS = ['ton.com.br', 'stone.com.br', 'pagar.me'];
+
+/**
+ * O link colado do app do Ton, normalizado. `null` se não for https num endereço do Ton ou da
+ * Stone: a página de pagamento da loja não pode levar o cliente a um site qualquer.
+ */
+export function tonLinkUrl(value: string): string | null {
+  const text = value.trim();
+  const match = /^https:\/\/([a-z0-9.-]+)([/?#]\S*)?$/i.exec(text);
+  const host = match?.[1]?.toLowerCase();
+  if (!host || text.length > 500) return null;
+  const known = TON_LINK_DOMAINS.some((domain) => host === domain || host.endsWith(`.${domain}`));
+  return known ? `https://${host}${match?.[2] ?? ''}` : null;
 }

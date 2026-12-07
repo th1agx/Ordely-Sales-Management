@@ -81,7 +81,7 @@ const topics: { id: string; title: string; items: [string, ReactNode][] }[] = [
       ],
       [
         'Link de pagamento',
-        'O Proprietário conecta o Mercado Pago ou a InfinitePay em Configurações, e o dinheiro cai direto na conta da loja. No pedido confirmado, "Link de pagamento" gera o endereço para enviar pelo WhatsApp, com o saldo ou um sinal. O cliente paga com Pix ou cartão e o pagamento entra no pedido sozinho.',
+        'O Proprietário conecta o Mercado Pago, a InfinitePay ou o Ton em Configurações, e o dinheiro cai direto na conta da loja. No pedido confirmado, "Link de pagamento" gera o endereço para enviar pelo WhatsApp, com o saldo ou um sinal. O cliente paga com Pix ou cartão e o pagamento entra no pedido sozinho. No Ton, você cria o link no app dele, cola no pedido e registra o pagamento quando o dinheiro cair.',
       ],
     ],
   },

@@ -142,6 +142,7 @@ O cabeçalho de cada `migration.sql` diz em uma linha se ela só acrescenta. Uma
 
 ## Link de pagamento
 
+- **Ton** não precisa de nada no servidor: a loja cola em cada pedido o link criado no app do Ton.
 - **InfinitePay** não precisa de nada no servidor: cada loja informa a InfiniteTag e ativa o checkout integrado no app da InfinitePay.
 - **Mercado Pago:** em https://www.mercadopago.com.br/developers/panel/app, criar uma aplicação (Checkout Pro, pagamentos on-line) com a conta da empresa. Em "Redirect URLs", pôr `<APP_URL>/api/v1/payment-providers/mercadopago/callback` (hoje, `https://ordely-app.vercel.app/api/v1/payment-providers/mercadopago/callback`). Copiar o Client ID e o Client Secret das credenciais de produção para `MERCADOPAGO_CLIENT_ID` e `MERCADOPAGO_CLIENT_SECRET` na Vercel, sensíveis, e fazer um Redeploy. Sem elas, a tela mostra o Mercado Pago como "em breve".
 - Os avisos dos dois provedores chegam em `/api/v1/webhooks/...`, informados em cada cobrança: não há URL a cadastrar no painel deles.

@@ -13,8 +13,11 @@ export const paymentsApi = {
   providers: () => api.get('/payment-providers', paymentProvidersSchema),
   connectInfinitePay: async (input: InfinitePayInput) =>
     paymentProvidersSchema.parse(await api.put('/payment-providers/infinitepay', input)),
+  connectTon: async () => paymentProvidersSchema.parse(await api.put('/payment-providers/ton', {})),
   authorizeMercadoPago: async () =>
-    providerAuthorizationSchema.parse(await api.post('/payment-providers/mercadopago/authorization')),
+    providerAuthorizationSchema.parse(
+      await api.post('/payment-providers/mercadopago/authorization'),
+    ),
   setActive: async (provider: PaymentProvider) =>
     paymentProvidersSchema.parse(await api.put('/payment-providers/active', { provider })),
   disconnect: async (provider: PaymentProvider) =>
@@ -28,4 +31,12 @@ export const paymentsApi = {
 export const providerNames: Record<PaymentProvider, string> = {
   mercadopago: 'Mercado Pago',
   infinitepay: 'InfinitePay',
+  ton: 'Ton',
 };
+
+/** "pelo Mercado Pago", "pela InfinitePay", "pelo Ton". */
+export const byProvider = (provider: PaymentProvider) =>
+  `${provider === 'infinitepay' ? 'pela' : 'pelo'} ${providerNames[provider]}`;
+/** "da InfinitePay", "do Ton". */
+export const ofProvider = (provider: PaymentProvider) =>
+  `${provider === 'infinitepay' ? 'da' : 'do'} ${providerNames[provider]}`;

@@ -95,6 +95,7 @@ describe.skipIf(!databaseUrl)('payment links (E11)', () => {
       active: 'infinitepay',
       mercadopago: { available: true, connected: false, account: null },
       infinitepay: { connected: true, handle: 'lojadaana' },
+      ton: { connected: false },
     });
   });
 
@@ -383,6 +384,37 @@ describe.skipIf(!databaseUrl)('payment links (E11)', () => {
     await checkout(later).set('X-Forwarded-For', '203.0.113.61').expect(201);
     expect(context.mercadoPago.preferences.at(-1)!.accessToken).toBe('APP_USR-renovado-1');
     context.mercadoPago.refreshFailing = false;
+  });
+
+  it('takes a pasted Ton link, sends the customer there and waits for a manual payment', async () => {
+    const view = (await ana.put('/api/v1/payment-providers/ton').expect(200)).body;
+    expect(view).toMatchObject({ active: 'ton', ton: { connected: true } });
+    const path = `/api/v1/orders/${order.id}/payment-link`;
+    expect((await ana.get(path).expect(200)).body).toEqual({ link: null, provider: 'ton' });
+    await ana.post(path).send({}).expect(400);
+    await ana.post(path).send({ externalUrl: 'https://exemplo.com/pagar' }).expect(400);
+
+    const externalUrl = 'https://link.ton.com.br/abc123';
+    const link = await createLink(ana, order, { externalUrl });
+    // O valor do link colado é o saldo de quando foi criado.
+    expect(link).toMatchObject({ provider: 'ton', amountMinor: '10000' });
+    const token = tokenOf(link);
+    expect(await page(token)).toMatchObject({ provider: 'ton', refusal: null });
+    expect((await checkout(token).expect(201)).body).toEqual({ url: externalUrl });
+    expect((await read()).paidMinor).toBe('0');
+
+    // Entrou parte por outro meio: o link do Ton cobraria mais que o saldo.
+    await ana
+      .post(`/api/v1/orders/${order.id}/payments`)
+      .set('Idempotency-Key', randomUUID())
+      .send({ amountMinor: '1000', method: 'pix', paidAt: new Date().toISOString() })
+      .expect(201);
+    expect((await page(token)).refusal).toBe('outdated');
+    await checkout(token).expect(409);
+
+    await ana.delete('/api/v1/payment-providers/ton').expect(200);
+    const fresh = await createLink(ana, order, { externalUrl }).catch(() => null);
+    expect(fresh).toBeNull();
   });
 
   it('keeps one store’s link away from another store', async () => {

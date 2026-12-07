@@ -47,6 +47,12 @@ export class PaymentProvidersController {
     return this.providers.connectInfinitePay(input);
   }
 
+  @Put('ton')
+  @Requires('organization.own')
+  connectTon() {
+    return this.providers.connectTon();
+  }
+
   @Post('mercadopago/authorization')
   @Requires('organization.own')
   authorizeMercadoPago() {
@@ -80,6 +86,12 @@ export class PaymentProvidersController {
   @Requires('organization.own')
   disconnectInfinitePay() {
     return this.providers.disconnect('infinitepay');
+  }
+
+  @Delete('ton')
+  @Requires('organization.own')
+  disconnectTon() {
+    return this.providers.disconnect('ton');
   }
 }
 

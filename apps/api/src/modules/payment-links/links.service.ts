@@ -8,7 +8,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { PaymentLinkDto, PaymentLinkInput } from '@ordely/contracts';
-import { MIN_LINK_AMOUNT_MINOR, type PaymentProvider, hasFeature } from '@ordely/domain';
+import {
+  MIN_LINK_AMOUNT_MINOR,
+  type PaymentProvider,
+  hasFeature,
+  tonLinkUrl,
+} from '@ordely/domain';
 import { ENV, type Env } from '../../infrastructure/env.js';
 import { keyRingOf, open, seal } from '../../infrastructure/secret-box.js';
 import { TenantContext } from '../../infrastructure/tenant-context.js';
@@ -40,7 +45,7 @@ export function newLinkToken(): string {
 /** Só o hash acha o link: quem lê o banco não abre a página de ninguém. */
 export const hashLinkToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
-/** Os dois provedores recebem em reais. */
+/** Todos os provedores recebem em reais. */
 export const LINK_CURRENCY = 'BRL';
 
 /** O link de pagamento de um pedido, para quem registra pagamentos. */
@@ -53,18 +58,29 @@ export class PaymentLinksService {
     @Inject(ENV) private readonly env: Env,
   ) {}
 
-  async get(orderId: string): Promise<{ link: PaymentLinkDto | null }> {
+  async get(
+    orderId: string,
+  ): Promise<{ link: PaymentLinkDto | null; provider: PaymentProvider | null }> {
     const order = await this.prisma.order.findFirst({
       where: { id: orderId },
       select: { id: true },
     });
     if (!order) throw new NotFoundException();
     const link = await this.prisma.paymentLink.findFirst({ where: { orderId, revokedAt: null } });
-    return { link: link ? await this.toDto(link) : null };
+    const { activePaymentProvider } = await this.prisma.organization.findFirstOrThrow({
+      select: { activePaymentProvider: true },
+    });
+    return {
+      link: link ? await this.toDto(link) : null,
+      provider: activePaymentProvider as PaymentProvider | null,
+    };
   }
 
   /** Cria o link, trocando o anterior: o endereço antigo para de funcionar. */
-  async create(orderId: string, input: PaymentLinkInput): Promise<{ link: PaymentLinkDto }> {
+  async create(
+    orderId: string,
+    input: PaymentLinkInput,
+  ): Promise<{ link: PaymentLinkDto; provider: PaymentProvider }> {
     const { organizationId, userId, access } = this.tenant.require();
     if (!hasFeature(access, 'paymentLink')) {
       throw new HttpException(
@@ -106,6 +122,15 @@ export class PaymentLinksService {
           { path: 'amountMinor', message: 'O valor precisa ser de R$ 1,00 até o saldo do pedido.' },
         ]);
       }
+      let externalUrl: string | null = null;
+      if (activePaymentProvider === 'ton') {
+        externalUrl = tonLinkUrl(input.externalUrl ?? '');
+        if (!externalUrl) {
+          throw new ValidationFailed([
+            { path: 'externalUrl', message: 'Cole o link de pagamento criado no app do Ton.' },
+          ]);
+        }
+      }
       await tx.paymentLink.updateMany({
         where: { orderId, revokedAt: null },
         data: { revokedAt: new Date() },
@@ -117,7 +142,9 @@ export class PaymentLinksService {
           tokenHash: hashLinkToken(token),
           token: seal(token, keyRingOf(this.env), PURPOSE, organizationId),
           provider: activePaymentProvider,
-          amountMinor,
+          // O valor do link do Ton foi digitado no app dele: o saldo de agora fica registrado.
+          amountMinor: externalUrl ? (amountMinor ?? balance) : amountMinor,
+          externalUrl,
           createdById: userId,
         },
       });
@@ -132,7 +159,7 @@ export class PaymentLinksService {
       });
       return created;
     });
-    return { link: await this.toDto(link) };
+    return { link: await this.toDto(link), provider: link.provider as PaymentProvider };
   }
 
   async revoke(orderId: string): Promise<void> {

@@ -48,6 +48,7 @@ export class PaymentProvidersService {
         account: mp?.account ?? null,
       },
       infinitepay: { connected: Boolean(ip), handle: ip?.account ?? null },
+      ton: { connected: Boolean(of('ton')) },
     };
   }
 
@@ -58,21 +59,29 @@ export class PaymentProvidersService {
         { path: 'handle', message: 'Use a InfiniteTag como aparece no app, sem espaços.' },
       ]);
     }
+    return this.connect('infinitepay', handle);
+  }
+
+  /** O Ton não tem API pública: conectar só diz que os links novos são colados do app dele. */
+  connectTon(): Promise<PaymentProvidersDto> {
+    return this.connect('ton', 'ton');
+  }
+
+  /** Conexão sem segredo: basta o nome da conta. */
+  private async connect(
+    provider: 'infinitepay' | 'ton',
+    account: string,
+  ): Promise<PaymentProvidersDto> {
     const { organizationId, userId } = this.tenant.require();
     await this.prisma.$transaction(async (tx) => {
       await tx.paymentConnection.upsert({
-        where: { organizationId_provider: { organizationId, provider: 'infinitepay' } },
-        create: {
-          organizationId,
-          provider: 'infinitepay',
-          account: handle,
-          connectedById: userId,
-        },
-        update: { account: handle, connectedById: userId, connectedAt: new Date() },
+        where: { organizationId_provider: { organizationId, provider } },
+        create: { organizationId, provider, account, connectedById: userId },
+        update: { account, connectedById: userId, connectedAt: new Date() },
       });
       await tx.organization.updateMany({
         where: { activePaymentProvider: null },
-        data: { activePaymentProvider: 'infinitepay' },
+        data: { activePaymentProvider: provider },
       });
       await this.audit.record(tx, {
         organizationId,
@@ -80,7 +89,7 @@ export class PaymentProvidersService {
         action: 'payment_provider.connected',
         entityType: 'organization',
         entityId: organizationId,
-        data: { provider: 'infinitepay', account: handle },
+        data: { provider, account },
       });
     });
     return this.view();
@@ -99,7 +108,10 @@ export class PaymentProvidersService {
       JSON.stringify({ o: organizationId, u: userId, e: Date.now() + STATE_TTL_MS }),
     ).toString('base64url');
     return {
-      url: this.mercadoPago.authorizationUrl(`${payload}.${this.sign(payload)}`, this.callbackUrl()),
+      url: this.mercadoPago.authorizationUrl(
+        `${payload}.${this.sign(payload)}`,
+        this.callbackUrl(),
+      ),
     };
   }
 
@@ -118,9 +130,15 @@ export class PaymentProvidersService {
     ) {
       return back('erro');
     }
-    const { o: organizationId, u: userId, e: expires } = JSON.parse(
-      Buffer.from(payload, 'base64url').toString('utf8'),
-    ) as { o: string; u: string; e: number };
+    const {
+      o: organizationId,
+      u: userId,
+      e: expires,
+    } = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      o: string;
+      u: string;
+      e: number;
+    };
     if (Date.now() > expires) return back('expirado');
     if (!(await this.publicTenant.forOwner(organizationId, userId))) return back('erro');
 
@@ -147,7 +165,13 @@ export class PaymentProvidersService {
           expiresAt,
           connectedById: userId,
         },
-        update: { account: tokens.userId, secret, expiresAt, connectedById: userId, connectedAt: new Date() },
+        update: {
+          account: tokens.userId,
+          secret,
+          expiresAt,
+          connectedById: userId,
+          connectedAt: new Date(),
+        },
       });
       await tx.organization.updateMany({
         where: { id: organizationId, activePaymentProvider: null },

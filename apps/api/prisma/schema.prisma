@@ -826,9 +826,9 @@ model AuditEvent {
 model PaymentConnection {
   id             String    @id @default(uuid(7)) @db.Uuid
   organizationId String    @map("organization_id") @db.Uuid
-  /// mercadopago ou infinitepay (CHECK no banco).
+  /// mercadopago, infinitepay ou ton (CHECK no banco).
   provider       String
-  /// Como a loja aparece no provedor: o id da conta no Mercado Pago, a InfiniteTag na InfinitePay.
+  /// Como a loja aparece no provedor: o id da conta no Mercado Pago, a InfiniteTag na InfinitePay; no Ton, só "ton".
   account        String
   /// Mercado Pago: os tokens da autorização, cifrados (secret-box, contexto = organização).
   secret         String?
@@ -855,6 +855,8 @@ model PaymentLink {
   provider       String
   /// Sinal fixo; sem ele, o link cobra o saldo do pedido no momento do pagamento.
   amountMinor    BigInt?   @map("amount_minor")
+  /// Ton: o link criado no app dele e colado pela loja. Nos outros provedores, nulo.
+  externalUrl    String?   @map("external_url")
   /// Quem criou o link: os pagamentos que chegam por ele ficam em nome dessa pessoa.
   createdById    String    @map("created_by_id") @db.Uuid
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz

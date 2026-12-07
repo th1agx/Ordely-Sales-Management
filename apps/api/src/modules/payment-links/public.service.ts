@@ -31,6 +31,7 @@ import { LINK_CURRENCY, hashLinkToken } from './links.service.js';
 const PROVIDER_NAMES: Record<PaymentProvider, string> = {
   mercadopago: 'Mercado Pago',
   infinitepay: 'InfinitePay',
+  ton: 'Ton',
 };
 
 /** Só para o texto do e-mail: o valor exato está no pedido. */
@@ -81,6 +82,7 @@ export class PublicPaymentsService {
       revoked: Boolean(link.revokedAt),
       lifecycle: order.lifecycle,
       balanceMinor: balance,
+      externalMinor: link.externalUrl ? link.amountMinor : null,
     });
     await this.quotes.ensureFresh(this.prisma);
     const usdRate = (await suggestedRates(this.prisma))['USD'] ?? null;
@@ -160,6 +162,7 @@ export class PublicPaymentsService {
       revoked: Boolean(link.revokedAt),
       lifecycle: order.lifecycle,
       balanceMinor: balance,
+      externalMinor: link.externalUrl ? link.amountMinor : null,
     });
     if (refusal || order.currency !== LINK_CURRENCY) {
       throw new ConflictException({
@@ -169,6 +172,12 @@ export class PublicPaymentsService {
     }
     const amountMinor = linkAmount(balance, link.amountMinor);
     const provider = link.provider as PaymentProvider;
+
+    // O Ton não cria cobrança por API: o cliente segue para o link que a loja colou.
+    if (provider === 'ton') {
+      await connectionOf(this.prisma, 'ton');
+      return { url: link.externalUrl! };
+    }
 
     const reusable = await this.prisma.paymentCheckout.findFirst({
       where: { linkId: link.id, amountMinor, provider },

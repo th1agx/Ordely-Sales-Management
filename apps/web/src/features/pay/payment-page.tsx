@@ -19,7 +19,7 @@ import {
   withUsd,
 } from '@/features/orders/labels';
 import { whatsappUrl } from '@/features/orders/share';
-import { providerNames } from '@/features/settings/payments-api';
+import { byProvider, ofProvider } from '@/features/settings/payments-api';
 import { ApiError, api } from '@/lib/api';
 
 type Refusal = NonNullable<PublicPaymentPageDto['refusal']>;
@@ -33,6 +33,10 @@ const REFUSALS: Record<Refusal, { title: string; text: string }> = {
   below_minimum: {
     title: 'Fale com a loja',
     text: 'O saldo é menor que o mínimo para pagar pelo link.',
+  },
+  outdated: {
+    title: 'O valor mudou',
+    text: 'O saldo do pedido é menor que o valor deste link. Peça um novo à loja.',
   },
 };
 
@@ -267,7 +271,7 @@ function Order({ token, view, returned }: { token: string; view: View; returned:
       <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex flex-col gap-4 md:sticky md:top-6 md:order-2">
           {view.refusal ? <RefusalCard view={view} /> : <PayCard token={token} view={view} />}
-          {view.refusal ? null : <HowItWorks provider={providerNames[view.provider]} />}
+          {view.refusal ? null : <HowItWorks provider={view.provider} />}
         </div>
 
         <div className="flex min-w-0 flex-col gap-4 md:order-1">
@@ -394,9 +398,15 @@ function PayCard({ token, view }: { token: string; view: View }) {
             : 'É o valor total do pedido.'}
       </p>
       <p className="mt-3 text-[14px]">
-        <span className="font-medium">Pix</span> ou{' '}
-        <span className="font-medium">cartão de crédito</span>
-        <span className="text-text-muted">, na página da {providerNames[view.provider]}.</span>
+        {view.provider === 'ton' ? (
+          <span className="text-text-muted">Você paga na página do Ton.</span>
+        ) : (
+          <>
+            <span className="font-medium">Pix</span> ou{' '}
+            <span className="font-medium">cartão de crédito</span>
+            <span className="text-text-muted">, na página {ofProvider(view.provider)}.</span>
+          </>
+        )}
       </p>
       <Button
         variant="primary"
@@ -412,20 +422,27 @@ function PayCard({ token, view }: { token: string; view: View }) {
         </p>
       ) : null}
       <p className="mt-2 text-center text-[12px] text-text-muted">
-        Pagamento seguro pela {providerNames[view.provider]}. A loja e a Ordely não veem os dados do
-        seu cartão.
+        Pagamento seguro {byProvider(view.provider)}. A loja e a Ordely não veem os dados do seu
+        cartão.
       </p>
       <FormError message={pay.error?.message} />
     </Card>
   );
 }
 
-function HowItWorks({ provider }: { provider: string }) {
-  const steps = [
-    `Toque em pagar: a página da ${provider} abre no lugar desta.`,
-    'Escolha Pix ou cartão e conclua por lá.',
-    'Você volta para cá e o pedido aparece como pago, sem precisar mandar comprovante.',
-  ];
+function HowItWorks({ provider }: { provider: View['provider'] }) {
+  const steps =
+    provider === 'ton'
+      ? [
+          'Toque em pagar: a página do Ton abre no lugar desta.',
+          'Conclua o pagamento por lá.',
+          'A loja confere o recebimento e atualiza o pedido. Guarde o comprovante.',
+        ]
+      : [
+          `Toque em pagar: a página ${ofProvider(provider)} abre no lugar desta.`,
+          'Escolha Pix ou cartão e conclua por lá.',
+          'Você volta para cá e o pedido aparece como pago, sem precisar mandar comprovante.',
+        ];
   return (
     <Card className="px-5 py-4">
       <h2 className="text-[14px] font-semibold">Como funciona</h2>

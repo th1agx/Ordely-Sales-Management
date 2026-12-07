@@ -1,21 +1,21 @@
 'use client';
 
 import type { OrderDto, PaymentLinkDto } from '@ordely/contracts';
-import { MIN_LINK_AMOUNT_MINOR } from '@ordely/domain';
+import { MIN_LINK_AMOUNT_MINOR, type PaymentProvider, tonLinkUrl } from '@ordely/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Button, buttonClass } from '@/components/ui/button';
 import { ChoiceGroup } from '@/components/ui/choice';
 import { useConfirm } from '@/components/ui/confirm';
-import { Field } from '@/components/ui/field';
+import { Field, Input } from '@/components/ui/field';
 import { SectionSkeleton } from '@/components/ui/loading';
 import { MoneyInput } from '@/components/ui/money-input';
 import { Sheet } from '@/components/ui/sheet';
 import { StatusDot } from '@/components/ui/status-indicator';
 import { useToast } from '@/components/ui/toast';
 import { FormError } from '@/features/auth/auth-shell';
-import { paymentsApi, providerNames } from '@/features/settings/payments-api';
+import { byProvider, paymentsApi } from '@/features/settings/payments-api';
 import { useSession } from '@/features/session/session-gate';
 import { ApiError } from '@/lib/api';
 import { amountIn, asCurrency, balanceOf, usdRateText, withUsd } from './labels';
@@ -33,7 +33,7 @@ const CHARGES = [
 
 /**
  * Cria, copia e envia o link de pagamento do pedido (PRODUCT §6.15). O cliente paga na página do
- * provedor e o pagamento entra no pedido sozinho.
+ * provedor e o pagamento entra no pedido sozinho; no Ton, a loja cola o link e dá a baixa à mão.
  */
 export function PaymentLinkSheet({ order, onClose }: { order: OrderDto; onClose: () => void }) {
   const current = useQuery({
@@ -49,9 +49,9 @@ export function PaymentLinkSheet({ order, onClose }: { order: OrderDto; onClose:
     >
       {current.data ? (
         current.data.link ? (
-          <Existing order={order} link={current.data.link} />
+          <Existing order={order} link={current.data.link} provider={current.data.provider} />
         ) : (
-          <Create order={order} />
+          <Create order={order} provider={current.data.provider} />
         )
       ) : current.error ? (
         <FormError message={current.error.message} />
@@ -88,7 +88,10 @@ function Amount({
   );
 }
 
-function Create({ order }: { order: OrderDto }) {
+function Create({ order, provider }: { order: OrderDto; provider: PaymentProvider | null }) {
+  const ton = provider === 'ton';
+  const [externalUrl, setExternalUrl] = useState('');
+  const [tried, setTried] = useState(false);
   const balance = balanceOf(order);
   const [charge, setCharge] = useState<Charge>('balance');
   const [deposit, setDeposit] = useState(() => depositOptions(balance)[1]?.amount ?? balance);
@@ -99,10 +102,14 @@ function Create({ order }: { order: OrderDto }) {
   const usd = useUsd(order.currency);
   const create = useMutation({
     mutationFn: () =>
-      paymentsApi.createLink(order.id, { amountMinor: value === balance ? null : String(value) }),
+      paymentsApi.createLink(order.id, {
+        amountMinor: value === balance ? null : String(value),
+        ...(ton ? { externalUrl } : {}),
+      }),
     onSuccess: (saved) => queryClient.setQueryData(linkKey(order.id), saved),
   });
   const invalid = value < MIN_LINK_AMOUNT_MINOR || value > balance;
+  const badUrl = ton && !tonLinkUrl(externalUrl);
   const missing =
     create.error instanceof ApiError && create.error.code === 'PAYMENT_PROVIDER_MISSING';
 
@@ -111,7 +118,7 @@ function Create({ order }: { order: OrderDto }) {
       <div className="flex flex-col items-start gap-3 rounded-lg border border-border p-4">
         <p className="font-semibold">Falta conectar onde a loja recebe</p>
         <p className="text-text-muted">
-          O dinheiro do link cai direto na conta do Mercado Pago ou da InfinitePay da loja.
+          O dinheiro do link cai direto na conta do Mercado Pago, da InfinitePay ou do Ton da loja.
         </p>
         {can('organization.own') ? (
           <Link href="/configuracoes?area=integracoes" className={buttonClass('primary')}>
@@ -130,7 +137,8 @@ function Create({ order }: { order: OrderDto }) {
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!invalid) create.mutate();
+        setTried(true);
+        if (!invalid && !badUrl) create.mutate();
       }}
     >
       <Amount
@@ -139,7 +147,7 @@ function Create({ order }: { order: OrderDto }) {
         usd={usd(value)}
         note={
           charge === 'balance'
-            ? 'Todo o saldo do pedido, com Pix ou cartão.'
+            ? `Todo o saldo do pedido${ton ? '' : ', com Pix ou cartão'}.`
             : `Sinal de ${amount(value)}; o resto fica no saldo de ${withUsd(amount(balance), usd(balance))}.`
         }
       />
@@ -177,24 +185,52 @@ function Create({ order }: { order: OrderDto }) {
           </Field>
         </div>
       ) : null}
+      {ton ? (
+        <Field
+          label="Link do Ton"
+          hint={`Crie no app do Ton um link de ${amount(value)} e cole aqui.`}
+        >
+          <Input
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="https://"
+            value={externalUrl}
+            onChange={(event) => setExternalUrl(event.target.value)}
+          />
+        </Field>
+      ) : null}
       <FormError
         message={
           invalid
             ? `O valor precisa ser de ${amount(MIN_LINK_AMOUNT_MINOR)} até ${amount(balance)}.`
-            : (create.error?.message ?? undefined)
+            : tried && badUrl
+              ? 'Cole o link de pagamento criado no app do Ton.'
+              : (create.error?.message ?? undefined)
         }
       />
       <Button type="submit" variant="primary" className="w-full" disabled={create.isPending}>
         {create.isPending ? 'Gerando o link…' : 'Gerar link'}
       </Button>
       <p className="text-center text-[12px] text-text-muted">
-        O pagamento entra no pedido sozinho, assim que o provedor confirmar.
+        {ton
+          ? 'No Ton não há baixa automática: registre o pagamento no pedido quando o dinheiro cair.'
+          : 'O pagamento entra no pedido sozinho, assim que o provedor confirmar.'}
       </p>
     </form>
   );
 }
 
-function Existing({ order, link }: { order: OrderDto; link: PaymentLinkDto }) {
+function Existing({
+  order,
+  link,
+  provider,
+}: {
+  order: OrderDto;
+  link: PaymentLinkDto;
+  provider: PaymentProvider | null;
+}) {
   const notify = useToast();
   const ask = useConfirm();
   const queryClient = useQueryClient();
@@ -214,7 +250,7 @@ function Existing({ order, link }: { order: OrderDto; link: PaymentLinkDto }) {
   const revoke = useMutation({
     mutationFn: () => paymentsApi.revokeLink(order.id),
     onSuccess: () => {
-      queryClient.setQueryData(linkKey(order.id), { link: null });
+      queryClient.setQueryData(linkKey(order.id), { link: null, provider });
       notify('Link desativado.');
     },
     onError: (error) => notify(error.message, 'error'),
@@ -238,10 +274,20 @@ function Existing({ order, link }: { order: OrderDto; link: PaymentLinkDto }) {
   return (
     <div className="flex flex-col gap-4">
       <Amount
-        label={link.amountMinor ? 'Sinal pelo link' : 'Saldo pelo link'}
+        label={
+          link.provider === 'ton'
+            ? 'Valor do link'
+            : link.amountMinor
+              ? 'Sinal pelo link'
+              : 'Saldo pelo link'
+        }
         value={amount(charged)}
         usd={usd(charged)}
-        note={`Pix ou cartão, pela ${providerNames[link.provider]}.`}
+        note={
+          link.provider === 'ton'
+            ? 'Pelo Ton. Registre o pagamento no pedido quando o dinheiro cair.'
+            : `Pix ou cartão, ${byProvider(link.provider)}.`
+        }
       />
 
       <DollarRate currency={order.currency} />
@@ -305,7 +351,7 @@ function Existing({ order, link }: { order: OrderDto; link: PaymentLinkDto }) {
                 text: 'Você escolhe o valor do novo. Quando ele for gerado, o atual para de funcionar.',
                 confirm: 'Gerar outro',
               });
-              if (sure) queryClient.setQueryData(linkKey(order.id), { link: null });
+              if (sure) queryClient.setQueryData(linkKey(order.id), { link: null, provider });
             }}
           >
             Mudar o valor

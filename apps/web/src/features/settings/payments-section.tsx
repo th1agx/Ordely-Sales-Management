@@ -10,7 +10,7 @@ import { Field, Input } from '@/components/ui/field';
 import { useToast } from '@/components/ui/toast';
 import { FormError } from '@/features/auth/auth-shell';
 import { ApiError } from '@/lib/api';
-import { paymentsApi, providerNames } from './payments-api';
+import { byProvider, paymentsApi, providerNames } from './payments-api';
 import { QueryState, Section } from './section';
 
 const KEY = ['payment-providers'];
@@ -35,8 +35,8 @@ export function PaymentsSection() {
   return (
     <Section title="Recebimento por link">
       <p className="pb-3 text-[13px] text-text-muted">
-        Conecte a conta em que você recebe. O cliente paga com Pix ou cartão na página do
-        provedor, o dinheiro cai direto na sua conta e o pedido recebe a baixa sozinho.
+        Conecte a conta em que você recebe. O cliente paga na página do provedor e o dinheiro cai
+        direto na sua conta. Com Mercado Pago e InfinitePay, o pedido recebe a baixa sozinho.
       </p>
       {providers.data ? (
         <Accounts view={providers.data} />
@@ -68,7 +68,7 @@ function Accounts({ view }: { view: PaymentProvidersDto }) {
     mutationFn: paymentsApi.setActive,
     onSuccess: (next) => {
       save(next);
-      notify(`Os links novos recebem pela ${providerNames[next.active ?? 'infinitepay']}.`);
+      notify(`Os links novos recebem ${byProvider(next.active ?? 'infinitepay')}.`);
     },
     onError: (error) => notify(messageOf(error), 'error'),
   });
@@ -80,11 +80,13 @@ function Accounts({ view }: { view: PaymentProvidersDto }) {
     },
     onError: (error) => notify(messageOf(error), 'error'),
   });
-  const both = view.mercadopago.connected && view.infinitepay.connected;
+  const several =
+    [view.mercadopago, view.infinitepay, view.ton].filter((account) => account.connected).length >
+    1;
 
   const actions = (provider: PaymentProvider) => (
     <div className="flex flex-wrap gap-2">
-      {both && view.active !== provider ? (
+      {several && view.active !== provider ? (
         <Button size="sm" disabled={activate.isPending} onClick={() => activate.mutate(provider)}>
           Usar nos links novos
         </Button>
@@ -96,7 +98,7 @@ function Accounts({ view }: { view: PaymentProvidersDto }) {
         onClick={async () => {
           const sure = await ask({
             title: `Desconectar ${providerNames[provider]}?`,
-            text: 'Os links já enviados por ela param de aceitar pagamento. O que já foi recebido continua nos pedidos.',
+            text: 'Os links já enviados por essa conta param de aceitar pagamento. O que já foi recebido continua nos pedidos.',
             confirm: 'Desconectar',
           });
           if (sure) disconnect.mutate(provider);
@@ -110,7 +112,7 @@ function Accounts({ view }: { view: PaymentProvidersDto }) {
   return (
     <ul className="divide-y divide-border border-y border-border">
       <li className="flex flex-col gap-2 py-3">
-        <Title name="Mercado Pago" active={view.active === 'mercadopago' && both} />
+        <Title name="Mercado Pago" active={view.active === 'mercadopago' && several} />
         {view.mercadopago.connected ? (
           <>
             <p className="text-[13px] text-text-muted">
@@ -127,7 +129,7 @@ function Accounts({ view }: { view: PaymentProvidersDto }) {
         )}
       </li>
       <li className="flex flex-col gap-2 py-3">
-        <Title name="InfinitePay" active={view.active === 'infinitepay' && both} />
+        <Title name="InfinitePay" active={view.active === 'infinitepay' && several} />
         {view.infinitepay.connected ? (
           <>
             <p className="text-[13px] text-text-muted">
@@ -139,6 +141,20 @@ function Accounts({ view }: { view: PaymentProvidersDto }) {
           <ConnectInfinitePay onConnected={save} />
         )}
       </li>
+      <li className="flex flex-col gap-2 py-3">
+        <Title name="Ton" active={view.active === 'ton' && several} />
+        {view.ton.connected ? (
+          <>
+            <p className="text-[13px] text-text-muted">
+              Em cada pedido, cole o link criado no app do Ton. Quando o dinheiro cair, registre o
+              pagamento no pedido.
+            </p>
+            {actions('ton')}
+          </>
+        ) : (
+          <ConnectTon onConnected={save} />
+        )}
+      </li>
     </ul>
   );
 }
@@ -147,7 +163,9 @@ function Title({ name, active }: { name: string; active: boolean }) {
   return (
     <p className="font-semibold">
       {name}
-      {active ? <span className="ml-2 text-[13px] font-normal text-text-muted">· links novos</span> : null}
+      {active ? (
+        <span className="ml-2 text-[13px] font-normal text-text-muted">· links novos</span>
+      ) : null}
     </p>
   );
 }
@@ -208,5 +226,28 @@ function ConnectInfinitePay({ onConnected }: { onConnected: (view: PaymentProvid
         Conectar InfinitePay
       </Button>
     </form>
+  );
+}
+
+function ConnectTon({ onConnected }: { onConnected: (view: PaymentProvidersDto) => void }) {
+  const notify = useToast();
+  const connect = useMutation({
+    mutationFn: paymentsApi.connectTon,
+    onSuccess: (view) => {
+      onConnected(view);
+      notify('Ton conectado.');
+    },
+  });
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <p className="text-[13px] text-text-muted">
+        O Ton não permite criar a cobrança nem avisar a Ordely. Você cria o link no app do Ton, cola
+        no pedido e registra o pagamento quando o dinheiro cair.
+      </p>
+      <Button size="sm" disabled={connect.isPending} onClick={() => connect.mutate()}>
+        Usar o Ton
+      </Button>
+      <FormError message={connect.error ? messageOf(connect.error) : undefined} />
+    </div>
   );
 }

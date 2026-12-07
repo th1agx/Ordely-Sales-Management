@@ -57,7 +57,7 @@ export default function Page() {
           Quando a loja usa o link de pagamento, a Ordely envia ao Mercado Pago ou à InfinitePay,
           conforme a conta que a loja conectou, só o número do pedido, o nome da loja e o valor. O
           cliente informa os dados de pagamento direto na página do provedor, que os trata pela
-          própria política; a Ordely não recebe dados de cartão.
+          própria política; a Ordely não recebe dados de cartão. No Ton, a Ordely não envia nada: guarda o endereço que a loja colou e leva o cliente a ele.
         </p>
       </LegalSection>
 
