@@ -2,6 +2,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { CycleResultDto, OrderResultDto } from '@ordely/contracts';
 import {
   apportion,
+  averageRate,
   costInBase,
   divideRoundHalfAwayFromZero,
   itemCost,
@@ -185,6 +186,23 @@ export class ResultsService {
       ),
     );
     const spentOnExpenses = totalOf(expenses);
+    const exchanges = await this.prisma.cycleExchange.findMany({
+      where: { purchaseCycleId: cycleId },
+      orderBy: [{ exchangedOn: 'asc' }, { createdAt: 'asc' }],
+    });
+    const listRate = averageRate(
+      exchanges.map((row) => ({ paidMinor: row.paidMinor, receivedMinor: row.usdMinor })),
+      asCurrency(base),
+      'USD',
+    );
+    const usdSpent = total([
+      ...lines.flatMap((line) =>
+        line.currency === 'USD' ? [line.unitCostMinor * BigInt(line.quantity)] : [],
+      ),
+      ...expenses.flatMap((expense) =>
+        expense.amount.currency === 'USD' ? [BigInt(expense.amount.amountMinor)] : [],
+      ),
+    ]);
 
     return {
       spentMinor: String(spent),
@@ -194,7 +212,18 @@ export class ResultsService {
       expensesMinor: String(spentOnExpenses),
       marginMinor: this.seesProfit() ? String(revenue - allocatedCost - spentOnExpenses) : null,
       expenses,
-      suggestedRates: await suggestedRates(this.prisma),
+      suggestedRates: {
+        ...(await suggestedRates(this.prisma)),
+        ...(listRate ? { USD: listRate } : {}),
+      },
+      exchanges: exchanges.map((row) => ({
+        id: row.id,
+        paidMinor: String(row.paidMinor),
+        usdMinor: String(row.usdMinor),
+        exchangedOn: row.exchangedOn.toISOString().slice(0, 10),
+      })),
+      listRate,
+      usdSpentMinor: String(usdSpent),
     };
   }
 

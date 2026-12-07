@@ -13,6 +13,7 @@ export const EXPORT_TABLES = [
   'audit_events',
   'currency_rates',
   'customers',
+  'cycle_exchanges',
   'cycle_products',
   'deliveries',
   'delivery_items',

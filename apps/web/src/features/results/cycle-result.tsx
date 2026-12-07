@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { amountIn } from '@/features/orders/labels';
 import { QueryState } from '@/features/settings/section';
 import { cycleResultKey, resultsApi } from './api';
+import { ExchangeBlock } from './exchange-block';
+import { ExchangeSheet } from './exchange-sheet';
 import { ExpenseList } from './expense-list';
 import { ExpenseSheet } from './expense-sheet';
 
@@ -26,6 +28,7 @@ export function CycleResultSection({
     queryFn: () => resultsApi.cycle(cycleId),
   });
   const [adding, setAdding] = useState(false);
+  const [exchanging, setExchanging] = useState(false);
   const amount = amountIn(base);
   const data = result.data;
 
@@ -82,6 +85,14 @@ export function CycleResultSection({
                 </p>
               )}
             </div>
+            {base === 'USD' || (!open && data.exchanges.length === 0) ? null : (
+              <ExchangeBlock
+                result={data}
+                base={base}
+                open={open}
+                onAdd={() => setExchanging(true)}
+              />
+            )}
           </div>
         ) : (
           <QueryState error={result.error} onRetry={() => result.refetch()} />
@@ -92,8 +103,12 @@ export function CycleResultSection({
           cycleId={cycleId}
           base={base}
           rates={data.suggestedRates}
+          listRate={data.listRate}
           onClose={() => setAdding(false)}
         />
+      ) : null}
+      {exchanging ? (
+        <ExchangeSheet cycleId={cycleId} base={base} onClose={() => setExchanging(false)} />
       ) : null}
     </>
   );

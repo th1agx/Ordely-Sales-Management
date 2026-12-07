@@ -36,6 +36,24 @@ export const expenseSchema = z.object({
 });
 export type ExpenseDto = z.infer<typeof expenseSchema>;
 
+const exchangedAmount = z
+  .string()
+  .regex(/^\d{1,12}$/, 'Informe um valor válido.')
+  .refine((value) => /[1-9]/.test(value), 'Informe um valor maior que zero.');
+
+/** Troca da moeda base por dólar: não é despesa, só define a taxa da lista. */
+export const exchangeInputSchema = z.object({
+  /** Quanto saiu, na moeda base. */
+  paidMinor: exchangedAmount,
+  /** Quantos dólares entraram, em centavos. */
+  usdMinor: exchangedAmount,
+  exchangedOn: z.iso.date('Informe uma data válida.'),
+});
+export type ExchangeInput = z.infer<typeof exchangeInputSchema>;
+
+export const exchangeSchema = exchangeInputSchema.extend({ id: z.uuid() });
+export type ExchangeDto = z.infer<typeof exchangeSchema>;
+
 export const expenseQuerySchema = z.object({
   /** Mês no formato 2026-12; vale para as despesas gerais. */
   month: z
@@ -89,6 +107,11 @@ export const cycleResultSchema = z.object({
   marginMinor: signed.nullable(),
   expenses: z.array(expenseSchema),
   suggestedRates: z.partialRecord(currencySchema, z.string()),
+  exchanges: z.array(exchangeSchema),
+  /** Taxa média das trocas, que vale para os dólares desta lista. Nula sem troca. */
+  listRate: z.string().nullable(),
+  /** Compras e despesas desta lista em dólar, em centavos de dólar. */
+  usdSpentMinor: amount,
 });
 export type CycleResultDto = z.infer<typeof cycleResultSchema>;
 

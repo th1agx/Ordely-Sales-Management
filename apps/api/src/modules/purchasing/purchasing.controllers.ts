@@ -16,6 +16,7 @@ import {
 import {
   type CurrencyRateData,
   type CycleData,
+  type ExchangeInput,
   type ExpenseData,
   type ExpenseQuery,
   type CycleOrdersInput,
@@ -27,6 +28,7 @@ import {
   type WriteOffInput,
   currencyRateInputSchema,
   cycleInputSchema,
+  exchangeInputSchema,
   expenseInputSchema,
   expenseQuerySchema,
   cycleOrdersSchema,
@@ -42,6 +44,7 @@ import { resourceId } from '../../infrastructure/resource-id.js';
 import { ZodPipe } from '../../infrastructure/zod.pipe.js';
 import { Requires } from '../identity/access.js';
 import { CyclesService } from './cycles.service.js';
+import { ExchangesService } from './exchanges.service.js';
 import { ExpensesService } from './expenses.service.js';
 import { LeftoversService } from './leftovers.service.js';
 import { PurchasesService } from './purchases.service.js';
@@ -236,5 +239,26 @@ export class CurrencyRatesController {
   @Requires('store.manage')
   set(@Body(new ZodPipe(currencyRateInputSchema)) input: CurrencyRateData) {
     return this.expenses.setRate(input);
+  }
+}
+
+@Controller()
+@Requires('purchasing')
+export class ExchangesController {
+  constructor(private readonly exchanges: ExchangesService) {}
+
+  @Post('purchase-cycles/:cycleId/exchanges')
+  create(
+    @Param('cycleId', resourceId) cycleId: string,
+    @Body(new ZodPipe(exchangeInputSchema)) input: ExchangeInput,
+    @Headers('idempotency-key') key?: string,
+  ) {
+    return this.exchanges.create(cycleId, input, requireKey(key));
+  }
+
+  @Delete('exchanges/:exchangeId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('exchangeId', resourceId) id: string) {
+    return this.exchanges.remove(id);
   }
 }

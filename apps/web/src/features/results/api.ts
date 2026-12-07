@@ -1,5 +1,6 @@
 import {
   type CurrencyRateInput,
+  type ExchangeInput,
   type ExpenseInput,
   createdSchema,
   currencyRatesSchema,
@@ -24,6 +25,11 @@ export const resultsApi = {
   addExpense: async (input: ExpenseInput, key: string) =>
     createdSchema.parse(await api.post('/expenses', input, { 'Idempotency-Key': key })),
   removeExpense: (id: string) => api.delete(`/expenses/${id}`),
+  addExchange: async (cycleId: string, input: ExchangeInput, key: string) =>
+    createdSchema.parse(
+      await api.post(`/purchase-cycles/${cycleId}/exchanges`, input, { 'Idempotency-Key': key }),
+    ),
+  removeExchange: (id: string) => api.delete(`/exchanges/${id}`),
   rates: () => api.get('/currency-rates', currencyRatesSchema),
   setRate: (input: CurrencyRateInput) => api.put('/currency-rates', input),
 };

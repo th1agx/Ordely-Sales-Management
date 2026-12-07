@@ -183,6 +183,8 @@ export const cycleSchema = cycleSummarySchema.extend({
   rows: z.array(cycleRowSchema),
   /** Última taxa usada em cada moeda, como sugestão. */
   suggestedRates: z.partialRecord(currencySchema, z.string()),
+  /** Taxa média das trocas de câmbio da lista; vale para as compras dela em dólar. */
+  listRate: z.string().nullable(),
   /** Pedidos com demanda livre, fora de qualquer ciclo aberto. */
   ordersOutside: z.number().int(),
   /** Os pedidos que esta lista atende, com o que já foi comprado para cada um. */

@@ -25,11 +25,14 @@ export function ExpenseSheet({
   cycleId,
   base,
   rates,
+  listRate = null,
   onClose,
 }: {
   cycleId: string | null;
   base: CurrencyCode;
   rates: Rates;
+  /** Taxa das trocas da lista: com ela, a do dólar não é digitada. */
+  listRate?: string | null;
   onClose: () => void;
 }) {
   const notify = useToast();
@@ -117,9 +120,17 @@ export function ExpenseSheet({
         </div>
         {currency === base ? null : (
           <Field label={`Taxa: 1 ${currency} em ${base}`}>
-            <Input inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} />
+            <Input
+              inputMode="decimal"
+              value={rate}
+              readOnly={currency === 'USD' && listRate !== null}
+              onChange={(e) => setRate(e.target.value)}
+            />
           </Field>
         )}
+        {currency === 'USD' && listRate !== null ? (
+          <p className="text-[13px] text-text-muted">Taxa das trocas de câmbio desta lista.</p>
+        ) : null}
         <DateField label="Data" value={date} onChange={setDate} />
         <FormError message={problem ?? save.error?.message} />
       </form>

@@ -64,6 +64,7 @@ export function ProductSheet({
           purchase={step.purchase}
           base={base}
           rates={cycle.suggestedRates}
+          listRate={cycle.listRate}
           onDone={toProduct}
         />
       </Sheet>
@@ -179,7 +180,7 @@ function NewPurchase({
 
   return (
     <form noValidate className="flex flex-col gap-3" onSubmit={submit}>
-      <PurchaseFields values={values} base={base} onChange={change} />
+      <PurchaseFields values={values} base={base} listRate={cycle.listRate} onChange={change} />
       <div role="status" className="rounded-sm bg-surface-subtle p-3 text-[13px]">
         {preview.lines.length === 0 ? <p>Ninguém espera: fica como sobra.</p> : null}
         <ul>
@@ -214,11 +215,13 @@ function EditPurchase({
   purchase,
   base,
   rates,
+  listRate,
   onDone,
 }: {
   purchase: PurchaseDto;
   base: CurrencyCode;
   rates: CycleDto['suggestedRates'];
+  listRate: string | null;
   onDone: () => void;
 }) {
   const notify = useToast();
@@ -253,7 +256,7 @@ function EditPurchase({
 
   return (
     <form noValidate className="flex flex-col gap-3" onSubmit={submit}>
-      <PurchaseFields values={values} base={base} onChange={change} />
+      <PurchaseFields values={values} base={base} listRate={listRate} onChange={change} />
       <FormError message={problem ?? save.error?.message} />
       <Button type="submit" variant="primary" disabled={save.isPending}>
         Salvar compra

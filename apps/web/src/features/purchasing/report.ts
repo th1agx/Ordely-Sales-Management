@@ -89,6 +89,16 @@ export function cycleReport(cycle: CycleDto, result: CycleResultDto, base: strin
   if (result.marginMinor !== null) {
     summary.push({ strong: ['Margem (receita − custo − despesas)', amount(result.marginMinor)] });
   }
+  const exchangedUsd = sum(result.exchanges, (exchange) => exchange.usdMinor);
+  if (result.listRate !== null) {
+    summary.push(
+      { section: 'Câmbio' },
+      ['Taxa média das trocas', rate(result.listRate)],
+      ['Dólares trocados (USD)', money(exchangedUsd, 'USD')],
+      ['Gasto em dólar (USD)', money(result.usdSpentMinor, 'USD')],
+      ['Saldo em dólar (USD)', money(exchangedUsd - BigInt(result.usdSpentMinor), 'USD')],
+    );
+  }
   summary.push(
     { section: 'Compras' },
     ['Gasto nas compras', amount(result.spentMinor)],
@@ -176,6 +186,27 @@ export function cycleReport(cycle: CycleDto, result: CycleResultDto, base: strin
         { strong: ['Total', null, null, null, null, amount(expensesTotal)] },
       ],
       empty: 'Nenhuma despesa nesta lista.',
+    }),
+    sheet('Câmbio', {
+      header: ['Data', `Pago (${base})`, 'Recebido (USD)'],
+      rows:
+        result.exchanges.length === 0
+          ? []
+          : [
+              ...result.exchanges.map((exchange) => [
+                day(exchange.exchangedOn),
+                amount(exchange.paidMinor),
+                money(exchange.usdMinor, 'USD'),
+              ]),
+              {
+                strong: [
+                  'Total',
+                  amount(sum(result.exchanges, (exchange) => exchange.paidMinor)),
+                  money(exchangedUsd, 'USD'),
+                ],
+              },
+            ],
+      empty: 'Nenhuma troca de câmbio registrada.',
     }),
     sheet('Pedidos', {
       header: [

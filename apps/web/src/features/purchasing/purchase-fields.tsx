@@ -115,10 +115,13 @@ function TotalNote({ values }: { values: PurchaseValues }) {
 export function PurchaseFields({
   values,
   base,
+  listRate = null,
   onChange,
 }: {
   values: PurchaseValues;
   base: CurrencyCode;
+  /** Taxa das trocas da lista: com ela, a do dólar não é digitada. */
+  listRate?: string | null;
   onChange: (patch: Partial<PurchaseValues>) => void;
 }) {
   return (
@@ -182,11 +185,15 @@ export function PurchaseFields({
             <Input
               inputMode="decimal"
               value={values.rate}
+              readOnly={values.currency === 'USD' && listRate !== null}
               onChange={(event) => onChange({ rate: event.target.value })}
             />
           </Field>
         )}
       </div>
+      {values.currency === 'USD' && listRate !== null ? (
+        <p className="text-[13px] text-text-muted">Taxa das trocas de câmbio desta lista.</p>
+      ) : null}
     </>
   );
 }

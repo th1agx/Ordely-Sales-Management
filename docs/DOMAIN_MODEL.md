@@ -24,7 +24,7 @@
 | **Customers** | `Customer` | Cadastro e consultas consolidadas |
 | **Catalog** | `Product`, `ProductCategory` | Catálogo |
 | **Orders** | `Order` → `OrderItem`, `Delivery` → `DeliveryItem`, `Payment` | Pedido, entrega, pagamentos, status derivados |
-| **Purchasing** | `PurchaseCycle` → `CycleProduct` · `PurchaseLine` → `Allocation`, `WriteOff` · `Expense` | Ciclos, compras, alocação, sobras, despesas |
+| **Purchasing** | `PurchaseCycle` → `CycleProduct` · `PurchaseLine` → `Allocation`, `WriteOff` · `Expense`, `CycleExchange` | Ciclos, compras, alocação, sobras, despesas, trocas de câmbio |
 | **Platform** | `AuditEvent`, `CurrencyRate` | Auditoria, configurações comerciais |
 
 **Por que pagamentos ficam em Orders e não num módulo Finance:** no MVP, todo pagamento pertence a um pedido e altera o status financeiro dele. Um módulo separado criaria uma dependência circular (Finance precisaria de Orders e vice-versa) sem ganho. Lucro e resultado são **consultas** que leem Orders e Purchasing (ver [ARCHITECTURE.md §4](ARCHITECTURE.md#4-módulos-do-backend)).

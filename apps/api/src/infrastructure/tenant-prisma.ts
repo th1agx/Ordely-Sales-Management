@@ -26,6 +26,7 @@ const TENANT_FIELDS: Readonly<Record<string, string>> = {
   Delivery: 'organizationId',
   DeliveryItem: 'organizationId',
   Expense: 'organizationId',
+  CycleExchange: 'organizationId',
   CurrencyRate: 'organizationId',
   PaymentConnection: 'organizationId',
   PaymentLink: 'organizationId',

@@ -2,7 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import type { CycleDto, CycleRowDto, CycleSummaryDto } from '@ordely/contracts';
 import { type CurrencyCode, acquisitionState, costInBase, isCurrencyCode } from '@ordely/domain';
 import type { Transaction } from '../orders/transaction.js';
-import { freeDemand, baseCurrencyOf, suggestedRates } from './currency.js';
+import { freeDemand, baseCurrencyOf, listRateOf, suggestedRates } from './currency.js';
 import { photoVersionOf } from '../catalog/photo.js';
 
 type Reader = Pick<
@@ -16,6 +16,7 @@ type Reader = Pick<
   | 'organization'
   | 'currencyRate'
   | 'marketQuote'
+  | 'cycleExchange'
 >;
 
 const itemSelect = {
@@ -81,7 +82,11 @@ export async function readCycle(db: Reader, cycleId: string): Promise<CycleDto> 
     where: { line: { purchaseCycleId: cycleId } },
     select: { quantity: true, item: { select: itemSelect } },
   });
-  const rates = await suggestedRates(db);
+  const listRate = await listRateOf(db, cycleId);
+  const rates: Record<string, string> = {
+    ...(await suggestedRates(db)),
+    ...(listRate ? { USD: listRate } : {}),
+  };
 
   const waiting = group(inCycle, (item) => item.productId);
   const received = group(fromCycle, (allocation) => allocation.item.productId);
@@ -201,6 +206,7 @@ export async function readCycle(db: Reader, cycleId: string): Promise<CycleDto> 
     ...summaryOf(cycle, rows),
     rows,
     suggestedRates: rates,
+    listRate,
     ordersOutside: outside.length,
     orders: await ordersOf(db, rows),
   };

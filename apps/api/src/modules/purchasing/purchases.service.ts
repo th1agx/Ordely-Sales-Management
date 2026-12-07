@@ -6,7 +6,7 @@ import { ValidationFailed } from '../../infrastructure/zod.pipe.js';
 import { AllocationLedger, type SurplusLine, deliveredConflict } from '../fulfillment/ledger.js';
 import type { Transaction } from '../orders/transaction.js';
 import { AuditLog } from '../platform/audit-log.service.js';
-import { baseCurrencyOf, resolveRate } from './currency.js';
+import { baseCurrencyOf, listRateOf, resolveRate } from './currency.js';
 import { conflict } from './errors.js';
 
 /** O que faz um envio repetido ser o mesmo: a lista, o produto e a quantidade. */
@@ -113,12 +113,15 @@ export class PurchasesService {
       ]);
     }
     const { currency, amountMinor } = input.unitCost;
-    const exchangeRate = resolveRate(
+    const listRate = currency === 'USD' ? await listRateOf(tx, cycleId) : null;
+    const typed = resolveRate(
       currency,
       await baseCurrencyOf(tx),
-      input.exchangeRate,
+      input.exchangeRate ?? listRate ?? undefined,
       `${path}exchangeRate`,
     );
+    // Com troca na lista, vale a taxa dela; a enviada fica guardada.
+    const exchangeRate = listRate ?? typed;
 
     const line = await tx.purchaseLine.create({
       data: {
@@ -129,6 +132,7 @@ export class PurchasesService {
         unitCostMinor: BigInt(amountMinor),
         currency,
         exchangeRate,
+        informedRate: listRate ? typed : null,
         purchasedAt: input.purchasedAt ? new Date(input.purchasedAt) : new Date(),
         recordedById: userId,
         idempotencyKey,
@@ -166,12 +170,16 @@ export class PurchasesService {
         await this.ledger.lock(tx);
         const line = await this.editable(tx, id);
         const currency = input.unitCost?.currency ?? line.currency;
-        const exchangeRate = resolveRate(
+        const listRate = currency === 'USD' ? await listRateOf(tx, line.purchaseCycleId) : null;
+        const typed = resolveRate(
           currency,
           await baseCurrencyOf(tx),
           input.exchangeRate ??
             (currency === line.currency ? line.exchangeRate.toFixed() : undefined),
         );
+        const exchangeRate = listRate ?? typed;
+        // A taxa das trocas continua valendo; a registrada na compra não é perdida.
+        const informedRate = listRate ? (line.informedRate?.toFixed() ?? typed) : null;
         const unitCostMinor = input.unitCost
           ? BigInt(input.unitCost.amountMinor)
           : line.unitCostMinor;
@@ -189,7 +197,7 @@ export class PurchasesService {
 
         await tx.purchaseLine.update({
           where: { id },
-          data: { quantity, unitCostMinor, currency, exchangeRate },
+          data: { quantity, unitCostMinor, currency, exchangeRate, informedRate },
         });
         if (line.purchaseCycleId) await this.redistribute(tx, line.purchaseCycleId, line.productId);
         await this.log(tx, 'purchase.updated', id, {

@@ -29,7 +29,10 @@ export class OrganizationService {
       if (input.baseCurrency && input.baseCurrency !== before.baseCurrency) {
         // Pedidos, compras e despesas já registrados estão ligados à moeda antiga.
         const recorded =
-          (await tx.order.count()) + (await tx.purchaseLine.count()) + (await tx.expense.count());
+          (await tx.order.count()) +
+          (await tx.purchaseLine.count()) +
+          (await tx.expense.count()) +
+          (await tx.cycleExchange.count());
         if (recorded > 0) {
           throw new ConflictException({
             code: 'CURRENCY_LOCKED',

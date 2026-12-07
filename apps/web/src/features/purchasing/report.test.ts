@@ -17,6 +17,7 @@ const cycle: CycleDto = {
   productsWithoutEstimate: 0,
   suggestedRates: {},
   ordersOutside: 0,
+  listRate: null,
   rows: [
     {
       productId: 'p',
@@ -81,6 +82,9 @@ const result: CycleResultDto = {
     },
   ],
   suggestedRates: {},
+  exchanges: [{ id: 'x', paidMinor: '540000', usdMinor: '100000', exchangedOn: '2026-12-12' }],
+  listRate: '5.4',
+  usdSpentMinor: '1500',
 };
 
 /** O valor de cada célula, sem o estilo; os títulos de bloco ficam de fora. */
@@ -101,6 +105,7 @@ describe('trip report', () => {
       'Produtos',
       'Compras',
       'Despesas',
+      'Câmbio',
       'Pedidos',
       'Sobras',
     ]);
@@ -128,6 +133,12 @@ describe('trip report', () => {
     ]);
   });
 
+  it('shows the exchanges and the dollars left over', () => {
+    expect(values(sheets, 'Câmbio').at(-1)).toEqual(['Total', '5400.00', '1000.00']);
+    const summary = Object.fromEntries(values(sheets, 'Resumo') as [string, string][]);
+    expect(summary['Saldo em dólar (USD)']).toBe('985.00');
+  });
+
   it('shows what each order paid and still owes', () => {
     expect(values(sheets, 'Pedidos')[0]).toEqual([7, 'João', 3, 3, '150.00', '100.00', '50.00']);
   });
@@ -146,7 +157,7 @@ describe('trip report', () => {
     // Sem compressão, o XML de dentro do ZIP é legível.
     const file = new TextDecoder().decode(toXlsx(sheets));
     expect(file.startsWith('PK')).toBe(true);
-    expect(file).toContain('<sheet name="Sobras" sheetId="6" r:id="rId6"/>');
+    expect(file).toContain('<sheet name="Sobras" sheetId="7" r:id="rId7"/>');
     expect(file).toContain(
       't="inlineStr"><is><t xml:space="preserve">=Fone &lt;novo&gt; &amp; bom',
     );

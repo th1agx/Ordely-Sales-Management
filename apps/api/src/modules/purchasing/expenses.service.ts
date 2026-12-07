@@ -17,7 +17,7 @@ import { ValidationFailed } from '../../infrastructure/zod.pipe.js';
 import { AllocationLedger } from '../fulfillment/ledger.js';
 import type { Transaction } from '../orders/transaction.js';
 import { AuditLog } from '../platform/audit-log.service.js';
-import { baseCurrencyOf, resolveRate, suggestedRates } from './currency.js';
+import { baseCurrencyOf, listRateOf, resolveRate, suggestedRates } from './currency.js';
 import { conflict } from './errors.js';
 import { toExpense, totalOf } from './expense-view.js';
 
@@ -65,7 +65,13 @@ export class ExpensesService {
       }
       if (input.cycleId) await this.assertOpen(tx, input.cycleId);
       const { currency, amountMinor } = input.amount;
-      const exchangeRate = resolveRate(currency, await baseCurrencyOf(tx), input.exchangeRate);
+      const listRate = currency === 'USD' ? await listRateOf(tx, input.cycleId) : null;
+      const typed = resolveRate(
+        currency,
+        await baseCurrencyOf(tx),
+        input.exchangeRate ?? listRate ?? undefined,
+      );
+      const exchangeRate = listRate ?? typed;
       const expense = await tx.expense.create({
         data: {
           organizationId,
@@ -74,6 +80,7 @@ export class ExpensesService {
           amountMinor: BigInt(amountMinor),
           currency,
           exchangeRate,
+          informedRate: listRate ? typed : null,
           incurredOn: new Date(`${input.incurredOn}T00:00:00Z`),
           recordedById: userId,
           idempotencyKey,

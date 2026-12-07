@@ -302,6 +302,7 @@ Objetivo: em 3 segundos, saber o que falta comprar, quanto e para quem.
 - (30/11/2026) As categorias são sub-abas (**Todas** e uma por categoria, quando há mais de uma), com o quanto falta gastar na linha de baixo; cada produto traz a foto. No celular, o aviso de pedido fora da lista ocupa uma linha.
 - (30/11/2026) No desktop, o cabeçalho alterna **Produtos · Pedidos · Compras feitas**, com "Corrigir" em cada compra de lista aberta; no celular, as duas últimas abrem em folhas, pelo menu "Ações". O cabeçalho ganha o total dos pedidos e as despesas em telas largas.
 - Imprimir: versão de alto contraste, sem cor, agrupada, com caixas de marcação. CSV com os mesmos campos.
+- (07/12/2026) "Resultado da lista" ganha o bloco **Câmbio** (trocas, taxa média e sobra em dólar), com "Registrar troca" também no menu "Ações". Com troca registrada, o campo de taxa do dólar fica só de leitura. Loja que vende em dólar não vê o bloco.
 - (07/12/2026) Fechar a lista baixa o relatório da viagem (.xlsx, PRODUCT §6.5); na lista fechada, "Ações" traz "Baixar relatório". Se a planilha falhar, o aviso diz que a lista fechou e onde baixar. A planilha usa as cores da marca: faixa de título grafite, cabeçalho violeta, linhas alternadas, totais em destaque, valor negativo em vermelho, filtro e cabeçalho fixos, impressão deitada na largura da página. O Resumo separa Resultado, Compras e Clientes.
 
 ### Novo pedido

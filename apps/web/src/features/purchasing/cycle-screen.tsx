@@ -22,6 +22,7 @@ import { amountIn, asCurrency } from '@/features/orders/labels';
 import { ShareSheet } from '@/features/orders/share-sheet';
 import { cycleResultKey, resultsApi } from '@/features/results/api';
 import { CycleResultSection } from '@/features/results/cycle-result';
+import { ExchangeSheet } from '@/features/results/exchange-sheet';
 import { ExpenseSheet } from '@/features/results/expense-sheet';
 import { useSession } from '@/features/session/session-gate';
 import { QueryState } from '@/features/settings/section';
@@ -56,6 +57,7 @@ type Panel =
   | 'other'
   | 'share'
   | 'expense'
+  | 'exchange'
   | 'orderList'
   | 'purchaseList'
   | null;
@@ -184,6 +186,8 @@ function CycleView({ cycle }: { cycle: CycleDto }) {
         { label: 'Imprimir', onSelect: () => window.print() },
         { label: 'Compartilhar', onSelect: () => setPanel('share') },
         open && { label: 'Despesa', disabled: !result.data, onSelect: () => setPanel('expense') },
+        open &&
+          base !== 'USD' && { label: 'Troca de câmbio', onSelect: () => setPanel('exchange') },
         open && {
           label: 'Fechar lista',
           disabled: close.isPending,
@@ -387,8 +391,12 @@ function CycleView({ cycle }: { cycle: CycleDto }) {
           cycleId={cycle.id}
           base={base}
           rates={result.data.suggestedRates}
+          listRate={result.data.listRate}
           onClose={() => setPanel(null)}
         />
+      ) : null}
+      {panel === 'exchange' ? (
+        <ExchangeSheet cycleId={cycle.id} base={base} onClose={() => setPanel(null)} />
       ) : null}
       {panel === 'orderList' ? (
         <Sheet open title="Pedidos na lista" onClose={() => setPanel(null)}>
@@ -406,6 +414,7 @@ function CycleView({ cycle }: { cycle: CycleDto }) {
           cycleId={cycle.id}
           base={base}
           rates={cycle.suggestedRates}
+          listRate={cycle.listRate}
           onClose={() => setPanel(null)}
         />
       ) : null}

@@ -202,6 +202,36 @@ describe.skipIf(!databaseUrl)('costs, expenses and results', () => {
     expect(result.revenueMinor).toBe('18000');
   });
 
+  it('applies the rate of the exchanges to the dollars of the list, and undoes it', async () => {
+    await sell([[fone, 2, '20000']]);
+    const cycle = await newCycle();
+    await buy(cycle, fone, 2, '1000', 'USD', '5');
+    const exchange = (
+      await post(`purchase-cycles/${cycle.id}/exchanges`, {
+        paidMinor: '5400',
+        usdMinor: '1000',
+        exchangedOn: '2026-12-12',
+      }).expect(201)
+    ).body.id as string;
+
+    let result = await read<CycleResultDto>(`purchase-cycles/${cycle.id}/result`);
+    // US$ 20 a 5,40; a troca não é despesa.
+    expect(result).toMatchObject({
+      listRate: '5.4',
+      spentMinor: '10800',
+      expensesMinor: '0',
+      usdSpentMinor: '2000',
+    });
+    // Uma compra posterior segue a taxa das trocas, mesmo com outra digitada.
+    await buy(cycle, caixa, 1, '1000', 'USD', '6');
+    result = await read<CycleResultDto>(`purchase-cycles/${cycle.id}/result`);
+    expect(result.spentMinor).toBe('16200');
+
+    await ana.delete(`/api/v1/exchanges/${exchange}`).expect(204);
+    result = await read<CycleResultDto>(`purchase-cycles/${cycle.id}/result`);
+    expect(result).toMatchObject({ listRate: null, spentMinor: '16000', exchanges: [] });
+  });
+
   it('recalculates the profit when a purchase is corrected, writing nothing else', async () => {
     const order = await sell([[fone, 2, '10000']]);
     const cycle = await newCycle();

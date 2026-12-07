@@ -1,5 +1,6 @@
 import {
   SUPPORTED_CURRENCIES,
+  averageRate,
   defaultRateSource,
   isCurrencyCode,
   withMarkup,
@@ -24,6 +25,25 @@ export function resolveRate(
   if (currency === base) return '1';
   if (rate) return rate;
   throw new ValidationFailed([{ path, message: 'Informe a taxa de câmbio.' }]);
+}
+
+/** A taxa média das trocas da lista, que vale para os dólares dela (PRODUCT §6.9). */
+export async function listRateOf(
+  tx: Pick<Transaction, 'cycleExchange' | 'organization'>,
+  cycleId: string | null,
+): Promise<string | null> {
+  if (!cycleId) return null;
+  const exchanges = await tx.cycleExchange.findMany({
+    where: { purchaseCycleId: cycleId },
+    select: { paidMinor: true, usdMinor: true },
+  });
+  const base = await baseCurrencyOf(tx);
+  if (!isCurrencyCode(base)) return null;
+  return averageRate(
+    exchanges.map((row) => ({ paidMinor: row.paidMinor, receivedMinor: row.usdMinor })),
+    base,
+    'USD',
+  );
 }
 
 export type RateReader = Pick<

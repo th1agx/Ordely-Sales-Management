@@ -165,6 +165,7 @@ model Organization {
   deliveries         Delivery[]
   deliveryItems      DeliveryItem[]
   expenses           Expense[]
+  cycleExchanges     CycleExchange[]
   currencyRates      CurrencyRate[]
   logo               OrganizationLogo?
   apiKeys            ApiKey[]
@@ -577,6 +578,7 @@ model PurchaseCycle {
   purchases    PurchaseLine[]
   items        OrderItem[]
   expenses     Expense[]
+  exchanges    CycleExchange[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, number])
@@ -618,8 +620,11 @@ model PurchaseLine {
   writtenOffQuantity Int      @default(0) @map("written_off_quantity")
   unitCostMinor      BigInt   @map("unit_cost_minor")
   currency           String   @db.Char(3)
-  /// Unidades da moeda base por 1 unidade da moeda da compra, congelada no registro.
+  /// Unidades da moeda base por 1 unidade da moeda da compra, congelada no registro. Numa
+  /// lista aberta com troca de câmbio, as compras em dólar usam a taxa média das trocas.
   exchangeRate       Decimal  @map("exchange_rate") @db.Decimal(20, 10)
+  /// A taxa registrada, quando a das trocas a substituiu.
+  informedRate       Decimal? @map("informed_rate") @db.Decimal(20, 10)
   purchasedAt        DateTime @map("purchased_at") @db.Timestamptz
   recordedById       String   @map("recorded_by_id") @db.Uuid
   idempotencyKey     String   @map("idempotency_key")
@@ -723,6 +728,7 @@ model Expense {
   amountMinor     BigInt   @map("amount_minor")
   currency        String   @db.Char(3)
   exchangeRate    Decimal  @map("exchange_rate") @db.Decimal(20, 10)
+  informedRate    Decimal? @map("informed_rate") @db.Decimal(20, 10)
   incurredOn      DateTime @map("incurred_on") @db.Date
   recordedById    String   @map("recorded_by_id") @db.Uuid
   idempotencyKey  String   @map("idempotency_key")
@@ -737,6 +743,27 @@ model Expense {
   @@index([organizationId, purchaseCycleId])
   @@index([organizationId, incurredOn])
   @@map("expenses")
+}
+
+/// Troca da moeda base por dólar feita para uma lista. Não é despesa: define a taxa dela.
+model CycleExchange {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  purchaseCycleId String   @map("purchase_cycle_id") @db.Uuid
+  paidMinor       BigInt   @map("paid_minor")
+  usdMinor        BigInt   @map("usd_minor")
+  exchangedOn     DateTime @map("exchanged_on") @db.Date
+  recordedById    String   @map("recorded_by_id") @db.Uuid
+  idempotencyKey  String   @map("idempotency_key")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  cycle        PurchaseCycle @relation(fields: [organizationId, purchaseCycleId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, purchaseCycleId])
+  @@map("cycle_exchanges")
 }
 
 /// Taxa definida pela organização, só como sugestão nos formulários e nas estimativas.

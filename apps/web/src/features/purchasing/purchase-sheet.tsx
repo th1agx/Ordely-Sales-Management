@@ -18,6 +18,7 @@ interface Props {
   cycleId: string | null;
   base: CurrencyCode;
   rates: Rates;
+  listRate?: string | null;
   onClose: () => void;
   /** Já escolhido, quando se parte da ficha dele. */
   initialProduct?: ProductDto;
@@ -54,7 +55,14 @@ export function ProductPurchaseSheet(props: Props) {
   );
 }
 
-function PurchaseForm({ product, cycleId, base, rates, onClose }: Props & { product: ProductDto }) {
+function PurchaseForm({
+  product,
+  cycleId,
+  base,
+  rates,
+  listRate,
+  onClose,
+}: Props & { product: ProductDto }) {
   const notify = useToast();
   const refresh = useRefreshPurchasing();
   const estimate = product.estimatedCost;
@@ -87,7 +95,7 @@ function PurchaseForm({ product, cycleId, base, rates, onClose }: Props & { prod
 
   return (
     <form noValidate className="flex flex-col gap-3" onSubmit={submit}>
-      <PurchaseFields values={values} base={base} onChange={change} />
+      <PurchaseFields values={values} base={base} listRate={listRate} onChange={change} />
       <FormError message={problem ?? buy.error?.message} />
       <Button type="submit" variant="primary" disabled={buy.isPending}>
         {buy.isPending ? 'Registrando…' : 'Registrar compra'}

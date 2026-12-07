@@ -195,6 +195,9 @@ export function BatchPurchaseSheet({
         >
           <p className="mb-3 text-[13px] text-text-muted">
             Preencha só o que comprou. O custo vem com o estimado: confira antes.
+            {cycle.listRate
+              ? ` Em dólar, vale a taxa das trocas da lista: ${cycle.listRate.replace('.', ',')}.`
+              : ''}
           </p>
           {start.restored ? (
             <div className="mb-3 flex items-center justify-between gap-2 rounded-md bg-surface-subtle py-1 pr-1 pl-3">
