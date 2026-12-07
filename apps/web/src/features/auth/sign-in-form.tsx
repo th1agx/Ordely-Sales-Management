@@ -106,12 +106,7 @@ export function SignInForm() {
 
   return (
     <>
-      <AuthShell
-        title="Entrar"
-        description="Acesse sua conta para continuar."
-        workshop
-        inert={busy}
-      >
+      <AuthShell title="Entrar" description="Acesse sua conta para continuar." inert={busy}>
         {params.get('conta') === 'excluida' ? (
           <p role="status" className="text-[14px] font-semibold">
             Sua conta foi excluída.
@@ -192,7 +187,6 @@ function SecondFactor({ onDone, onRestart }: { onDone: () => void; onRestart: ()
   }
   return (
     <AuthShell
-      workshop
       title="Verificação em duas etapas"
       description={
         backup

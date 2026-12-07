@@ -36,7 +36,13 @@ export default function NewOrganizationPage() {
   return (
     <AuthShell
       title="Sua organização"
-      back={me.data?.activeOrganizationId ? { href: '/', label: 'o painel' } : undefined}
+      back={
+        me.data?.activeOrganizationId
+          ? { href: '/', label: 'o painel' }
+          : me.data?.platformAdmin
+            ? { href: '/admin', label: 'o console' }
+            : undefined
+      }
       description="É o seu negócio na Ordely: clientes, pedidos e compras ficam nela."
     >
       <form

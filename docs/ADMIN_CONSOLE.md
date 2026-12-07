@@ -166,3 +166,7 @@ Código do console conferido contra o OWASP API Security Top 10. Nenhum achado c
 | D3 | Como nascem os tickets | Formulário dentro do app, com resposta por e-mail; o administrador também registra o que chegar por fora |
 | D4 | Papéis internos diferentes (só leitura, suporte) | Depois, quando houver mais de uma pessoa operando |
 | D5 | Publicar este documento, que descreve lacunas de segurança, num repositório público | Só depois da etapa 0 |
+
+## Conta sem loja
+
+(07/12/2026) Quem administra não precisa ter loja: o console não pede organização, e a tela "Sua organização" mostra a essas contas o link "Voltar para o console".
