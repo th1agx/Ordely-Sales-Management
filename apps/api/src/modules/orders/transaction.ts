@@ -44,7 +44,7 @@ export async function recalculateOrder(tx: Transaction, orderId: string): Promis
     include: { items: true, payments: true },
   });
   const subtotalMinor = order.items.reduce((sum, item) => sum + itemSubtotal(item), 0n);
-  const totalMinor = subtotalMinor - order.discountMinor;
+  const totalMinor = subtotalMinor - order.discountMinor + order.feeMinor;
   const paidMinor = order.payments.reduce((sum, payment) => sum + payment.amountMinor, 0n);
   if (paidMinor > totalMinor) throw conflict('TOTAL_BELOW_PAID');
 

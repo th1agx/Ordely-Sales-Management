@@ -11,7 +11,13 @@ import { BrandMark } from '@/components/brand';
 import { Button } from '@/components/ui/button';
 import { Shimmer } from '@/components/ui/loading';
 import { FormError } from '@/features/auth/auth-shell';
-import { amountIn, paymentMethodLabels } from '@/features/orders/labels';
+import {
+  amountIn,
+  paymentMethodLabels,
+  usdIn,
+  usdRateText,
+  withUsd,
+} from '@/features/orders/labels';
 import { whatsappUrl } from '@/features/orders/share';
 import { providerNames } from '@/features/settings/payments-api';
 import { ApiError, api } from '@/lib/api';
@@ -225,6 +231,9 @@ function ItemPhoto({ name, url }: { name: string; url: string | null }) {
 function Order({ token, view, returned }: { token: string; view: View; returned: boolean }) {
   const { store, order } = view;
   const amount = amountIn(order.currency);
+  const usd = usdIn(order.currency, view.usdRate);
+  const money = (minor: string) => withUsd(amount(minor), usd(minor));
+  const rate = usdRateText(order.currency, view.usdRate);
   const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
@@ -277,22 +286,28 @@ function Order({ token, view, returned }: { token: string; view: View; returned:
                       {item.quantity} × {amount(item.unitPriceMinor)}
                     </p>
                   </div>
-                  <span className="font-medium tabular-nums">{amount(item.totalMinor)}</span>
+                  <span className="text-right font-medium tabular-nums">
+                    {amount(item.totalMinor)}
+                    <span className="block text-[13px] font-normal text-text-muted">
+                      {usd(item.totalMinor)}
+                    </span>
+                  </span>
                 </li>
               ))}
             </ul>
             <dl className="mt-1 flex flex-col gap-1.5 border-t border-dashed border-border pt-3 text-[14px]">
+              {order.discountMinor !== '0' || order.feeMinor !== '0' ? (
+                <Row label="Subtotal" value={money(order.subtotalMinor)} />
+              ) : null}
               {order.discountMinor !== '0' ? (
-                <>
-                  <Row label="Subtotal" value={amount(order.subtotalMinor)} />
-                  <Row label="Desconto" value={`− ${amount(order.discountMinor)}`} />
-                </>
+                <Row label="Desconto" value={`− ${money(order.discountMinor)}`} />
               ) : null}
-              <Row label="Total do pedido" value={amount(order.totalMinor)} />
+              {order.feeMinor !== '0' ? <Row label="Taxa" value={money(order.feeMinor)} /> : null}
+              <Row label="Total do pedido" value={money(order.totalMinor)} strong />
               {order.paidMinor !== '0' ? (
-                <Row label="Já pago" value={`− ${amount(order.paidMinor)}`} />
+                <Row label="Já pago" value={`− ${money(order.paidMinor)}`} />
               ) : null}
-              <Row label="Falta pagar" value={amount(order.balanceMinor)} strong />
+              {rate ? <Row label="Cotação do dólar" value={rate} /> : null}
             </dl>
           </Section>
 
@@ -328,8 +343,8 @@ function Order({ token, view, returned }: { token: string; view: View; returned:
                         </span>
                         <span className="tabular-nums">
                           {refund
-                            ? `− ${amount(payment.amountMinor.slice(1))}`
-                            : amount(payment.amountMinor)}
+                            ? `− ${money(payment.amountMinor.slice(1))}`
+                            : money(payment.amountMinor)}
                         </span>
                       </li>
                     );
@@ -349,6 +364,7 @@ function Order({ token, view, returned }: { token: string; view: View; returned:
 function PayCard({ token, view }: { token: string; view: View }) {
   const { order } = view;
   const amount = amountIn(order.currency);
+  const usd = usdIn(order.currency, view.usdRate);
   const pay = useMutation({
     mutationFn: async () =>
       checkoutSchema.parse(await api.post(`/public/payment-links/${token}/checkout`)),
@@ -365,6 +381,11 @@ function PayCard({ token, view }: { token: string; view: View }) {
       <p className="text-[40px] font-semibold leading-tight tracking-tight tabular-nums">
         {amount(view.amountMinor)}
       </p>
+      {view.usdRate ? (
+        <p className="mb-2 text-[16px] text-text-muted tabular-nums">
+          {usd(view.amountMinor)} · {usdRateText(order.currency, view.usdRate)}
+        </p>
+      ) : null}
       <p className="text-[14px] text-text-muted">
         {partial
           ? `Depois do sinal, ficam ${amount(String(BigInt(order.balanceMinor) - BigInt(view.amountMinor)))} para acertar com a loja.`
@@ -385,6 +406,11 @@ function PayCard({ token, view }: { token: string; view: View }) {
       >
         {pay.isPending ? 'Abrindo o pagamento…' : `Pagar ${amount(view.amountMinor)}`}
       </Button>
+      {view.usdRate ? (
+        <p className="mt-2 text-center text-[12px] text-text-muted">
+          Você paga em reais. O valor em dólar é uma referência, pela cotação de agora.
+        </p>
+      ) : null}
       <p className="mt-2 text-center text-[12px] text-text-muted">
         Pagamento seguro pela {providerNames[view.provider]}. A loja e a Ordely não veem os dados do
         seu cartão.

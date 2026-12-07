@@ -225,6 +225,13 @@ export class CurrencyRatesController {
     return this.expenses.rates();
   }
 
+  /** Só a taxa do dólar: quem vê pedidos vê o valor em dólar, mesmo sem ver custos. */
+  @Get('usd')
+  @Requires('sales.read')
+  usd() {
+    return this.expenses.usdRate();
+  }
+
   @Put()
   @Requires('store.manage')
   set(@Body(new ZodPipe(currencyRateInputSchema)) input: CurrencyRateData) {

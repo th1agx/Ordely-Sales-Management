@@ -30,6 +30,7 @@ const FIELD_LABELS: Record<string, string> = {
   expectedDate: 'previsão alterada',
   notes: 'observações alteradas',
   discount: 'desconto alterado',
+  fee: 'taxa alterada',
 };
 
 function updates(data: Data, amount: (minor: string | number) => string): string[] {

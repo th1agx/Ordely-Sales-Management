@@ -144,15 +144,19 @@ describe.skipIf(!databaseUrl)('payment links (E11)', () => {
         payments: [],
         subtotalMinor: '10000',
         discountMinor: '0',
+        feeMinor: '0',
         totalMinor: '10000',
         paidMinor: '0',
         balanceMinor: '10000',
       },
+      usdRate: null,
       amountMinor: '10000',
       provider: 'infinitepay',
       refusal: null,
     });
     await visitor().get('/api/v1/public/payment-links/nao-existe-este-token-aqui').expect(404);
+    await ana.put('/api/v1/currency-rates').send({ currency: 'USD', rate: '5' }).expect(200);
+    expect((await page(tokenOf(await createLink()))).usdRate).toBe('5');
   });
 
   it('serves the photo of each item by its position, and nothing else', async () => {
@@ -275,7 +279,9 @@ describe.skipIf(!databaseUrl)('payment links (E11)', () => {
       actorName: string | null;
     }[];
     expect(
-      history.filter((event) => event.action.startsWith('payment_link.unapplied')).map((e) => e.action),
+      history
+        .filter((event) => event.action.startsWith('payment_link.unapplied'))
+        .map((e) => e.action),
     ).toEqual(['payment_link.unapplied', 'payment_link.unapplied_resolved']);
   });
 

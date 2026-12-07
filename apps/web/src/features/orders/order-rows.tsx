@@ -3,6 +3,7 @@ import { PhotoStack } from '@/components/ui/product-photo';
 import { formatShortDate } from '@/lib/format';
 import { amountIn, balanceOf } from './labels';
 import { itemsText, nextStep } from './next-step';
+import { Usd } from './usd';
 
 /** O saldo em palavras: quanto falta ou, sem saldo, em que pé o pedido está. */
 function owed(order: OrderSummaryDto, amount: (minor: bigint) => string) {
@@ -68,6 +69,7 @@ export function OrderRows({
               </span>
               <span className="text-right">
                 <span className="block whitespace-nowrap text-[14px] font-semibold">{total}</span>
+                <Usd minor={order.totalMinor} currency={order.currency} />
                 <span
                   className={`block whitespace-nowrap text-xs ${step.warn ? 'text-warning' : due ? '' : 'text-text-muted'}`}
                 >
@@ -155,9 +157,11 @@ export function OrderRows({
                 }`}
               >
                 {owed}
+                {due ? <Usd minor={balanceOf(order)} currency={order.currency} /> : null}
               </td>
               <td className="whitespace-nowrap py-2 pr-4 pl-3 text-right font-mono font-medium">
                 {total}
+                <Usd minor={order.totalMinor} currency={order.currency} />
               </td>
             </tr>
           ))}

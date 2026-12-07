@@ -17,10 +17,11 @@ import { QueryState } from '@/features/settings/section';
 import { formatDate, formatPhone, formatShortDate } from '@/lib/format';
 import { orderKey, ordersApi } from './api';
 import { describeEvent } from './history';
-import { balanceOf, paymentMethodLabels } from './labels';
+import { balanceOf, paymentMethodLabels, withUsd } from './labels';
 import { useOrderActions } from './order-actions';
 import { OrderFromSite } from './order-external';
 import { nextStep } from './next-step';
+import { DollarRate, Usd, useUsd } from './usd';
 
 const EVENTS = 4;
 
@@ -56,6 +57,8 @@ function Rail({ order, onClose }: { order: OrderDto; onClose: () => void }) {
     queryKey: ['orders', 'history', order.id, order.version],
     queryFn: () => ordersApi.history(order.id),
   });
+  const usd = useUsd(order.currency);
+  const money = (minor: string | bigint) => withUsd(amount(minor), usd(minor));
   const balance = balanceOf(order);
   const draft = order.lifecycle === 'draft';
   const cancelled = order.lifecycle === 'cancelled';
@@ -95,7 +98,7 @@ function Rail({ order, onClose }: { order: OrderDto; onClose: () => void }) {
       </p>
       <p className="mb-4 truncate text-[13px] text-text-muted">
         {[
-          amount(order.totalMinor),
+          money(order.totalMinor),
           order.items.length === 1 ? '1 item' : `${order.items.length} itens`,
           phone ? formatPhone(phone) : null,
         ]
@@ -120,16 +123,18 @@ function Rail({ order, onClose }: { order: OrderDto; onClose: () => void }) {
           <dt className="text-xs text-text-muted">{draft ? 'No rascunho' : 'Falta receber'}</dt>
           <dd className="mt-0.5 font-semibold tabular-nums">
             {amount(draft ? order.totalMinor : balance)}
+            <Usd minor={draft ? order.totalMinor : balance} currency={order.currency} />
           </dd>
           <dd className="text-xs text-text-muted">
             {draft
               ? 'ainda não deve'
               : cancelled
                 ? 'pedido cancelado'
-                : `pago ${amount(order.paidMinor)}`}
+                : `pago ${money(order.paidMinor)}`}
           </dd>
         </div>
       </dl>
+      <DollarRate currency={order.currency} className="mt-2 text-xs text-text-muted" />
 
       <div className="mt-4">
         <OrderFromSite order={order} amount={amount} />
@@ -155,7 +160,7 @@ function Rail({ order, onClose }: { order: OrderDto; onClose: () => void }) {
                   {item.productName}
                 </Link>
                 <span className="block text-xs text-text-muted">
-                  {item.quantity} × {amount(item.unitPriceMinor)}
+                  {item.quantity} × {money(item.unitPriceMinor)}
                   {order.lifecycle === 'confirmed'
                     ? ` · ${item.allocatedQuantity} de ${item.quantity} comprado`
                     : ''}
@@ -163,6 +168,7 @@ function Rail({ order, onClose }: { order: OrderDto; onClose: () => void }) {
               </span>
               <span className="shrink-0 text-[13px] tabular-nums">
                 {amount(item.subtotalMinor)}
+                <Usd minor={item.subtotalMinor} currency={order.currency} />
               </span>
             </li>
           ))}
@@ -176,13 +182,13 @@ function Rail({ order, onClose }: { order: OrderDto; onClose: () => void }) {
               <Line
                 key={payment.id}
                 label={`${payment.refundOfPaymentId ? 'Estorno' : 'Pagamento'} · ${paymentMethodLabels[payment.method]} · ${formatShortDate(new Date(payment.paidAt))}`}
-                value={amount(payment.amountMinor)}
+                value={money(payment.amountMinor)}
               />
             ))}
             {profit && profit.minor !== null ? (
               <Line
                 label={`Lucro ${profit.kind}`}
-                value={`${profit.kind === 'estimado' ? '≈ ' : ''}${amount(profit.minor)}`}
+                value={`${profit.kind === 'estimado' ? '≈ ' : ''}${money(profit.minor)}`}
                 strong
               />
             ) : null}

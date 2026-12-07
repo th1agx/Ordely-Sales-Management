@@ -56,6 +56,7 @@ interface OrderDetailRow extends OrderRow {
   external: unknown;
   subtotalMinor: bigint;
   discountMinor: bigint;
+  feeMinor: bigint;
   notes: string | null;
   cancellationReason: string | null;
   updatedAt: Date;
@@ -171,6 +172,7 @@ export function toDetail(row: OrderDetailRow, context: OrderContext, now = new D
     ...baseOf(row),
     subtotalMinor: String(row.subtotalMinor),
     discountMinor: String(row.discountMinor),
+    feeMinor: String(row.feeMinor),
     notes: row.notes,
     cancellationReason: row.cancellationReason,
     external: externalInfoSchema.safeParse(row.external).data ?? null,

@@ -18,9 +18,10 @@ import { FormError } from '@/features/auth/auth-shell';
 import { paymentsApi, providerNames } from '@/features/settings/payments-api';
 import { useSession } from '@/features/session/session-gate';
 import { ApiError } from '@/lib/api';
-import { amountIn, asCurrency, balanceOf } from './labels';
+import { amountIn, asCurrency, balanceOf, usdRateText, withUsd } from './labels';
 import { depositOptions, linkDisplay, paymentLinkText } from './payment-link';
 import { whatsappUrl } from './share';
+import { DollarRate, useUsd, useUsdRate } from './usd';
 
 const linkKey = (orderId: string) => ['payment-link', orderId];
 
@@ -62,7 +63,17 @@ export function PaymentLinkSheet({ order, onClose }: { order: OrderDto; onClose:
 }
 
 /** O valor em destaque, no alto da folha. */
-function Amount({ label, value, note }: { label: string; value: string; note: string }) {
+function Amount({
+  label,
+  value,
+  usd,
+  note,
+}: {
+  label: string;
+  value: string;
+  usd: string | null;
+  note: string;
+}) {
   return (
     <div className="rounded-lg border border-accent/25 bg-accent-subtle px-4 py-4">
       <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-accent-text">
@@ -71,6 +82,7 @@ function Amount({ label, value, note }: { label: string; value: string; note: st
       <p className="mt-1 text-[30px] font-semibold leading-tight tracking-tight tabular-nums">
         {value}
       </p>
+      {usd ? <p className="text-[14px] text-text-muted tabular-nums">{usd}</p> : null}
       <p className="mt-1 text-[13px] text-text-muted">{note}</p>
     </div>
   );
@@ -84,6 +96,7 @@ function Create({ order }: { order: OrderDto }) {
   const { can } = useSession();
   const amount = amountIn(order.currency);
   const value = charge === 'balance' ? balance : deposit;
+  const usd = useUsd(order.currency);
   const create = useMutation({
     mutationFn: () =>
       paymentsApi.createLink(order.id, { amountMinor: value === balance ? null : String(value) }),
@@ -123,12 +136,14 @@ function Create({ order }: { order: OrderDto }) {
       <Amount
         label="O cliente vai pagar"
         value={amount(value)}
+        usd={usd(value)}
         note={
           charge === 'balance'
             ? 'Todo o saldo do pedido, com Pix ou cartão.'
-            : `Sinal de ${amount(value)}; o resto fica no saldo de ${amount(balance)}.`
+            : `Sinal de ${amount(value)}; o resto fica no saldo de ${withUsd(amount(balance), usd(balance))}.`
         }
       />
+      <DollarRate currency={order.currency} />
       <ChoiceGroup label="Cobrar" value={charge} options={CHARGES} onChange={setCharge} />
       {charge === 'deposit' ? (
         <div className="flex flex-col gap-3">
@@ -186,8 +201,16 @@ function Existing({ order, link }: { order: OrderDto; link: PaymentLinkDto }) {
   const { organization } = useSession();
   const amount = amountIn(order.currency);
   const phone = order.customer.whatsapp ?? order.customer.phone;
-  const text = paymentLinkText(order, organization, link);
+  const usd = useUsd(order.currency);
   const charged = link.amountMinor ?? String(balanceOf(order));
+  const dollars = usd(charged);
+  const rate = usdRateText(order.currency, useUsdRate());
+  const text = paymentLinkText(
+    order,
+    organization,
+    link,
+    dollars && rate ? `${dollars}, com ${rate}` : dollars,
+  );
   const revoke = useMutation({
     mutationFn: () => paymentsApi.revokeLink(order.id),
     onSuccess: () => {
@@ -217,8 +240,11 @@ function Existing({ order, link }: { order: OrderDto; link: PaymentLinkDto }) {
       <Amount
         label={link.amountMinor ? 'Sinal pelo link' : 'Saldo pelo link'}
         value={amount(charged)}
+        usd={usd(charged)}
         note={`Pix ou cartão, pela ${providerNames[link.provider]}.`}
       />
+
+      <DollarRate currency={order.currency} />
 
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2 text-[13px]">

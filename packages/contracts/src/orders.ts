@@ -96,6 +96,8 @@ export const orderInputSchema = z.object({
   customerId: z.uuid('Escolha o cliente.'),
   items,
   discount: discountSchema.nullable().optional(),
+  /** Taxa somada ao total, no mesmo formato do desconto. */
+  fee: discountSchema.nullable().optional(),
   expectedDate: expectedDate.optional(),
   notes: optionalText(1000),
   draft: z.boolean().default(false),
@@ -110,6 +112,8 @@ export const orderUpdateSchema = z.object({
   items: items.optional(),
   /** Ausente mantém o valor guardado; `null` tira o desconto. */
   discount: discountSchema.nullable().optional(),
+  /** Taxa somada ao total, no mesmo formato do desconto. */
+  fee: discountSchema.nullable().optional(),
   expectedDate: expectedDate.optional(),
   notes: optionalText(1000),
 });
@@ -314,6 +318,7 @@ export const orderSchema = z.object({
   external: externalInfoSchema.nullable(),
   subtotalMinor: sumAmount,
   discountMinor: sumAmount,
+  feeMinor: sumAmount,
   notes: z.string().nullable(),
   cancellationReason: z.string().nullable(),
   /** Enviada de volta em `If-Match` para editar o pedido. */

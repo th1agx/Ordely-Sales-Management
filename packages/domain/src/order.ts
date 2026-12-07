@@ -12,29 +12,42 @@ export interface PricedItem {
 export interface OrderTotals {
   readonly subtotalMinor: bigint;
   readonly discountMinor: bigint;
+  /** Taxa cobrada do cliente por cima dos itens. */
+  readonly feeMinor: bigint;
   readonly totalMinor: bigint;
 }
 
 export const itemSubtotal = ({ quantity, unitPriceMinor }: PricedItem): bigint =>
   unitPriceMinor * BigInt(quantity);
 
+const adjustment = (value: Discount | null, baseMinor: bigint): bigint =>
+  value === null
+    ? 0n
+    : value.type === 'amount'
+      ? value.amountMinor
+      : divideRoundHalfAwayFromZero(baseMinor * BigInt(value.basisPoints), 10_000n);
+
 /**
  * Totais do pedido (PRODUCT §6.4). O percentual vira valor aqui, arredondado meio para cima,
- * e é o valor que fica guardado. Devolve `null` quando o desconto passa do subtotal.
+ * e é o valor que fica guardado. A taxa tem o mesmo formato do desconto e o percentual dela
+ * incide sobre o subtotal já com o desconto. Devolve `null` quando o desconto passa do subtotal.
  */
 export function orderTotals(
   items: readonly PricedItem[],
   discount: Discount | null = null,
+  fee: Discount | null = null,
 ): OrderTotals | null {
   const subtotalMinor = items.reduce((sum, item) => sum + itemSubtotal(item), 0n);
-  const discountMinor =
-    discount === null
-      ? 0n
-      : discount.type === 'amount'
-        ? discount.amountMinor
-        : divideRoundHalfAwayFromZero(subtotalMinor * BigInt(discount.basisPoints), 10_000n);
+  const discountMinor = adjustment(discount, subtotalMinor);
   if (discountMinor < 0n || discountMinor > subtotalMinor) return null;
-  return { subtotalMinor, discountMinor, totalMinor: subtotalMinor - discountMinor };
+  const feeMinor = adjustment(fee, subtotalMinor - discountMinor);
+  if (feeMinor < 0n) return null;
+  return {
+    subtotalMinor,
+    discountMinor,
+    feeMinor,
+    totalMinor: subtotalMinor - discountMinor + feeMinor,
+  };
 }
 
 /** Tempo em que um pagamento digitado errado ainda pode ser excluído (PRODUCT §6.8). */

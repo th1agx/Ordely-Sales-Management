@@ -97,6 +97,15 @@ describe.skipIf(!databaseUrl)('orders', () => {
     await post('', draftBody({ discount: { type: 'amount', amountMinor: '10001' } })).expect(400);
   });
 
+  it('adds the fee to the total and keeps it when only the items change', async () => {
+    const order = await create({ fee: { type: 'amount', amountMinor: '800' } });
+    expect(order).toMatchObject({ feeMinor: '800', totalMinor: '10800' });
+    const changed = await patch(order, { items: [item(fone, 1, '5000')] }).expect(200);
+    expect(changed.body).toMatchObject({ feeMinor: '800', totalMinor: '5800' });
+    const cleared = await patch(changed.body as OrderDto, { fee: null }).expect(200);
+    expect(cleared.body).toMatchObject({ feeMinor: '0', totalMinor: '5000' });
+  });
+
   it('validates the order', async () => {
     await post('', draftBody({ items: [] })).expect(400);
     await post('', draftBody({ items: [item(fone, 0)] })).expect(400);

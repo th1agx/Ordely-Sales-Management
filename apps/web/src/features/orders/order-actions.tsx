@@ -14,6 +14,7 @@ import { PaymentLinkSheet } from './payment-link-sheet';
 import { CancelSheet, PartialReturnSheet, PaymentSheet, RefundSheet } from './payment-sheets';
 import { orderSummaryText, whatsappUrl } from './share';
 import { ShareSheet } from './share-sheet';
+import { useUsdRate } from './usd';
 
 type Panel =
   'payment' | 'link' | 'share' | 'cancel' | 'partial' | 'delivery' | { refund: PaymentDto } | null;
@@ -42,6 +43,7 @@ export function useOrderActions(order: OrderDto, extra: Action[] = []) {
   const [panel, setPanel] = useState<Panel>(null);
   const close = () => setPanel(null);
   const notify = useToast();
+  const usdRate = useUsdRate();
   const applyOrder = useApplyOrder();
   const apply = (saved: OrderDto, message: string) => {
     applyOrder(saved, message);
@@ -128,7 +130,7 @@ export function useOrderActions(order: OrderDto, extra: Action[] = []) {
       {panel === 'share' ? (
         <ShareSheet
           title="Enviar proposta"
-          text={orderSummaryText(order, organization)}
+          text={orderSummaryText(order, organization, usdRate)}
           phone={phone}
           onClose={close}
         />

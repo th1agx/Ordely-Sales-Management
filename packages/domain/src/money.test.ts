@@ -4,6 +4,7 @@ import {
   add,
   compare,
   convert,
+  convertBack,
   money,
   multiplyByQuantity,
   parseExchangeRate,
@@ -69,6 +70,20 @@ describe('convert', () => {
 
   it('keeps value under the identity rate', () => {
     expect(convert(brl(777n), 'BRL', IDENTITY_RATE).amountMinor).toBe(777n);
+  });
+});
+
+describe('convertBack', () => {
+  it('divides by the rate and rounds once', () => {
+    const rate = parseExchangeRate('5.4321');
+    expect(convertBack(brl(1000n), 'USD', rate)).toEqual(money(184n, 'USD'));
+    expect(convertBack(brl(-1000n), 'USD', rate).amountMinor).toBe(-184n);
+  });
+
+  it('respects the decimal places of each currency', () => {
+    expect(convertBack(money(7500n, 'PYG'), 'USD', parseExchangeRate('7500')).amountMinor).toBe(
+      100n,
+    );
   });
 });
 

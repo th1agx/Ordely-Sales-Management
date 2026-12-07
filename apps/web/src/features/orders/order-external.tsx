@@ -1,5 +1,6 @@
 import type { OrderDto } from '@ordely/contracts';
-import { paymentMethodLabels } from './labels';
+import { paymentMethodLabels, withUsd } from './labels';
+import { useUsd } from './usd';
 
 const SOURCES: Record<string, string> = {
   shopify: 'Shopify',
@@ -23,6 +24,8 @@ export function OrderFromSite({
   order: OrderDto;
   amount: (minor: string | bigint) => string;
 }) {
+  const usd = useUsd(order.currency);
+  const money = (minor: string) => withUsd(amount(minor), usd(minor));
   const { external } = order;
   if (!external) return null;
   const draft = order.lifecycle === 'draft';
@@ -47,7 +50,7 @@ export function OrderFromSite({
                 {external.unmatched.map((item) => (
                   <li key={`${item.sku}-${item.quantity}-${item.unitPriceMinor}`}>
                     {item.quantity}x {item.name ?? item.sku} ({item.sku}),{' '}
-                    {amount(item.unitPriceMinor)} cada.{' '}
+                    {money(item.unitPriceMinor)} cada.{' '}
                     {item.reason === 'inactive'
                       ? 'O produto está inativo.'
                       : 'Nenhum produto tem este SKU.'}
@@ -66,8 +69,8 @@ export function OrderFromSite({
       {paid ? (
         <p className={draft ? 'mt-2' : ''}>
           {draft
-            ? `O site informou um pagamento de ${amount(paid.amountMinor)} (${paymentMethodLabels[paid.method]}). Depois de confirmar o pedido, registre-o em Registrar pagamento.`
-            : `O site informou um pagamento de ${amount(paid.amountMinor)} (${paymentMethodLabels[paid.method]}) que ainda não está registrado. Use Registrar pagamento.`}
+            ? `O site informou um pagamento de ${money(paid.amountMinor)} (${paymentMethodLabels[paid.method]}). Depois de confirmar o pedido, registre-o em Registrar pagamento.`
+            : `O site informou um pagamento de ${money(paid.amountMinor)} (${paymentMethodLabels[paid.method]}) que ainda não está registrado. Use Registrar pagamento.`}
         </p>
       ) : null}
     </div>

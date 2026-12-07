@@ -115,6 +115,10 @@ export const currencyRateInputSchema = z
 export type CurrencyRateInput = z.input<typeof currencyRateInputSchema>;
 export type CurrencyRateData = z.output<typeof currencyRateInputSchema>;
 
+/** Reais por dólar que a loja usa agora, para mostrar valores em dólar; `null` sem taxa. */
+export const usdRateSchema = z.object({ rate: z.string().nullable() });
+export type UsdRateDto = z.infer<typeof usdRateSchema>;
+
 export const marketQuoteSchema = z.object({
   rate: z.string(),
   /** Quem informou a cotação. */

@@ -11,7 +11,21 @@ describe('orderTotals', () => {
     expect(orderTotals(items)).toEqual({
       subtotalMinor: 10_000n,
       discountMinor: 0n,
+      feeMinor: 0n,
       totalMinor: 10_000n,
+    });
+  });
+
+  it('adds the fee after the discount', () => {
+    const items = [{ quantity: 1, unitPriceMinor: 10_000n }];
+    const discount = { type: 'amount', amountMinor: 1_000n } as const;
+    expect(orderTotals(items, discount, { type: 'amount', amountMinor: 800n })).toMatchObject({
+      feeMinor: 800n,
+      totalMinor: 9_800n,
+    });
+    expect(orderTotals(items, discount, { type: 'percent', basisPoints: 3_000 })).toMatchObject({
+      feeMinor: 2_700n,
+      totalMinor: 11_700n,
     });
   });
 

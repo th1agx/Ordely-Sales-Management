@@ -54,6 +54,7 @@ const order = {
   customer: { id: 'c', name: 'João Silva', phone: null, whatsapp: '+5545999887766' },
   items: [{ quantity: 2, productName: 'Fone', subtotalMinor: '10000' }],
   discountMinor: '1000',
+  feeMinor: '0',
   totalMinor: '9000',
   paidMinor: '3000',
 } as unknown as OrderDto;
@@ -69,14 +70,26 @@ describe('sharing', () => {
       [
         'Olá, João. Pedido #12 na Loja da Ana:',
         '',
-        '2x Fone: R$ 100,00',
+        '2x Fone - R$ 100,00',
+        'Desconto - R$ 10,00',
         '',
-        'Desconto: R$ 10,00',
-        'Total: R$ 90,00',
+        '*Total: R$ 90,00*',
         'Pago: R$ 30,00',
         'Saldo: R$ 60,00',
       ].join('\n'),
     );
+  });
+
+  it('shows each amount in dollars, the rate and the total to pay in reais', () => {
+    const text = plain(orderSummaryText(order, store, '5'));
+    expect(text).toContain('2x Fone - R$ 100,00 (≈ US$ 20,00)');
+    expect(text).toContain('*Total: R$ 90,00* (≈ US$ 18,00)');
+    expect(text).toContain('Dólar: US$ 1,00 = R$ 5,00. O pagamento é em reais.');
+  });
+
+  it('shows the fee on its own line', () => {
+    const text = plain(orderSummaryText({ ...order, feeMinor: '800' }, store));
+    expect(text).toContain('Taxa - R$ 8,00');
   });
 
   it('lists the open orders of a customer', () => {

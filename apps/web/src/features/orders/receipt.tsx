@@ -2,6 +2,7 @@ import type { OrderDto, OrganizationDto } from '@ordely/contracts';
 import { StoreLogo } from '@/features/session/store-logo';
 import { formatPhone, formatShortDate } from '@/lib/format';
 import { balanceOf, paymentMethodLabels } from './labels';
+import { DollarRate, Usd } from './usd';
 
 const fullDate = (date: Date) =>
   date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -83,7 +84,14 @@ export function Receipt({
               <td className="py-2.5 tabular-nums">{item.quantity}</td>
               <td className="py-2.5 pr-4">{item.productName}</td>
               <td className="py-2.5 text-right tabular-nums">{amount(item.unitPriceMinor)}</td>
-              <td className="py-2.5 text-right tabular-nums">{amount(item.subtotalMinor)}</td>
+              <td className="py-2.5 text-right tabular-nums">
+                {amount(item.subtotalMinor)}
+                <Usd
+                  minor={item.subtotalMinor}
+                  currency={order.currency}
+                  className="block text-[9pt] text-neutral-500"
+                />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -112,20 +120,33 @@ export function Receipt({
           ) : null}
         </div>
         <dl className="w-64 shrink-0">
-          {order.discountMinor !== '0' ? (
-            <>
-              <Line label="Subtotal" value={amount(order.subtotalMinor)} />
-              <Line label="Desconto" value={`− ${amount(order.discountMinor)}`} />
-            </>
+          {order.discountMinor !== '0' || order.feeMinor !== '0' ? (
+            <Line label="Subtotal" value={amount(order.subtotalMinor)} />
           ) : null}
+          {order.discountMinor !== '0' ? (
+            <Line label="Desconto" value={`− ${amount(order.discountMinor)}`} />
+          ) : null}
+          {order.feeMinor !== '0' ? <Line label="Taxa" value={amount(order.feeMinor)} /> : null}
           <Line label="Total" value={amount(order.totalMinor)} strong />
+          <Usd
+            minor={order.totalMinor}
+            currency={order.currency}
+            className="block text-right text-[9pt] text-neutral-500"
+          />
           <Line label="Pago" value={amount(order.paidMinor)} />
           {order.lifecycle === 'cancelled' ? (
             <p className="mt-2 border-t-2 border-black pt-2 font-semibold">Pedido cancelado</p>
           ) : (
             <div className="mt-2 flex justify-between border-t-2 border-black pt-2 text-[13pt] font-semibold">
               <dt>{balance > 0n ? 'A pagar' : 'Quitado'}</dt>
-              <dd className="tabular-nums">{amount(balance)}</dd>
+              <dd className="text-right tabular-nums">
+                {amount(balance)}
+                <Usd
+                  minor={balance}
+                  currency={order.currency}
+                  className="block text-[9pt] font-normal text-neutral-500"
+                />
+              </dd>
             </div>
           )}
         </dl>
@@ -135,6 +156,7 @@ export function Receipt({
         {store.messageFooter ? (
           <p className="mb-1 text-neutral-700">{store.messageFooter}</p>
         ) : null}
+        <DollarRate currency={order.currency} className="mb-1" />
         <p>Comprovante sem valor fiscal.</p>
       </footer>
     </section>

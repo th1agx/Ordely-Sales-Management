@@ -18,11 +18,13 @@ import {
   MercadoPagoApi,
   PaymentGatewayError,
 } from '../../infrastructure/payment-gateways.js';
+import { MarketQuotes } from '../../infrastructure/market-quotes.js';
 import { TENANT_PRISMA, type TenantPrisma } from '../../infrastructure/tenant-prisma.js';
 import { PublicTenant } from '../identity/public-tenant.js';
 import { recalculateOrder, lockOrder } from '../orders/transaction.js';
 import { UNAPPLIED } from '../orders/unapplied.js';
 import { AuditLog } from '../platform/audit-log.service.js';
+import { suggestedRates } from '../purchasing/currency.js';
 import { connectionOf, mercadoPagoToken } from './connections.js';
 import { LINK_CURRENCY, hashLinkToken } from './links.service.js';
 
@@ -68,6 +70,7 @@ export class PublicPaymentsService {
     private readonly infinitePay: InfinitePayApi,
     @Inject(ENV) private readonly env: Env,
     private readonly mailer: Mailer,
+    private readonly quotes: MarketQuotes,
   ) {}
 
   async page(token: string): Promise<PublicPaymentPageDto> {
@@ -79,7 +82,10 @@ export class PublicPaymentsService {
       lifecycle: order.lifecycle,
       balanceMinor: balance,
     });
+    await this.quotes.ensureFresh(this.prisma);
+    const usdRate = (await suggestedRates(this.prisma))['USD'] ?? null;
     return {
+      usdRate,
       store: {
         name: organization.name,
         phone: organization.contactPhone,
@@ -111,6 +117,7 @@ export class PublicPaymentsService {
         })),
         subtotalMinor: String(order.subtotalMinor),
         discountMinor: String(order.discountMinor),
+        feeMinor: String(order.feeMinor),
         totalMinor: String(order.totalMinor),
         paidMinor: String(order.paidMinor),
         balanceMinor: String(balance > 0n ? balance : 0n),
@@ -429,7 +436,10 @@ export class PublicPaymentsService {
               { label: 'Provedor', value: PROVIDER_NAMES[settlement.provider] },
               { label: 'Pagamento', value: settlement.paymentId },
             ],
-            action: { label: 'Abrir o pedido', url: `${this.env.APP_URL}/pedidos/${order.orderId}` },
+            action: {
+              label: 'Abrir o pedido',
+              url: `${this.env.APP_URL}/pedidos/${order.orderId}`,
+            },
             note: 'O aviso fica no pedido até alguém da loja marcar como resolvido.',
           }),
         );

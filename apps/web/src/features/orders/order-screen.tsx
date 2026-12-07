@@ -20,9 +20,10 @@ import { profitFigure } from '@/features/results/profit';
 import { formatDate, formatShortDate } from '@/lib/format';
 import { orderKey, ordersApi } from './api';
 import { Deliveries, ReleaseSheet } from './delivery';
-import { balanceOf, isAdvance, paymentMethodLabels } from './labels';
+import { balanceOf, isAdvance, paymentMethodLabels, withUsd } from './labels';
 import { useOrderActions } from './order-actions';
 import { RefundSheet } from './payment-sheets';
+import { DollarRate, Usd, useUsd } from './usd';
 import { OrderFromSite } from './order-external';
 import { UnappliedPayments } from './order-unapplied';
 import { OrderHistory } from './order-history';
@@ -95,6 +96,7 @@ function OrderView({ order }: { order: OrderDto }) {
   });
   const costs = result.data;
   const profit = costs?.applies && can('profit.read') ? profitFigure(costs) : null;
+  const usd = useUsd(order.currency);
   const paidShare =
     order.totalMinor === '0'
       ? 0
@@ -128,12 +130,13 @@ function OrderView({ order }: { order: OrderDto }) {
             {
               label: draft ? 'No rascunho' : cancelled ? 'Cancelado' : 'A receber',
               value: amount(draft ? order.totalMinor : balance),
+              note: usd(draft ? order.totalMinor : balance),
             },
-            { label: 'Total', value: amount(order.totalMinor) },
+            { label: 'Total', value: amount(order.totalMinor), note: usd(order.totalMinor) },
             {
               label: 'Pago',
               value: amount(order.paidMinor),
-              note: `${paidShare}% do total`,
+              note: [usd(order.paidMinor), `${paidShare}% do total`].filter(Boolean).join(' · '),
             },
             ...(profit
               ? [
@@ -143,13 +146,17 @@ function OrderView({ order }: { order: OrderDto }) {
                       profit.minor === null
                         ? '–'
                         : `${profit.kind === 'estimado' ? '≈ ' : ''}${amount(profit.minor)}`,
-                    note: profit.minor === null ? 'custo incompleto' : 'já com as despesas',
+                    note:
+                      profit.minor === null
+                        ? 'custo incompleto'
+                        : [usd(profit.minor), 'já com as despesas'].filter(Boolean).join(' · '),
                   },
                 ]
               : []),
           ]}
         />
-        <OrderStages order={order} amount={amount} />
+        <DollarRate currency={order.currency} className="-mt-2 mb-4 text-[13px] text-text-muted" />
+        <OrderStages order={order} amount={(minor) => withUsd(amount(minor), usd(minor))} />
         <UnappliedPayments order={order} amount={amount} editable={selling} onResolved={apply} />
         <OrderFromSite order={order} amount={amount} />
 
@@ -202,10 +209,24 @@ function OrderView({ order }: { order: OrderDto }) {
 
           <div className="flex min-w-0 flex-col gap-4 xl:col-start-2 xl:row-span-2 xl:row-start-1">
             <Block title="Pagamentos">
-              {order.discountMinor !== '0' ? (
+              {order.discountMinor !== '0' || order.feeMinor !== '0' ? (
                 <dl className="space-y-1 border-b border-border pb-2 text-[13px]">
-                  <Line label="Subtotal" value={amount(order.subtotalMinor)} />
-                  <Line label="Desconto" value={`− ${amount(order.discountMinor)}`} />
+                  <Line
+                    label="Subtotal"
+                    value={withUsd(amount(order.subtotalMinor), usd(order.subtotalMinor))}
+                  />
+                  {order.discountMinor !== '0' ? (
+                    <Line
+                      label="Desconto"
+                      value={`− ${withUsd(amount(order.discountMinor), usd(order.discountMinor))}`}
+                    />
+                  ) : null}
+                  {order.feeMinor !== '0' ? (
+                    <Line
+                      label="Taxa"
+                      value={withUsd(amount(order.feeMinor), usd(order.feeMinor))}
+                    />
+                  ) : null}
                 </dl>
               ) : null}
               {order.payments.length > 0 ? (
@@ -217,6 +238,7 @@ function OrderView({ order }: { order: OrderDto }) {
                       advance={isAdvance(payment, order.deliveries)}
                       editable={selling}
                       amount={amount}
+                      currency={order.currency}
                       onRefund={() => setPanel({ refund: payment })}
                       onDelete={async () => {
                         const sure = await ask({
@@ -257,9 +279,11 @@ function PaymentRow({
   advance,
   editable,
   amount,
+  currency,
   onRefund,
   onDelete,
 }: {
+  currency: string;
   payment: PaymentDto;
   advance: boolean;
   editable: boolean;
@@ -293,6 +317,11 @@ function PaymentRow({
         </span>
         <span className={`font-mono text-xs ${refund ? 'text-danger' : ''}`}>
           {amount(payment.amountMinor)}
+          <Usd
+            minor={payment.amountMinor}
+            currency={currency}
+            className="block text-right text-text-muted"
+          />
         </span>
       </div>
       {editable && (deletable || payment.refundableMinor !== '0') ? (

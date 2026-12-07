@@ -1,6 +1,7 @@
 import type { OrderDto, PaymentLinkDto } from '@ordely/contracts';
 import { describe, expect, it } from 'vitest';
 import { depositOptions, linkAvailable, linkDisplay, paymentLinkText } from './payment-link';
+import { usdIn, usdRateText } from './labels';
 
 const order = {
   number: 12,
@@ -37,6 +38,15 @@ describe('payment link (PRODUCT §6.15)', () => {
     expect(paymentLinkText(order, { name: 'X' }, { ...link, amountMinor: '2000' })).toMatch(
       /R\$\s20,00/,
     );
+  });
+
+  it('adds the amount in dollars when there is a rate', () => {
+    const text = paymentLinkText(order, { name: 'X' }, link, usdIn('BRL', '5')('6000'));
+    expect(text).toMatch(/R\$\s60,00, ≈ US\$\s12,00/);
+    expect(usdIn('BRL', null)('6000')).toBeNull();
+    expect(usdIn('USD', '5')('6000')).toBeNull();
+    expect(usdRateText('BRL', '5.4321')).toMatch(/^US\$\s1,00 = R\$\s5,4321$/);
+    expect(usdRateText('BRL', null)).toBeNull();
   });
 
   it('suggests deposits in whole reais that fit the link', () => {

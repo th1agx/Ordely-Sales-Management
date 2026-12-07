@@ -91,10 +91,13 @@ export const publicPaymentPageSchema = z.object({
     ),
     subtotalMinor: z.string(),
     discountMinor: z.string(),
+    feeMinor: z.string(),
     totalMinor: z.string(),
     paidMinor: z.string(),
     balanceMinor: z.string(),
   }),
+  /** Reais por dólar de agora, para a referência em dólar; `null` sem taxa. */
+  usdRate: z.string().nullable(),
   /** Quanto o botão cobra agora. */
   amountMinor: z.string(),
   provider: paymentProviderSchema,

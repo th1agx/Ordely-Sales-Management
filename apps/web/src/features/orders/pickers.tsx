@@ -14,7 +14,8 @@ import { CustomerForm } from '@/features/customers/customer-form';
 import { useDebounced } from '@/features/list/use-filters';
 import { useSession } from '@/features/session/session-gate';
 import { formatPhone } from '@/lib/format';
-import { amountIn, asCurrency } from './labels';
+import { amountIn, asCurrency, withUsd } from './labels';
+import { useUsd } from './usd';
 
 const OPTIONS = 6;
 const DELAY_MS = 150;
@@ -105,6 +106,7 @@ export function ProductPicker({
     queryFn: () => catalogApi.products({ status: 'active', search: term, limit: OPTIONS }),
   });
   const amount = amountIn(currency);
+  const usd = useUsd(currency);
 
   return (
     <>
@@ -136,7 +138,9 @@ export function ProductPicker({
             detail: [
               added ? `${added} no pedido` : null,
               spare ? `${spare} em sobra` : null,
-              product.suggestedPriceMinor ? amount(product.suggestedPriceMinor) : 'sem preço',
+              product.suggestedPriceMinor
+                ? withUsd(amount(product.suggestedPriceMinor), usd(product.suggestedPriceMinor))
+                : 'sem preço',
               product.sku,
             ]
               .filter(Boolean)

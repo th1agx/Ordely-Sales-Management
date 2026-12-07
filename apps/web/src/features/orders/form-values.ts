@@ -10,6 +10,8 @@ export interface DraftItem {
   sku: string;
   quantity: number;
   unitPriceMinor: bigint;
+  /** O preço como foi digitado em dólar; vazio quando o preço veio em reais. */
+  usdMinor?: bigint;
   /** O preço sugerido do cadastro, mostrado junto do item; o do pedido pode ser outro. */
   listPriceMinor?: bigint | null;
   /** Abaixo disto há unidades alocadas ou entregues (PRODUCT §6.4). */
@@ -46,9 +48,14 @@ export function discountInput(values: DiscountValues): DiscountInput | null {
     : null;
 }
 
-export const totalsOf = (items: readonly DraftItem[], discount: DiscountValues) => {
+export const totalsOf = (
+  items: readonly DraftItem[],
+  discount: DiscountValues,
+  fee: DiscountValues = NO_DISCOUNT,
+) => {
   const parsed = discountOf(discount);
-  return parsed ? orderTotals(items, parsed) : null;
+  const parsedFee = discountOf(fee);
+  return parsed && parsedFee ? orderTotals(items, parsed, parsedFee) : null;
 };
 
 export const itemInput = (item: DraftItem): OrderItemInput => ({
@@ -72,7 +79,7 @@ export const draftItemsOf = (order: OrderDto): DraftItem[] =>
 
 /** A primeira razão para não salvar, na ordem em que a tela é preenchida. */
 /** O campo que precisa de correção, para marcá-lo ao lado da mensagem. */
-export type OrderField = 'customer' | 'items' | 'price' | 'discount' | 'advance';
+export type OrderField = 'customer' | 'items' | 'price' | 'discount' | 'fee' | 'advance';
 
 export interface OrderProblem {
   field: OrderField;
@@ -85,6 +92,7 @@ export function problemWith(input: {
   customerId: string | undefined;
   items: readonly DraftItem[];
   discount: DiscountValues;
+  fee?: DiscountValues;
   advanceMinor: bigint;
   draft: boolean;
 }): OrderProblem | null {
@@ -103,7 +111,10 @@ export function problemWith(input: {
   if (!discountOf(input.discount)) {
     return { field: 'discount', message: 'Informe um percentual entre 0 e 100.' };
   }
-  const totals = totalsOf(input.items, input.discount);
+  if (input.fee && !discountOf(input.fee)) {
+    return { field: 'fee', message: 'Informe a taxa em percentual, entre 0 e 100.' };
+  }
+  const totals = totalsOf(input.items, input.discount, input.fee);
   if (!totals)
     return { field: 'discount', message: 'O desconto não pode ser maior que o subtotal.' };
   if (input.draft && input.advanceMinor > 0n) {

@@ -22,6 +22,7 @@ import { ordersApi } from './api';
 import { amountIn } from './labels';
 import { OrderRail } from './order-rail';
 import { OrderRows } from './order-rows';
+import { Usd } from './usd';
 
 interface Stage {
   filter: OrderFilter;
@@ -224,7 +225,12 @@ export function OrdersScreen() {
         </div>
         {current && counts ? (
           <TabTotal value={sums && sum && !term ? amount(sum) : undefined}>
-            {sums && sum && !term ? <span>{current.sum.text}</span> : null}
+            {sums && sum && !term ? (
+              <>
+                <Usd minor={sum} currency={organization.baseCurrency} className="" />
+                <span>{current.sum.text}</span>
+              </>
+            ) : null}
             {total === undefined ? null : (
               <span>
                 {total} {total === 1 ? 'pedido' : 'pedidos'}

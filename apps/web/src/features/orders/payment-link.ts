@@ -18,11 +18,13 @@ export function paymentLinkText(
   order: OrderDto,
   store: Pick<OrganizationDto, 'name'>,
   link: PaymentLinkDto,
+  /** O valor cobrado em dólar, quando há taxa. */
+  usd: string | null = null,
 ): string {
   const amount = amountIn(order.currency);
   const value = link.amountMinor ?? String(balanceOf(order));
   return [
-    `Olá, ${firstName(order.customer.name)}. Para pagar o pedido #${order.number} na ${store.name} (${amount(value)}), use este link:`,
+    `Olá, ${firstName(order.customer.name)}. Para pagar o pedido #${order.number} na ${store.name} (${amount(value)}${usd ? `, ${usd}` : ''}), use este link:`,
     link.url,
   ].join('\n');
 }

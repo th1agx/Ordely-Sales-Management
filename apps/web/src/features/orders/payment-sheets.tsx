@@ -13,7 +13,8 @@ import { Sheet } from '@/components/ui/sheet';
 import { FormError } from '@/features/auth/auth-shell';
 import { ordersApi } from './api';
 import { useSession } from '@/features/session/session-gate';
-import { acceptedMethods, amountIn, asCurrency, balanceOf } from './labels';
+import { acceptedMethods, amountIn, asCurrency, balanceOf, withUsd } from './labels';
+import { Usd, useUsd } from './usd';
 
 const today = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
@@ -101,6 +102,7 @@ export function PaymentSheet({ order, onClose, onSaved }: SheetProps) {
     onSuccess: (saved) => onSaved(saved, 'Pagamento registrado.'),
   });
   const amount = amountIn(order.currency);
+  const usd = useUsd(order.currency);
   const tooMuch = value > balance;
 
   return (
@@ -114,7 +116,7 @@ export function PaymentSheet({ order, onClose, onSaved }: SheetProps) {
         if (value > 0n && !tooMuch) pay.mutate();
       }}
     >
-      <Field label="Valor" hint={`Saldo do pedido: ${amount(balance)}`}>
+      <Field label="Valor" hint={`Saldo do pedido: ${withUsd(amount(balance), usd(balance))}`}>
         <MoneyInput
           label="Valor"
           currency={asCurrency(order.currency)}
@@ -122,6 +124,7 @@ export function PaymentSheet({ order, onClose, onSaved }: SheetProps) {
           onChange={setValue}
         />
       </Field>
+      <Usd minor={value} currency={order.currency} />
       <ChoiceGroup label="Forma" value={method} options={methods} onChange={setMethod} />
       <DateField label="Data" max={today()} value={date} onChange={setDate} />
       <Field
@@ -229,6 +232,7 @@ export function RefundSheet({
       ),
   });
   const amount = amountIn(order.currency);
+  const usd = useUsd(order.currency);
   const tooMuch = !cancelling && value > rest;
 
   return (
@@ -271,14 +275,20 @@ export function RefundSheet({
             : ''}
         </p>
       ) : (
-        <Field label="Valor devolvido" hint={`Resta deste pagamento: ${amount(rest)}`}>
-          <MoneyInput
+        <>
+          <Field
             label="Valor devolvido"
-            currency={asCurrency(order.currency)}
-            value={value}
-            onChange={setValue}
-          />
-        </Field>
+            hint={`Resta deste pagamento: ${withUsd(amount(rest), usd(rest))}`}
+          >
+            <MoneyInput
+              label="Valor devolvido"
+              currency={asCurrency(order.currency)}
+              value={value}
+              onChange={setValue}
+            />
+          </Field>
+          <Usd minor={value} currency={order.currency} />
+        </>
       )}
       {cancelable ? (
         <ChoiceGroup
@@ -330,6 +340,7 @@ export function CancelSheet({ order, onClose, onSaved }: SheetProps) {
     onSuccess: (saved) => onSaved(saved, 'Pedido cancelado.'),
   });
   const amount = amountIn(order.currency);
+  const usd = useUsd(order.currency);
 
   return (
     <ActionSheet
@@ -364,7 +375,7 @@ export function CancelSheet({ order, onClose, onSaved }: SheetProps) {
       {paid > 0n ? (
         <ChoiceGroup
           stacked
-          label={`Já foram pagos ${amount(paid)}`}
+          label={`Já foram pagos ${withUsd(amount(paid), usd(paid))}`}
           value={decision}
           options={[
             {

@@ -1,7 +1,7 @@
 'use client';
 
 import type { OrderDto, PaymentMethodDto, ProductDto } from '@ordely/contracts';
-import { itemSubtotal } from '@ordely/domain';
+import { convert, convertBack, itemSubtotal, money, parseExchangeRate } from '@ordely/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -32,7 +32,7 @@ import {
   problemWith,
   totalsOf,
 } from './form-values';
-import { acceptedMethods, amountIn, asCurrency } from './labels';
+import { acceptedMethods, amountIn, asCurrency, withUsd } from './labels';
 import {
   CustomerContact,
   CustomerPicker,
@@ -40,6 +40,7 @@ import {
   ProductPicker,
   ProductSheet,
 } from './pickers';
+import { DollarRate, Usd, useUsd, useUsdRate } from './usd';
 
 const errorMessage = (error: Error) =>
   error instanceof ApiError ? (error.fields[0]?.message ?? error.message) : error.message;
@@ -60,6 +61,7 @@ export interface OrderStart {
   customer?: OrderDto['customer'];
   items?: DraftItem[];
   discountMinor?: string;
+  feeMinor?: string;
   notes?: string;
 }
 
@@ -72,6 +74,7 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
   const { organization, can } = useSession();
   const currency = asCurrency(order?.currency ?? organization.baseCurrency);
   const amount = amountIn(currency);
+  const usd = useUsd(currency);
 
   const [customer, setCustomer] = useState(order?.customer ?? start?.customer ?? null);
   const [items, setItems] = useState<DraftItem[]>(() =>
@@ -82,6 +85,12 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
     amountMinor: BigInt(order?.discountMinor ?? start?.discountMinor ?? 0),
   }));
   const [discountTouched, setDiscountTouched] = useState(false);
+  const [fee, setFee] = useState<DiscountValues>(() => ({
+    ...NO_DISCOUNT,
+    amountMinor: BigInt(order?.feeMinor ?? start?.feeMinor ?? 0),
+  }));
+  const [feeTouched, setFeeTouched] = useState(false);
+  const usdRate = useUsdRate();
   const [expectedDate, setExpectedDate] = useState(() =>
     order ? (order.expectedDate ?? '') : suggestedDate(organization.defaultLeadDays),
   );
@@ -203,7 +212,13 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
     );
   }
 
-  const totals = totalsOf(items, discount);
+  const totals = totalsOf(items, discount, fee);
+  const changeFee = (patch: Partial<DiscountValues>) => {
+    setFeeTouched(true);
+    change(setFee)({ ...fee, ...patch });
+  };
+  // Preço em dólar: converte pela cotação de agora e grava em reais.
+  const dollarPrice = usdRate && currency !== 'USD' ? parseExchangeRate(usdRate) : null;
 
   const save = useMutation({
     mutationFn: (draft: boolean) => {
@@ -216,7 +231,11 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
       if (order) {
         return ordersApi.update(
           order.id,
-          { ...shared, ...(discountTouched ? { discount: discountInput(discount) } : {}) },
+          {
+            ...shared,
+            ...(discountTouched ? { discount: discountInput(discount) } : {}),
+            ...(feeTouched ? { fee: discountInput(fee) } : {}),
+          },
           order.version,
         );
       }
@@ -224,6 +243,7 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
         {
           ...shared,
           discount: discountInput(discount),
+          fee: discountInput(fee),
           draft,
           ...(advance > 0n ? { advance: { amountMinor: String(advance), method } } : {}),
         },
@@ -248,6 +268,7 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
       customerId: customer?.id,
       items,
       discount,
+      fee,
       advanceMinor: order ? 0n : advance,
       draft: order ? order.lifecycle === 'draft' : draft,
     });
@@ -348,7 +369,10 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
                       </Button>
                     </span>
                     <span className="flex shrink-0 items-center gap-1">
-                      <span className="font-mono text-[13px]">{amount(itemSubtotal(item))}</span>
+                      <span className="text-right font-mono text-[13px]">
+                        {amount(itemSubtotal(item))}
+                        <Usd minor={itemSubtotal(item)} currency={currency} />
+                      </span>
                       <Button
                         size="icon"
                         variant="danger"
@@ -359,7 +383,7 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
                       </Button>
                     </span>
                   </div>
-                  <div className="flex items-end gap-3">
+                  <div className="flex items-start gap-3">
                     <div className="flex flex-col gap-1.5">
                       <span aria-hidden className="text-[13px] font-medium">
                         Quantidade
@@ -385,8 +409,28 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
                         }
                         autoFocus={item.key === pricing}
                         value={item.unitPriceMinor}
-                        onChange={(unitPriceMinor) => patchItem(item.key, { unitPriceMinor })}
+                        onChange={(unitPriceMinor) =>
+                          patchItem(item.key, { unitPriceMinor, usdMinor: undefined })
+                        }
                       />
+                      {dollarPrice ? (
+                        <MoneyInput
+                          label={`Preço em dólar de ${item.name}`}
+                          currency="USD"
+                          value={
+                            item.usdMinor ??
+                            convertBack(money(item.unitPriceMinor, currency), 'USD', dollarPrice)
+                              .amountMinor
+                          }
+                          onChange={(usdMinor) =>
+                            patchItem(item.key, {
+                              usdMinor,
+                              unitPriceMinor: convert(money(usdMinor, 'USD'), currency, dollarPrice)
+                                .amountMinor,
+                            })
+                          }
+                        />
+                      ) : null}
                     </div>
                   </div>
                   {leftovers.get(item.productId) ? (
@@ -463,6 +507,33 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
                 )}
               </Field>
             </div>
+            <div className="flex flex-col gap-3">
+              <ChoiceGroup
+                label="Taxa em"
+                value={fee.kind}
+                options={[
+                  { value: 'amount', label: currency },
+                  { value: 'percent', label: '%' },
+                ]}
+                onChange={(kind) => changeFee({ kind })}
+              />
+              <Field label="Taxa" hint="Somada ao total que o cliente paga." error={errorAt('fee')}>
+                {fee.kind === 'amount' ? (
+                  <MoneyInput
+                    label="Taxa"
+                    currency={currency}
+                    value={fee.amountMinor}
+                    onChange={(amountMinor) => changeFee({ amountMinor })}
+                  />
+                ) : (
+                  <Input
+                    inputMode="decimal"
+                    value={fee.percent}
+                    onChange={(event) => changeFee({ percent: event.target.value.trim() })}
+                  />
+                )}
+              </Field>
+            </div>
             <DateField
               clearable
               label="Previsão de atendimento"
@@ -511,13 +582,24 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
           <span className="text-text-muted">
             Total
             {totals && totals.discountMinor > 0n
-              ? ` (desconto de ${amount(totals.discountMinor)})`
+              ? ` (desconto de ${withUsd(amount(totals.discountMinor), usd(totals.discountMinor))})`
+              : ''}
+            {totals && totals.feeMinor > 0n
+              ? ` (taxa de ${withUsd(amount(totals.feeMinor), usd(totals.feeMinor))})`
               : ''}
           </span>
           <span className="font-display text-[30px] font-semibold leading-9">
             {totals ? amount(totals.totalMinor) : '–'}
+            {totals ? (
+              <Usd
+                minor={totals.totalMinor}
+                currency={currency}
+                className="block text-right text-[14px] font-normal leading-5 text-text-muted"
+              />
+            ) : null}
           </span>
         </div>
+        <DollarRate currency={currency} className="-mt-2 mb-3 text-right text-xs text-text-muted" />
         <div className="flex gap-2">
           {order ? null : (
             <Button disabled={save.isPending} onClick={() => submit(true)}>

@@ -5,6 +5,7 @@ import type {
   ExpenseData,
   ExpenseListDto,
   ExpenseQuery,
+  UsdRateDto,
 } from '@ordely/contracts';
 import { rateSourceSchema } from '@ordely/contracts';
 import { SUPPORTED_CURRENCIES, isCurrencyCode, quoteKindsFor } from '@ordely/domain';
@@ -101,6 +102,11 @@ export class ExpensesService {
         currency: expense.currency,
       });
     });
+  }
+
+  async usdRate(): Promise<UsdRateDto> {
+    await this.quotes.ensureFresh(this.prisma);
+    return { rate: (await suggestedRates(this.prisma))['USD'] ?? null };
   }
 
   async rates(): Promise<CurrencyRatesDto> {

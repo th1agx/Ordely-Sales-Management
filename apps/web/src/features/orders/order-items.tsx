@@ -7,6 +7,7 @@ import { Units } from '@/components/ui/units';
 import { bestFigure } from '@/features/results/profit';
 import { waitingDelivery } from './delivery';
 import { amountIn } from './labels';
+import { Usd } from './usd';
 
 type Source = OrderResultDto['items'][number]['sources'][number];
 
@@ -104,6 +105,11 @@ export function OrderItems({
                       <span className="block font-mono text-xs text-text-muted">
                         {item.quantity} × {amount(item.unitPriceMinor)} · {item.sku}
                       </span>
+                      <Usd
+                        minor={item.unitPriceMinor}
+                        currency={order.currency}
+                        className="block font-mono text-xs text-text-muted xl:hidden"
+                      />
                       {item.cycle ? (
                         <span className="block truncate text-xs text-text-muted">
                           {linkLists ? (
@@ -152,6 +158,7 @@ export function OrderItems({
                 ) : null}
                 <td className="hidden whitespace-nowrap px-2 font-mono xl:table-cell">
                   {amount(item.unitPriceMinor)}
+                  <Usd minor={item.unitPriceMinor} currency={order.currency} />
                 </td>
                 {showCost ? (
                   <td className="hidden whitespace-nowrap px-2 font-mono lg:table-cell">
@@ -161,6 +168,7 @@ export function OrderItems({
                       <>
                         {figure.kind === 'estimado' ? '≈ ' : ''}
                         {amount(figure.minor)}
+                        <Usd minor={figure.minor} currency={order.currency} />
                       </>
                     )}
                     {bought ? (
@@ -168,7 +176,10 @@ export function OrderItems({
                     ) : null}
                   </td>
                 ) : null}
-                <td className="whitespace-nowrap pl-2 font-mono">{amount(item.subtotalMinor)}</td>
+                <td className="whitespace-nowrap pl-2 font-mono">
+                  {amount(item.subtotalMinor)}
+                  <Usd minor={item.subtotalMinor} currency={order.currency} />
+                </td>
               </tr>
             );
           })}

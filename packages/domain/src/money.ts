@@ -76,3 +76,13 @@ export function convert(value: Money, target: CurrencyCode, rate: ExchangeRate):
   const denominator = 10n ** BigInt(rate.scale) * denominatorScale;
   return money(divideRoundHalfAwayFromZero(numerator, denominator), target);
 }
+
+/**
+ * O caminho de volta de `convert`: a taxa diz quantas unidades da moeda de origem valem 1 unidade
+ * da moeda de destino (reais por dólar), arredondando uma única vez no final.
+ */
+export function convertBack(value: Money, target: CurrencyCode, rate: ExchangeRate): Money {
+  const numerator = value.amountMinor * 10n ** BigInt(rate.scale + currencyExponent(target));
+  const denominator = rate.units * 10n ** BigInt(currencyExponent(value.currency));
+  return money(divideRoundHalfAwayFromZero(numerator, denominator), target);
+}

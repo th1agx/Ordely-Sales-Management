@@ -456,6 +456,7 @@ model Order {
   currency                String            @db.Char(3)
   subtotalMinor           BigInt            @map("subtotal_minor")
   discountMinor           BigInt            @map("discount_minor")
+  feeMinor                BigInt            @default(0) @map("fee_minor")
   totalMinor              BigInt            @map("total_minor")
   paidMinor               BigInt            @default(0) @map("paid_minor")
   expectedFulfillmentDate DateTime?         @map("expected_fulfillment_date") @db.Date

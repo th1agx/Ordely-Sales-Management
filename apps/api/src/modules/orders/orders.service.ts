@@ -213,7 +213,11 @@ export class OrdersService {
     // Rascunho não conta no limite do plano: só o pedido confirmado.
     if (!input.draft) await this.plans.assertCanConfirmOrder();
 
-    const totals = orderTotals(input.items.map(priced), toDiscount(input.discount));
+    const totals = orderTotals(
+      input.items.map(priced),
+      toDiscount(input.discount),
+      toDiscount(input.fee),
+    );
     if (!totals) throw invalid('discount', 'O desconto é maior que o subtotal.');
     if (input.draft && input.advance) {
       throw invalid('advance', 'Um rascunho não recebe pagamento.');
@@ -319,7 +323,11 @@ export class OrdersService {
         input.discount === undefined
           ? { type: 'amount' as const, amountMinor: order.discountMinor }
           : toDiscount(input.discount);
-      const totals = orderTotals(next ? next.map(priced) : order.items, discount);
+      const fee =
+        input.fee === undefined
+          ? { type: 'amount' as const, amountMinor: order.feeMinor }
+          : toDiscount(input.fee);
+      const totals = orderTotals(next ? next.map(priced) : order.items, discount, fee);
       if (!totals) throw invalid('discount', 'O desconto é maior que o subtotal.');
       const paid = order.payments.reduce((sum, payment) => sum + payment.amountMinor, 0n);
       if (paid > totals.totalMinor) throw conflict('TOTAL_BELOW_PAID');
@@ -346,6 +354,7 @@ export class OrdersService {
           : null,
         input.notes !== undefined && input.notes !== order.notes ? 'notes' : null,
         totals.discountMinor !== order.discountMinor ? 'discount' : null,
+        totals.feeMinor !== order.feeMinor ? 'fee' : null,
       ].filter((field) => field !== null);
       const changedItems = items && Object.values(items).some((list) => list.length > 0);
       if (fields.length > 0 || changedItems) {

@@ -35,6 +35,7 @@ async function startOf({ customerId, productId, copyOf }: NewOrderParams): Promi
       customer: order.customer,
       items: copiedItems(order),
       discountMinor: order.discountMinor,
+      feeMinor: order.feeMinor,
       notes: order.notes ?? '',
     };
   }

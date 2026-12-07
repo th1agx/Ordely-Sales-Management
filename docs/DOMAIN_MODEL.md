@@ -158,7 +158,7 @@ Depois de uma troca de prefixo, um código novo pode coincidir com um antigo (`P
 | fulfillment_status | enum `draft` \| `awaiting_purchase` \| `partially_fulfilled` \| `ready_for_delivery` \| `delivered` \| `cancelled` | **derivado**, ver §5 |
 | financial_status | enum `pending` \| `partially_paid` \| `paid` \| `refunded` | **derivado** |
 | currency | char(3) | = moeda base no MVP. Existe para permitir venda multimoeda sem migração destrutiva. |
-| subtotal_minor, discount_minor, total_minor | bigint | `CHECK total_minor = subtotal_minor - discount_minor AND total_minor >= 0` |
+| subtotal_minor, discount_minor, fee_minor, total_minor | bigint | `CHECK total_minor = subtotal_minor - discount_minor + fee_minor AND total_minor >= 0` |
 | paid_minor | bigint | contador = Σ payments. `CHECK 0 <= paid_minor <= total_minor` |
 | expected_fulfillment_date | date null | previsão de atendimento |
 | notes | text null | |
@@ -318,7 +318,7 @@ Todas rodam numa única transação `READ COMMITTED`. As que mexem em alocação
 - Conversão para a moeda base:
   `base_minor = round_half_up( amount_minor × 10^(exp_base − exp_origem) × exchange_rate )`
 - **Custo de uma alocação** = `round_half_up(quantity × unit_cost_minor × fator × exchange_rate)`, arredondado **uma vez por alocação**. Diferenças de centavos na soma de várias alocações são aceitas e não são redistribuídas.
-- **Desconto percentual:** convertido em valor na criação, `round_half_up(subtotal × pct / 100)`. Só o valor é guardado.
+- **Desconto percentual:** convertido em valor na criação, `round_half_up(subtotal × pct / 100)`. Só o valor é guardado. A **taxa percentual** segue a mesma conta, sobre o subtotal já com o desconto.
 - Toda aritmética monetária usa `bigint` no banco e um tipo `Money` baseado em `bigint` no TypeScript. Números de ponto flutuante nunca entram no cálculo.
 
 ---

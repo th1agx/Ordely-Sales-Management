@@ -4,7 +4,8 @@ import type { OrderDto } from '@ordely/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { Panel } from '@/components/page-header';
 import { Disclosure } from '@/components/ui/disclosure';
-import { amountIn } from '@/features/orders/labels';
+import { amountIn, withUsd } from '@/features/orders/labels';
+import { useUsd } from '@/features/orders/usd';
 import { useSession } from '@/features/session/session-gate';
 import { QueryState } from '@/features/settings/section';
 import { orderResultKey, resultsApi } from './api';
@@ -18,10 +19,12 @@ export function OrderResultSection({ order }: { order: OrderDto }) {
   });
   const amount = amountIn(order.currency);
   const profit = useSession().can('profit.read');
+  const usd = useUsd(order.currency);
+  const money = (minor: string) => withUsd(amount(minor), usd(minor));
   if (result.data && !result.data.applies) return null;
 
   const show = ({ minor, kind }: Figure) =>
-    minor === null ? 'custo incompleto' : `${kind === 'estimado' ? '≈ ' : ''}${amount(minor)}`;
+    minor === null ? 'custo incompleto' : `${kind === 'estimado' ? '≈ ' : ''}${money(minor)}`;
 
   return (
     <Panel title="Resultado">
@@ -32,7 +35,7 @@ export function OrderResultSection({ order }: { order: OrderDto }) {
               label={`Custo ${costFigure(result.data).kind}`}
               value={show(costFigure(result.data))}
             />
-            <Row label="Despesas rateadas" value={amount(result.data.expensesMinor)} />
+            <Row label="Despesas rateadas" value={money(result.data.expensesMinor)} />
             {profit ? (
               <Row
                 label={`Lucro ${profitFigure(result.data).kind}`}

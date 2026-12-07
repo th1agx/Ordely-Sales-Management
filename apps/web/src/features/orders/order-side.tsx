@@ -9,7 +9,8 @@ import { Facts } from '@/components/ui/key-figures';
 import { customersApi } from '@/features/customers/api';
 import { formatPhone } from '@/lib/format';
 import { ordersApi } from './api';
-import { amountIn, balanceOf } from './labels';
+import { amountIn, balanceOf, withUsd } from './labels';
+import { useUsd } from './usd';
 
 /** Quem comprou, como falar com a pessoa e o que mais ela deve. */
 export function OrderCustomer({ order }: { order: OrderDto }) {
@@ -27,6 +28,8 @@ export function OrderCustomer({ order }: { order: OrderDto }) {
     queryFn: () => ordersApi.list({ customerId: id, filter: 'with_balance', limit: 100 }),
   });
   const amount = amountIn(order.currency);
+  const usd = useUsd(order.currency);
+  const money = (minor: string | bigint) => withUsd(amount(minor), usd(minor));
   const phone = customer.data?.whatsapp ?? customer.data?.phone;
   const lines = customer.data
     ? addressLines({ ...customer.data, number: customer.data.streetNumber })
@@ -58,7 +61,7 @@ export function OrderCustomer({ order }: { order: OrderDto }) {
           [
             'Deve ao todo',
             <span key="owes" className="font-mono">
-              {overview.data?.receivableMinor ? amount(overview.data.receivableMinor) : '–'}
+              {overview.data?.receivableMinor ? money(overview.data.receivableMinor) : '–'}
             </span>,
           ],
           ...others.slice(0, 5).map((other): [string, React.ReactNode] => [
@@ -68,7 +71,7 @@ export function OrderCustomer({ order }: { order: OrderDto }) {
               href={`/pedidos/${other.number}`}
               className="font-mono text-accent-text"
             >
-              {amount(balanceOf(other))}
+              {money(balanceOf(other))}
             </Link>,
           ]),
         ]}
