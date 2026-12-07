@@ -25,7 +25,7 @@ Você registra os pedidos à medida que chegam. A Ordely junta o que precisa ser
 
 **Pedidos em segundos.** Um pedido novo sai pelo celular em menos de 30 segundos, mesmo com cliente e produto que ainda não existem. Preço negociado, desconto, observações e previsão de entrega ficam no próprio pedido.
 
-**A lista de compras monta sozinha.** Cada ciclo de compra (uma viagem, um pedido ao fornecedor) reúne a demanda de todos os pedidos por produto: o que comprar, quanto, para quem e por quanto. Dá para imprimir, exportar em CSV e registrar compras parciais e itens indisponíveis.
+**A lista de compras monta sozinha.** Cada ciclo de compra (uma viagem, um pedido ao fornecedor) reúne a demanda de todos os pedidos por produto: o que comprar, quanto, para quem e por quanto. Dá para imprimir, exportar em CSV e registrar compras parciais e itens indisponíveis. Ao fechar o ciclo, a viagem inteira (compras, despesas, pedidos, sobras e resultado) sai numa planilha.
 
 **O que foi comprado volta para os pedidos.** As unidades compradas são alocadas aos pedidos automaticamente, com ajuste manual quando precisar. O que sobra vira estoque leve, reaproveitado no próximo pedido.
 

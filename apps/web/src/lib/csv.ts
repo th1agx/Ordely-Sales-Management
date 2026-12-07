@@ -1,4 +1,5 @@
 import { currencyExponent, isCurrencyCode } from '@ordely/domain';
+import { downloadFile } from './download';
 
 /** Número no padrão das planilhas em português, sem separador de milhar. */
 export function csvAmount(minor: string, currency: string): string {
@@ -23,10 +24,5 @@ export const toCsv = (rows: readonly (readonly (string | number)[])[]): string =
   `﻿${rows.map((row) => row.map(cell).join(';')).join('\r\n')}`;
 
 export function downloadCsv(name: string, content: string): void {
-  const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = `${name.replace(/[^\p{L}\p{N}]+/gu, '-')}.csv`;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  downloadFile(name, 'csv', new Blob([content], { type: 'text/csv;charset=utf-8' }));
 }

@@ -26,6 +26,7 @@ import { ExpenseSheet } from '@/features/results/expense-sheet';
 import { useSession } from '@/features/session/session-gate';
 import { QueryState } from '@/features/settings/section';
 import { downloadCsv } from '@/lib/csv';
+import { downloadXlsx } from '@/lib/xlsx';
 import { PROPOSAL_KEY, cycleKey, purchasingApi } from './api';
 import { BatchPurchaseSheet } from './batch-sheet';
 import { cycleCsv } from './csv';
@@ -43,6 +44,7 @@ import { OrderPicker, toggled } from './order-picker';
 import { PrintList } from './print-list';
 import { ProductSheet } from './product-sheet';
 import { ProductPurchaseSheet } from './purchase-sheet';
+import { cycleReport } from './report';
 import { useRefreshPurchasing } from './refresh';
 import { RecordAddress, useCanonicalAddress } from '@/features/records/record-address';
 import { recordPath } from '@/features/records/record-paths';
@@ -124,11 +126,28 @@ function CycleView({ cycle }: { cycle: CycleDto }) {
       ? cycle.rows.find((row) => row.productId === panel.productId)
       : undefined;
 
+  // Lê de novo antes de gerar: o relatório sai com os pagamentos e as sobras de agora.
+  const report = useMutation({
+    mutationFn: async (closed: CycleDto | null) => {
+      const [current, figures] = await Promise.all([
+        closed ?? purchasingApi.cycle(cycle.id),
+        resultsApi.cycle(cycle.id),
+      ]);
+      downloadXlsx(`Relatorio ${current.name}`, cycleReport(current, figures, base));
+    },
+  });
+  const downloadReport = () =>
+    report.mutate(null, { onError: (error) => notify(error.message, 'error') });
   const close = useMutation({
     mutationFn: () => purchasingApi.close(cycle.id),
-    onSuccess: async () => {
+    onSuccess: async (closed) => {
       await refresh();
-      notify('Lista fechada.');
+      try {
+        await report.mutateAsync(closed);
+        notify('Lista fechada.');
+      } catch {
+        notify('Lista fechada, mas a planilha falhou. Baixe pelo menu Ações.', 'error');
+      }
     },
     onError: (error) => notify(error.message, 'error'),
   });
@@ -157,6 +176,11 @@ function CycleView({ cycle }: { cycle: CycleDto }) {
           },
         open && { label: 'Comprar outro produto', onSelect: () => setPanel('other') },
         { label: 'Exportar CSV', onSelect: () => downloadCsv(cycle.name, cycleCsv(cycle, base)) },
+        !open && {
+          label: 'Baixar relatório',
+          disabled: report.isPending,
+          onSelect: downloadReport,
+        },
         { label: 'Imprimir', onSelect: () => window.print() },
         { label: 'Compartilhar', onSelect: () => setPanel('share') },
         open && { label: 'Despesa', disabled: !result.data, onSelect: () => setPanel('expense') },

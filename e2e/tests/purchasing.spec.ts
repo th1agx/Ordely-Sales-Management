@@ -139,8 +139,13 @@ test('remaneja, marca indisponível, imprime e fecha a lista', async ({ page }) 
 
   await chooseAction(page, 'Fechar lista');
   await expectAccessible(page, 'confirmar fechamento');
+  const closing = page.waitForEvent('download');
   await confirmAction(page, 'Fechar lista');
+  expect((await closing).suggestedFilename()).toBe('Relatorio-Viagem.xlsx');
   await expect(page.getByText('Lista fechada.')).toBeVisible();
+  const again = page.waitForEvent('download');
+  await chooseAction(page, 'Baixar relatório');
+  expect((await again).suggestedFilename()).toBe('Relatorio-Viagem.xlsx');
   await expectNoAction(page, 'Comprar outro produto');
   await expectAccessible(page, 'lista fechada');
 });

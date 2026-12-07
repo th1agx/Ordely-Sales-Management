@@ -116,7 +116,7 @@ Uma funcionalidade só entra se resolver um problema observado no público inici
 | **Produtos** | Catálogo enxuto, criação rápida durante o pedido, ativo/inativo. |
 | **Pedidos** | Criação, itens, preço negociado, desconto, observações, previsão de atendimento, status derivado, edição com regras, cancelamento, histórico. |
 | **Pagamentos** | Pagamentos parciais, adiantamentos e estornos dentro do pedido. Saldo por pedido e por cliente. |
-| **Lista de compras** | Ciclos, consolidação por produto, vínculo com pedidos e clientes, registro de compras parciais, custo estimado e realizado, indisponibilidade, alocação automática com ajuste manual, impressão e CSV. |
+| **Lista de compras** | Ciclos, consolidação por produto, vínculo com pedidos e clientes, registro de compras parciais, custo estimado e realizado, indisponibilidade, alocação automática com ajuste manual, impressão, CSV e relatório da viagem em planilha. |
 | **Sobras e estoque leve** | Saldo de unidades não alocadas por produto, reaproveitado por novos pedidos, ao lado das unidades compradas que esperam entrega. |
 | **Financeiro** | A receber por cliente, recebimentos, estornos, compras e despesas do mês, entradas menos saídas, com CSV (E10, seção 6.13). |
 | **Entrega** | Confirmação dentro do pedido, total ou parcial, com data e responsável. |
@@ -282,6 +282,7 @@ Para cada produto do ciclo, a lista mostra:
 - **[DECIDIDO]** Custo estimado: usa o valor digitado na lista. Se não houver, usa o custo estimado do produto. Se também não houver, fica sem estimativa, e o total estimado mostra quantos produtos estão sem estimativa.
 - **[DECIDIDO]** Agrupamento por categoria. Agrupamento por fornecedor fica para depois do MVP (fornecedor não é entidade).
 - **[DECIDIDO]** Impressão e exportação em CSV da lista.
+- **[DECIDIDO]** (07/12/2026) **Relatório da viagem.** Ao fechar a lista, o sistema baixa uma planilha (.xlsx) com as abas Resumo, Produtos, Compras (custo unitário, moeda, taxa de câmbio e custo na moeda da loja), Despesas, Pedidos (total, pago e saldo) e Sobras (com as baixas). Numa lista fechada, "Baixar relatório" gera de novo. A planilha não é guardada: sai com os dados do momento, então um pagamento recebido ou uma sobra usada depois aparece na nova. Receita e margem só entram para quem vê lucro. Depois de fechada a lista, entram em Pedidos os que receberam unidades dela.
 
 **Registro de compras**
 
