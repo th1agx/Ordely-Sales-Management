@@ -13,8 +13,8 @@ import { useSession } from '@/features/session/session-gate';
 import { ME_KEY } from '@/features/session/use-me';
 import { deviceName } from '@/lib/device';
 import { formatDate } from '@/lib/format';
-import { QueryState, Section } from './section';
-import { SettingsHeader } from './settings-header';
+import { QueryState, SaveRow, Section } from './section';
+import { SettingsLayout } from './settings-layout';
 import { TwoFactorSection } from './two-factor-section';
 
 const DEVICES_KEY = ['devices'];
@@ -22,20 +22,13 @@ const DEVICES_KEY = ['devices'];
 export function AccountScreen() {
   const { me } = useSession();
   return (
-    <>
-      <SettingsHeader />
-      <div className="grid items-start gap-x-8 xl:grid-cols-2">
-        <div className="min-w-0">
-          <Name />
-          <Password />
-          <TwoFactorSection enabled={me.user.twoFactorEnabled} />
-        </div>
-        <div className="min-w-0">
-          <Devices />
-          <DeleteAccount />
-        </div>
-      </div>
-    </>
+    <SettingsLayout>
+      <Name />
+      <Password />
+      <TwoFactorSection enabled={me.user.twoFactorEnabled} />
+      <Devices />
+      <DeleteAccount />
+    </SettingsLayout>
   );
 }
 
@@ -63,7 +56,7 @@ function Name() {
     if (!found) save.mutate(name.trim());
   }
   return (
-    <Section title="Seus dados">
+    <Section title="Seus dados" description="Como você aparece no histórico da loja.">
       <form noValidate className="flex flex-col gap-4 pt-1 pb-4" onSubmit={submit}>
         <Field label="Seu nome">
           <Input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -72,13 +65,12 @@ function Name() {
           <Input readOnly value={me.user.email} />
         </Field>
         <FormError message={problem ?? (save.error ? authErrorMessage(save.error) : undefined)} />
-        <Button
-          type="submit"
-          className="self-start"
-          disabled={save.isPending || name.trim() === me.user.name}
-        >
-          Salvar nome
-        </Button>
+        <SaveRow
+          label="Salvar nome"
+          dirty={name.trim() !== me.user.name}
+          pending={save.isPending}
+          saved={save.isSuccess}
+        />
       </form>
     </Section>
   );
@@ -110,7 +102,7 @@ function Password() {
     if (!found) save.mutate();
   }
   return (
-    <Section title="Senha">
+    <Section title="Senha" description="Trocar a senha desconecta os outros aparelhos.">
       <form noValidate className="flex flex-col gap-4 pt-1 pb-4" onSubmit={submit}>
         <Field label="Senha atual">
           <Input
@@ -169,7 +161,11 @@ function Devices() {
   );
 
   return (
-    <Section title="Aparelhos conectados" count={sorted?.length}>
+    <Section
+      title="Aparelhos conectados"
+      count={sorted?.length}
+      description="Onde a sua conta está aberta agora."
+    >
       {sorted && token ? (
         <>
           <ul className="divide-y divide-border">
@@ -233,7 +229,7 @@ function DeleteAccount() {
   const ask = useConfirm();
   const request = useMutation({ mutationFn: auth.requestAccountDeletion });
   return (
-    <Section title="Excluir conta">
+    <Section title="Excluir conta" description="Remove o seu acesso. Não há como desfazer.">
       <div className="flex flex-col gap-3 pt-1 pb-4">
         <p className="text-[14px]">
           Apaga seu nome, e-mail, senha e acessos, e você sai de todas as lojas. Os pedidos e

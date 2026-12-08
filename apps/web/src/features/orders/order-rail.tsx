@@ -20,6 +20,7 @@ import { describeEvent } from './history';
 import { balanceOf, paymentMethodLabels, withUsd } from './labels';
 import { useOrderActions } from './order-actions';
 import { OrderFromSite } from './order-external';
+import { OrderStages } from './order-stages';
 import { nextStep } from './next-step';
 import { DollarRate, Usd, useUsd } from './usd';
 
@@ -111,7 +112,13 @@ function Rail({ order, onClose }: { order: OrderDto; onClose: () => void }) {
       </p>
       <Actions actions={actions} />
 
-      <dl className="mt-5 grid grid-cols-2 border-y border-border">
+      {cancelled ? null : (
+        <div className="mt-5">
+          <OrderStages order={order} amount={money} compact />
+        </div>
+      )}
+
+      <dl className="mt-4 grid grid-cols-2 border-y border-border">
         <div className="border-r border-border py-3 pr-3">
           <dt className="text-xs text-text-muted">Próximo passo</dt>
           <dd className={`mt-0.5 font-semibold ${step.warn ? 'text-warning' : ''}`}>

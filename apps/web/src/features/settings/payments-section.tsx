@@ -33,7 +33,7 @@ export function PaymentsSection() {
   const providers = useQuery({ queryKey: KEY, queryFn: paymentsApi.providers });
   useMercadoPagoReturn();
   return (
-    <Section title="Recebimento por link">
+    <Section title="Recebimento por link" description="Como o cliente paga pelo link do pedido.">
       <p className="pb-3 text-[13px] text-text-muted">
         Conecte a conta em que você recebe. O cliente paga na página do provedor e o dinheiro cai
         direto na sua conta. Com Mercado Pago e InfinitePay, o pedido recebe a baixa sozinho.

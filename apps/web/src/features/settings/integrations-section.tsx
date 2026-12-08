@@ -39,7 +39,11 @@ export function IntegrationsSection() {
   });
 
   return (
-    <Section title="Pedidos do site" {...(keys.data ? { count: keys.data.length } : {})}>
+    <Section
+      title="Pedidos do site"
+      description="Chaves para o site da loja enviar pedidos."
+      {...(keys.data ? { count: keys.data.length } : {})}
+    >
       <p className="pb-3 text-[13px] text-text-muted">
         Receba na Ordely os pedidos feitos no site da sua loja. Eles chegam como rascunho, para você
         conferir e confirmar. No site, use como SKU de cada produto o código que a Ordely mostra

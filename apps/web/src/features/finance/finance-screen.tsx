@@ -78,6 +78,7 @@ function Finance({ data }: { data: FinanceDto }) {
   return (
     <>
       <KeyFigures
+        standalone
         figures={[
           { label: 'A receber', value: amount(data.receivableMinor) },
           { label: 'Entradas no mês', value: amount(data.inflowMinor) },

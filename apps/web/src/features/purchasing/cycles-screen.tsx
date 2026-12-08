@@ -1,5 +1,6 @@
 'use client';
 
+import type { CycleSummaryDto } from '@ordely/contracts';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -15,6 +16,27 @@ import { CYCLES_KEY, purchasingApi } from './api';
 
 const dayOf = (date: string) => formatShortDate(new Date(`${date}T12:00:00Z`));
 const units = (count: number) => (count === 1 ? '1 un.' : `${count} un.`);
+
+const boughtOf = (cycle: CycleSummaryDto) => Math.max(0, cycle.neededUnits - cycle.missingUnits);
+
+/** Quanto da lista já foi comprado: o único medidor em linha de lista (DESIGN §1). */
+function Progress({ cycle }: { cycle: CycleSummaryDto }) {
+  const bought = boughtOf(cycle);
+  const share = cycle.neededUnits === 0 ? 0 : bought / cycle.neededUnits;
+  return (
+    <span className="flex items-center gap-3">
+      <span aria-hidden className="h-1 w-32 overflow-hidden rounded-sm bg-border">
+        <span
+          className={`flow-fill block h-full ${share === 1 ? 'bg-success' : 'bg-accent'}`}
+          style={{ transform: `scaleX(${share})` }}
+        />
+      </span>
+      <span className="whitespace-nowrap text-text-muted">
+        {bought} de {units(cycle.neededUnits)}
+      </span>
+    </span>
+  );
+}
 
 export function CyclesScreen() {
   const router = useRouter();
@@ -80,6 +102,7 @@ export function CyclesScreen() {
                   columns={[
                     { header: 'Lista', cell: (cycle) => cycle.name },
                     { header: 'Data', cell: (cycle) => dayOf(cycle.startsOn) },
+                    { header: 'Progresso', cell: (cycle) => <Progress cycle={cycle} /> },
                     {
                       header: 'Falta',
                       cell: (cycle) => units(cycle.missingUnits),
@@ -90,7 +113,7 @@ export function CyclesScreen() {
                   summary={(cycle) => ({
                     title: cycle.name,
                     value: amount(cycle.spentMinor),
-                    meta: `${dayOf(cycle.startsOn)} · ${status === 'open' ? `falta ${units(cycle.missingUnits)}` : 'fechada'}`,
+                    meta: `${dayOf(cycle.startsOn)} · ${status === 'open' ? `${boughtOf(cycle)} de ${units(cycle.neededUnits)} compradas` : 'fechada'}`,
                   })}
                 />
               </Panel>

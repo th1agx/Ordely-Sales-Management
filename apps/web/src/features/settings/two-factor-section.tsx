@@ -84,7 +84,7 @@ export function TwoFactorSection({ enabled }: { enabled: boolean }) {
   );
 
   return (
-    <Section title="Verificação em duas etapas">
+    <Section title="Verificação em duas etapas" description="Um código do celular além da senha.">
       <div className="flex flex-col gap-4 pt-1 pb-4">
         {codes ? <BackupCodes codes={codes} onDone={() => setCodes(undefined)} /> : null}
         {setup ? (

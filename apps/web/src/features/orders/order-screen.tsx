@@ -120,43 +120,46 @@ function OrderView({ order }: { order: OrderDto }) {
           }
           fullActions
           actions={<Actions actions={actions} />}
-        />
-        <p className="mb-3 flex flex-wrap items-center gap-2">
-          <FulfillmentIndicator status={order.fulfillmentStatus} />
-          <FinancialIndicator status={order.financialStatus} />
-        </p>
-        <KeyFigures
-          figures={[
-            {
-              label: draft ? 'No rascunho' : cancelled ? 'Cancelado' : 'A receber',
-              value: amount(draft ? order.totalMinor : balance),
-              note: usd(draft ? order.totalMinor : balance),
-            },
-            { label: 'Total', value: amount(order.totalMinor), note: usd(order.totalMinor) },
-            {
-              label: 'Pago',
-              value: amount(order.paidMinor),
-              note: [usd(order.paidMinor), `${paidShare}% do total`].filter(Boolean).join(' · '),
-            },
-            ...(profit
-              ? [
-                  {
-                    label: `Lucro ${profit.kind}`,
-                    value:
-                      profit.minor === null
-                        ? '–'
-                        : `${profit.kind === 'estimado' ? '≈ ' : ''}${amount(profit.minor)}`,
-                    note:
-                      profit.minor === null
-                        ? 'custo incompleto'
-                        : [usd(profit.minor), 'já com as despesas'].filter(Boolean).join(' · '),
-                  },
-                ]
-              : []),
-          ]}
-        />
-        <DollarRate currency={order.currency} className="-mt-2 mb-4 text-[13px] text-text-muted" />
-        <OrderStages order={order} amount={(minor) => withUsd(amount(minor), usd(minor))} />
+          meta={
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <FulfillmentIndicator status={order.fulfillmentStatus} />
+              <FinancialIndicator status={order.financialStatus} />
+            </span>
+          }
+        >
+          <KeyFigures
+            figures={[
+              {
+                label: draft ? 'No rascunho' : cancelled ? 'Cancelado' : 'A receber',
+                value: amount(draft ? order.totalMinor : balance),
+                note: usd(draft ? order.totalMinor : balance),
+              },
+              { label: 'Total', value: amount(order.totalMinor), note: usd(order.totalMinor) },
+              {
+                label: 'Pago',
+                value: amount(order.paidMinor),
+                note: [usd(order.paidMinor), `${paidShare}% do total`].filter(Boolean).join(' · '),
+              },
+              ...(profit
+                ? [
+                    {
+                      label: `Lucro ${profit.kind}`,
+                      value:
+                        profit.minor === null
+                          ? '–'
+                          : `${profit.kind === 'estimado' ? '≈ ' : ''}${amount(profit.minor)}`,
+                      note:
+                        profit.minor === null
+                          ? 'custo incompleto'
+                          : [usd(profit.minor), 'já com as despesas'].filter(Boolean).join(' · '),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+          <DollarRate currency={order.currency} className="mt-2 text-[13px] text-text-muted" />
+          <OrderStages order={order} amount={(minor) => withUsd(amount(minor), usd(minor))} />
+        </PageHeader>
         <UnappliedPayments order={order} amount={amount} editable={selling} onResolved={apply} />
         <OrderFromSite order={order} amount={amount} />
 

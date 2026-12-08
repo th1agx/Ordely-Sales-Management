@@ -164,6 +164,8 @@
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 html {
@@ -196,6 +198,31 @@ h3 {
 button:active,
 a:active {
   filter: brightness(0.94);
+}
+
+/*
+ * Resposta ao gesto (DESIGN §8): o botão afunda um pouco e as cores trocam sem salto. Na camada
+ * base, para um componente com transição própria continuar mandando.
+ */
+@layer base {
+  button,
+  a[href] {
+    transition:
+      color 140ms ease,
+      background-color 140ms ease,
+      border-color 140ms ease,
+      opacity 140ms ease,
+      scale 140ms var(--ease-out);
+  }
+
+  button:active:not(:disabled) {
+    scale: 0.975;
+  }
+
+  tbody tr,
+  tbody td {
+    transition: background-color 120ms ease;
+  }
 }
 
 body {
@@ -960,4 +987,83 @@ a {
   --dot-edge: #626d86;
   --dot-ring: #a4b1ca59;
   --dot-glow: #9eadca70;
+}
+
+/*
+ * Faixa do cabeçalho (DESIGN §4): o que identifica a tela fica num plano claro, de borda a borda
+ * do painel, e o trabalho começa abaixo do filete. É um plano, não um cartão: sem raio nem sombra.
+ */
+.band {
+  position: relative;
+  isolation: isolate;
+}
+
+.band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin-inline: calc(50% - 100vw);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  z-index: -1;
+}
+
+/* O console da plataforma tem moldura própria, aprovada à parte: sem faixa. */
+.no-band .band::before {
+  display: none;
+}
+
+/* Quando abre a tela, a faixa sobe até a borda do painel. */
+.band:first-child::before {
+  top: -1.5rem;
+}
+
+/*
+ * Caminho do pedido: o preenchimento de cada etapa cresce quando ela avança, e o anel marca a
+ * que pede ação.
+ */
+.flow-fill {
+  transform-origin: left;
+  animation: flow-grow 520ms var(--ease-out) both;
+  transition: transform 520ms var(--ease-out);
+}
+
+@keyframes flow-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.flow-now {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* Entrada de um aviso que responde a uma ação (alterações por salvar). */
+.rise {
+  animation: rise 180ms var(--ease-out) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media print {
+  .band::before {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-fill,
+  .rise {
+    animation: none;
+    transition: none;
+  }
+
+  button:active:not(:disabled) {
+    scale: 1;
+  }
 }

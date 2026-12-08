@@ -25,7 +25,7 @@ const names = new Intl.DisplayNames('pt-BR', { type: 'currency' });
 export function RatesSection({ base }: { base: CurrencyCode }) {
   const rates = useQuery({ queryKey: RATES_KEY, queryFn: resultsApi.rates });
   return (
-    <Section title="Taxas de câmbio">
+    <Section title="Taxas de câmbio" description="Usadas para converter compras e vendas.">
       <p className="border-b border-border pb-3 text-xs text-text-muted">
         Sugestão para compras, despesas e estimativas dos pedidos. Comercial e turismo seguem a
         cotação do dia e se atualizam sozinhas; a margem cobre spread e IOF. O padrão é a comercial;

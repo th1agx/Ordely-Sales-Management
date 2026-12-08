@@ -184,114 +184,118 @@ export function OrdersScreen() {
   const filtered = Boolean(term || customerId);
 
   return (
-    <div className={selected ? 'grid grid-cols-[minmax(0,1fr)_380px] items-start gap-6' : ''}>
-      <div className="min-w-0">
-        <PageHeader
-          title={messages.nav.orders}
-          description={
-            counts
-              ? `${inProgress} em andamento${
-                  overview.data?.receivableMinor && (can('finance.read') || customerId)
-                    ? ` · ${amount(overview.data.receivableMinor)} a receber`
-                    : ''
-                }`
-              : undefined
-          }
-          // "Novo pedido" fica no menu lateral e, no celular, no "+" da barra inferior.
-        />
-        <div className="flex flex-col gap-2">
-          <SearchField
-            full
-            ref={searchRef}
-            label="Buscar por cliente ou número"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          {customerId ? (
-            <Button className="self-start" onClick={() => set('cliente', '')}>
-              Cliente: {customer.data?.name ?? '…'} <X size={14} aria-label="remover filtro" />
-            </Button>
-          ) : null}
-          <StageTabs
-            label="Etapa"
-            tabs={tabs.map((item) => ({
-              value: item.filter,
-              label: item.label,
-              ...(counts && item.filter !== 'all' ? { count: counts[item.filter] } : {}),
-            }))}
-            value={filter ?? 'all'}
-            onChange={(value) => set('filtro', STAGES.find((item) => item.filter === value)!.slug)}
-          />
-        </div>
-        {current && counts ? (
-          <TabTotal value={sums && sum && !term ? amount(sum) : undefined}>
-            {sums && sum && !term ? (
-              <>
-                <Usd minor={sum} currency={organization.baseCurrency} className="" />
-                <span>{current.sum.text}</span>
-              </>
+    <>
+      <PageHeader
+        title={messages.nav.orders}
+        description={
+          counts
+            ? `${inProgress} em andamento${
+                overview.data?.receivableMinor && (can('finance.read') || customerId)
+                  ? ` · ${amount(overview.data.receivableMinor)} a receber`
+                  : ''
+              }`
+            : undefined
+        }
+        // "Novo pedido" fica no menu lateral e, no celular, no "+" da barra inferior.
+      />
+      <div className={selected ? 'grid grid-cols-[minmax(0,1fr)_380px] items-start gap-6' : ''}>
+        <div className="min-w-0">
+          <div className="flex flex-col gap-2">
+            <SearchField
+              full
+              ref={searchRef}
+              label="Buscar por cliente ou número"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+            {customerId ? (
+              <Button className="self-start" onClick={() => set('cliente', '')}>
+                Cliente: {customer.data?.name ?? '…'} <X size={14} aria-label="remover filtro" />
+              </Button>
             ) : null}
-            {total === undefined ? null : (
-              <span>
-                {total} {total === 1 ? 'pedido' : 'pedidos'}
-              </span>
-            )}
-          </TabTotal>
-        ) : null}
+            <StageTabs
+              label="Etapa"
+              tabs={tabs.map((item) => ({
+                value: item.filter,
+                label: item.label,
+                ...(counts && item.filter !== 'all' ? { count: counts[item.filter] } : {}),
+              }))}
+              value={filter ?? 'all'}
+              onChange={(value) =>
+                set('filtro', STAGES.find((item) => item.filter === value)!.slug)
+              }
+            />
+          </div>
+          {current && counts ? (
+            <TabTotal value={sums && sum && !term ? amount(sum) : undefined}>
+              {sums && sum && !term ? (
+                <>
+                  <Usd minor={sum} currency={organization.baseCurrency} className="" />
+                  <span>{current.sum.text}</span>
+                </>
+              ) : null}
+              {total === undefined ? null : (
+                <span>
+                  {total} {total === 1 ? 'pedido' : 'pedidos'}
+                </span>
+              )}
+            </TabTotal>
+          ) : null}
 
-        {!orders ? (
-          list.error || overview.error ? (
-            <QueryState
-              error={list.error ?? overview.error}
-              onRetry={() => {
-                void overview.refetch();
-                void list.refetch();
-              }}
-            />
-          ) : (
-            <ListSkeleton />
-          )
-        ) : orders.length === 0 ? (
-          <EmptyState>
-            {filtered ? (
-              <>
-                <p>Nenhum pedido com esses filtros.</p>
-                <Button
-                  className="mt-3"
-                  onClick={() => {
-                    setSearch('');
-                    router.replace('/pedidos', { scroll: false });
-                  }}
-                >
-                  Limpar filtros
-                </Button>
-              </>
+          {!orders ? (
+            list.error || overview.error ? (
+              <QueryState
+                error={list.error ?? overview.error}
+                onRetry={() => {
+                  void overview.refetch();
+                  void list.refetch();
+                }}
+              />
             ) : (
-              <>
-                <p>{counts?.all === 0 ? messages.empty.orders : current?.empty}</p>
-                {selling && counts?.all === 0 ? (
-                  <Link href="/pedidos/novo" className={buttonClass('primary', 'md', 'mt-4')}>
-                    Registrar o primeiro pedido
-                  </Link>
-                ) : null}
-              </>
-            )}
-          </EmptyState>
-        ) : (
-          <>
-            <OrderRows orders={orders} selected={selected} onOpen={open} />
-            <Pagination
-              label="pedidos"
-              range={pageRange(page, ORDERS_PAGE, orders.length, total)}
-              total={total}
-              hasNext={page < loaded || Boolean(list.hasNextPage)}
-              busy={list.isFetchingNextPage}
-              onChange={turn}
-            />
-          </>
-        )}
+              <ListSkeleton />
+            )
+          ) : orders.length === 0 ? (
+            <EmptyState>
+              {filtered ? (
+                <>
+                  <p>Nenhum pedido com esses filtros.</p>
+                  <Button
+                    className="mt-3"
+                    onClick={() => {
+                      setSearch('');
+                      router.replace('/pedidos', { scroll: false });
+                    }}
+                  >
+                    Limpar filtros
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <p>{counts?.all === 0 ? messages.empty.orders : current?.empty}</p>
+                  {selling && counts?.all === 0 ? (
+                    <Link href="/pedidos/novo" className={buttonClass('primary', 'md', 'mt-4')}>
+                      Registrar o primeiro pedido
+                    </Link>
+                  ) : null}
+                </>
+              )}
+            </EmptyState>
+          ) : (
+            <>
+              <OrderRows orders={orders} selected={selected} onOpen={open} />
+              <Pagination
+                label="pedidos"
+                range={pageRange(page, ORDERS_PAGE, orders.length, total)}
+                total={total}
+                hasNext={page < loaded || Boolean(list.hasNextPage)}
+                busy={list.isFetchingNextPage}
+                onChange={turn}
+              />
+            </>
+          )}
+        </div>
+        {selected ? <OrderRail id={selected} onClose={() => setPicked(null)} /> : null}
       </div>
-      {selected ? <OrderRail id={selected} onClose={() => setPicked(null)} /> : null}
-    </div>
+    </>
   );
 }

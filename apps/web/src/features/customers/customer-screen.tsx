@@ -168,23 +168,24 @@ function CustomerView({ customer }: { customer: CustomerDto }) {
             ]}
           />
         }
-      />
-      <KeyFigures
-        figures={[
-          {
-            label: 'Saldo devedor',
-            value: balance === null ? '–' : amount(balance),
-            note: history?.owingSince ? `o mais antigo desde ${day(history.owingSince)}` : null,
-          },
-          { label: 'Total comprado', value: purchased === null ? '–' : amount(purchased) },
-          {
-            label: 'Pedidos',
-            value: history?.orders ?? '–',
-            note: history?.lastOrderOn ? `o último em ${day(history.lastOrderOn)}` : null,
-          },
-          { label: 'Ticket médio', value: ticket },
-        ]}
-      />
+      >
+        <KeyFigures
+          figures={[
+            {
+              label: 'Saldo devedor',
+              value: balance === null ? '–' : amount(balance),
+              note: history?.owingSince ? `o mais antigo desde ${day(history.owingSince)}` : null,
+            },
+            { label: 'Total comprado', value: purchased === null ? '–' : amount(purchased) },
+            {
+              label: 'Pedidos',
+              value: history?.orders ?? '–',
+              note: history?.lastOrderOn ? `o último em ${day(history.lastOrderOn)}` : null,
+            },
+            { label: 'Ticket médio', value: ticket },
+          ]}
+        />
+      </PageHeader>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">

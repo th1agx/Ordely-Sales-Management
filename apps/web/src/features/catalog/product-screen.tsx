@@ -120,8 +120,9 @@ function ProductView({ product }: { product: ProductDto }) {
             ]}
           />
         }
-      />
-      <KeyFigures figures={figuresOf(product, data, amount, can('profit.read'))} />
+      >
+        <KeyFigures figures={figuresOf(product, data, amount, can('profit.read'))} />
+      </PageHeader>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="flex min-w-0 flex-col gap-4">

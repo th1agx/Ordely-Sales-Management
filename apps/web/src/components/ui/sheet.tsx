@@ -108,7 +108,10 @@ export function Sheet({
               </Dialog.Close>
             )}
           </header>
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
+          {/* Rolável pelo teclado mesmo quando todos os campos estão travados. */}
+          <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto px-5 py-4 -outline-offset-2">
+            {children}
+          </div>
           {footer ? (
             <footer className="flex flex-wrap justify-end gap-2 border-t border-border px-5 pt-3.5 pb-[max(14px,env(safe-area-inset-bottom))] *:last:flex-1">
               {footer}

@@ -22,7 +22,7 @@ import { StoreLogo } from '@/features/session/store-logo';
 import { ME_KEY } from '@/features/session/use-me';
 import { shrinkImage } from '@/lib/image';
 import { settingsApi } from './api';
-import { Section } from './section';
+import { SaveRow, Section } from './section';
 
 function useRefreshStore() {
   const queryClient = useQueryClient();
@@ -36,11 +36,13 @@ function useRefreshStore() {
 /** Um bloco de dados da loja com o próprio botão de salvar. */
 function StoreForm({
   title,
+  description,
   changes,
   dirty,
   children,
 }: {
   title: string;
+  description: string;
   changes: () => OrganizationUpdate;
   dirty: boolean;
   children: ReactNode;
@@ -63,13 +65,16 @@ function StoreForm({
     if (checked.success) save.mutate(input);
   }
   return (
-    <Section title={title}>
+    <Section title={title} description={description}>
       <form noValidate className="flex flex-col gap-4 pt-1 pb-4" onSubmit={submit}>
         {children}
         <FormError message={problem ?? save.error?.message} />
-        <Button type="submit" className="self-start" disabled={save.isPending || !dirty}>
-          {save.isPending ? 'Salvando…' : `Salvar ${title.toLowerCase()}`}
-        </Button>
+        <SaveRow
+          label={`Salvar ${title.toLowerCase()}`}
+          dirty={dirty}
+          pending={save.isPending}
+          saved={save.isSuccess}
+        />
       </form>
     </Section>
   );
@@ -103,7 +108,12 @@ function Contact({ store }: { store: OrganizationDto }) {
     address: store.address ?? '',
   });
   return (
-    <StoreForm title="Contato" dirty={dirty} changes={() => draft}>
+    <StoreForm
+      title="Contato"
+      description="Como o cliente encontra a loja."
+      dirty={dirty}
+      changes={() => draft}
+    >
       <Field label="Telefone da loja">
         <Input
           type="tel"
@@ -148,6 +158,7 @@ function Selling({ store }: { store: OrganizationDto }) {
   return (
     <StoreForm
       title="Vendas"
+      description="O que o pedido novo já traz preenchido."
       dirty={dirty}
       changes={() => ({
         paymentMethods: draft.paymentMethods,
@@ -190,7 +201,12 @@ function Messages({ store }: { store: OrganizationDto }) {
   });
   const greeting = (draft.messageGreeting.trim() || 'Olá, {nome}.').replaceAll('{nome}', 'Maria');
   return (
-    <StoreForm title="Mensagens" dirty={dirty} changes={() => draft}>
+    <StoreForm
+      title="Mensagens"
+      description="O texto da proposta, do saldo e do recibo."
+      dirty={dirty}
+      changes={() => draft}
+    >
       <Field label="Saudação" hint="Use {nome} onde entra o primeiro nome do cliente.">
         <Input
           maxLength={200}
@@ -248,7 +264,7 @@ export function LogoSection() {
   });
 
   return (
-    <Section title="Logo da loja">
+    <Section title="Logo da loja" description="Aparece no menu e na lista impressa.">
       <div className="flex items-center gap-4 pt-1 pb-4">
         <StoreLogo
           organization={organization}
@@ -260,9 +276,7 @@ export function LogoSection() {
           }
         />
         <div className="flex min-w-0 flex-col items-start gap-2">
-          <p className="text-xs text-text-muted">
-            PNG, JPEG ou WebP. Aparece no menu e na lista impressa.
-          </p>
+          <p className="text-xs text-text-muted">PNG, JPEG ou WebP.</p>
           <div className="flex flex-wrap gap-2">
             <Button disabled={upload.isPending} onClick={() => input.current?.click()}>
               {upload.isPending ? 'Enviando…' : 'Escolher imagem'}

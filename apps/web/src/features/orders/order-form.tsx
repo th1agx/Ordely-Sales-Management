@@ -310,378 +310,422 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
   const errorAt = (field: OrderField) => (problem?.field === field ? problem.message : undefined);
 
   return (
-    <div className="mx-auto max-w-[680px] pb-44 md:pb-0">
+    <div className="mx-auto max-w-[680px] pb-44 md:pb-0 lg:max-w-[1060px]">
       <PageHeader
+        plain
         title={order ? `Editar pedido #${order.number}` : 'Novo pedido'}
         back={{ label: order ? `o pedido #${order.number}` : 'Pedidos', onClick: leave }}
       />
 
-      <div className="flex flex-col gap-4">
-        <Panel title="Cliente">
-          {customer ? (
-            <div className="flex min-h-12 items-center justify-between gap-3">
-              <span className="flex min-w-0 items-center gap-1">
-                <span className="min-w-0">
-                  <span className="block truncate text-[16px] font-medium">{customer.name}</span>
-                  <CustomerContact id={customer.id} />
+      {/* No desktop, o preenchimento à esquerda e o resumo, parado, à direita. */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
+        <div className="flex min-w-0 flex-col gap-4">
+          <Panel title="Cliente">
+            {customer ? (
+              <div className="flex min-h-12 items-center justify-between gap-3">
+                <span className="flex min-w-0 items-center gap-1">
+                  <span className="min-w-0">
+                    <span className="block truncate text-[16px] font-medium">{customer.name}</span>
+                    <CustomerContact id={customer.id} />
+                  </span>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Editar ${customer.name}`}
+                    onClick={() => setEditing({ customer: customer.id })}
+                  >
+                    <Pencil size={16} aria-hidden />
+                  </Button>
                 </span>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  aria-label={`Editar ${customer.name}`}
-                  onClick={() => setEditing({ customer: customer.id })}
-                >
-                  <Pencil size={16} aria-hidden />
+                <Button size="sm" onClick={() => change(setCustomer)(null)}>
+                  Trocar
                 </Button>
-              </span>
-              <Button size="sm" onClick={() => change(setCustomer)(null)}>
-                Trocar
-              </Button>
-            </div>
-          ) : (
-            <CustomerPicker
-              onPick={change(setCustomer)}
-              errorId={errorAt('customer') ? customerErrorId : undefined}
-            />
-          )}
-          <FieldProblem id={customerErrorId} message={errorAt('customer')} />
-        </Panel>
+              </div>
+            ) : (
+              <CustomerPicker
+                onPick={change(setCustomer)}
+                errorId={errorAt('customer') ? customerErrorId : undefined}
+              />
+            )}
+            <FieldProblem id={customerErrorId} message={errorAt('customer')} />
+          </Panel>
 
-        <Panel title="Produtos">
-          {items.length > 0 ? (
-            <ul className="mb-3 divide-y divide-border">
-              {items.map((item) => (
-                <li key={item.key} className="py-3 first:pt-0">
-                  <div className="mb-2 flex items-start justify-between gap-2">
-                    <span className="flex min-w-0 items-start gap-1">
-                      <span className="min-w-0">
-                        <span className="block text-[15px] font-semibold leading-5">
-                          {item.name}
+          <Panel title="Produtos">
+            {items.length > 0 ? (
+              <ul className="mb-3 divide-y divide-border">
+                {items.map((item) => (
+                  <li key={item.key} className="py-3 first:pt-0">
+                    <div className="mb-2 flex items-start justify-between gap-2">
+                      <span className="flex min-w-0 items-start gap-1">
+                        <span className="min-w-0">
+                          <span className="block text-[15px] font-semibold leading-5">
+                            {item.name}
+                          </span>
+                          <span className="text-xs text-text-muted">
+                            <span className="font-mono">{item.sku}</span>
+                            {item.listPriceMinor ? (
+                              <>
+                                {' · '}Preço de tabela{' '}
+                                <span className="font-mono">{amount(item.listPriceMinor)}</span>
+                              </>
+                            ) : null}
+                          </span>
                         </span>
-                        <span className="text-xs text-text-muted">
-                          <span className="font-mono">{item.sku}</span>
-                          {item.listPriceMinor ? (
-                            <>
-                              {' · '}Preço de tabela{' '}
-                              <span className="font-mono">{amount(item.listPriceMinor)}</span>
-                            </>
-                          ) : null}
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="-mt-1.5 shrink-0"
+                          aria-label={`Editar ${item.name}`}
+                          onClick={() => setEditing({ product: item.productId })}
+                        >
+                          <Pencil size={16} aria-hidden />
+                        </Button>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1">
+                        <span className="text-right font-mono text-[13px]">
+                          {amount(itemSubtotal(item))}
+                          <Usd minor={itemSubtotal(item)} currency={currency} />
                         </span>
+                        <Button
+                          size="icon"
+                          variant="danger"
+                          aria-label={`Remover ${item.name}`}
+                          onClick={() => removeItem(item)}
+                        >
+                          <Trash2 size={16} aria-hidden />
+                        </Button>
                       </span>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="-mt-1.5 shrink-0"
-                        aria-label={`Editar ${item.name}`}
-                        onClick={() => setEditing({ product: item.productId })}
-                      >
-                        <Pencil size={16} aria-hidden />
-                      </Button>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-1">
-                      <span className="text-right font-mono text-[13px]">
-                        {amount(itemSubtotal(item))}
-                        <Usd minor={itemSubtotal(item)} currency={currency} />
-                      </span>
-                      <Button
-                        size="icon"
-                        variant="danger"
-                        aria-label={`Remover ${item.name}`}
-                        onClick={() => removeItem(item)}
-                      >
-                        <Trash2 size={16} aria-hidden />
-                      </Button>
-                    </span>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <div className="flex flex-col gap-1.5">
-                      <span aria-hidden className="text-[13px] font-medium">
-                        Quantidade
-                      </span>
-                      <QuantityStepper
-                        label={`Quantidade de ${item.name}`}
-                        value={item.quantity}
-                        min={item.minimum}
-                        max={9999}
-                        onChange={(quantity) => patchItem(item.key, { quantity })}
-                      />
                     </div>
-                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <span aria-hidden className="text-[13px] font-medium">
-                        Preço neste pedido
-                      </span>
-                      <MoneyInput
-                        label={`Preço de ${item.name}`}
-                        currency={currency}
-                        aria-invalid={problem?.itemKey === item.key}
-                        aria-describedby={
-                          problem?.itemKey === item.key ? `price-error-${item.key}` : undefined
-                        }
-                        value={item.unitPriceMinor}
-                        onChange={(unitPriceMinor) =>
-                          patchItem(item.key, { unitPriceMinor, usdMinor: undefined })
-                        }
-                      />
-                      {dollarPrice ? (
-                        <MoneyInput
-                          label={`Preço em dólar de ${item.name}`}
-                          currency="USD"
-                          value={
-                            item.usdMinor ??
-                            convertBack(money(item.unitPriceMinor, currency), 'USD', dollarPrice)
-                              .amountMinor
-                          }
-                          onChange={(usdMinor) =>
-                            patchItem(item.key, {
-                              usdMinor,
-                              unitPriceMinor: convert(money(usdMinor, 'USD'), currency, dollarPrice)
-                                .amountMinor,
-                            })
-                          }
+                    <div className="flex items-start gap-3">
+                      <div className="flex flex-col gap-1.5">
+                        <span aria-hidden className="text-[13px] font-medium">
+                          Quantidade
+                        </span>
+                        <QuantityStepper
+                          label={`Quantidade de ${item.name}`}
+                          value={item.quantity}
+                          min={item.minimum}
+                          max={9999}
+                          onChange={(quantity) => patchItem(item.key, { quantity })}
                         />
-                      ) : null}
-                    </div>
-                  </div>
-                  {leftovers.get(item.productId) ? (
-                    <p className="mt-1.5 text-[13px] text-text-muted">
-                      {leftovers.get(item.productId)} em sobra: dá para usar depois de salvar o
-                      pedido.
-                    </p>
-                  ) : null}
-                  {problem?.itemKey === item.key ? (
-                    <FieldProblem id={`price-error-${item.key}`} message={problem.message} />
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <ProductPicker
-            currency={currency}
-            onPick={addProduct}
-            inOrder={inOrder}
-            leftovers={leftovers}
-            errorId={errorAt('items') ? itemsErrorId : undefined}
-          />
-          <FieldProblem id={itemsErrorId} message={errorAt('items')} />
-        </Panel>
-
-        {editing && 'customer' in editing ? (
-          <CustomerSheet
-            id={editing.customer}
-            onSaved={(saved) =>
-              setCustomer({
-                id: saved.id,
-                name: saved.name,
-                phone: saved.phone,
-                whatsapp: saved.whatsapp,
-              })
-            }
-            onClose={() => setEditing(null)}
-          />
-        ) : null}
-        {editing && 'product' in editing ? (
-          <ProductSheet
-            id={editing.product}
-            onSaved={productSaved}
-            onClose={() => setEditing(null)}
-          />
-        ) : null}
-
-        <Panel title="Detalhes">
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-3">
-              <ChoiceGroup
-                label="Taxa cobrada"
-                value={feeScope}
-                options={[
-                  { value: 'order', label: 'No pedido' },
-                  { value: 'item', label: 'Por produto' },
-                ]}
-                onChange={(scope) => {
-                  setFeeTouched(true);
-                  change(setFeeScope)(scope);
-                }}
-              />
-              <ChoiceGroup
-                label="Taxa em"
-                value={feeScope === 'order' ? fee.kind : itemFeeKind}
-                options={[
-                  { value: 'amount', label: currency },
-                  { value: 'percent', label: '%' },
-                ]}
-                onChange={(kind) => {
-                  if (feeScope === 'order') return changeFee({ kind });
-                  setFeeTouched(true);
-                  change(setItemFeeKind)(kind);
-                }}
-              />
-              {feeScope === 'order' ? (
-                <Field
-                  label="Taxa"
-                  hint="Somada ao total que o cliente paga."
-                  error={errorAt('fee')}
-                >
-                  {fee.kind === 'amount' ? (
-                    <MoneyInput
-                      label="Taxa"
-                      currency={currency}
-                      value={fee.amountMinor}
-                      onChange={(amountMinor) => changeFee({ amountMinor })}
-                    />
-                  ) : (
-                    <Input
-                      inputMode="decimal"
-                      value={fee.percent}
-                      onChange={(event) => changeFee({ percent: event.target.value.trim() })}
-                    />
-                  )}
-                </Field>
-              ) : items.length === 0 ? (
-                <p className="text-[13px] text-text-muted">
-                  Adicione os produtos para informar a taxa de cada um.
-                </p>
-              ) : (
-                <>
-                  {items.map((item) =>
-                    itemFeeKind === 'amount' ? (
-                      <Field key={item.key} label={`Taxa por unidade de ${item.name}`}>
+                      </div>
+                      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                        <span aria-hidden className="text-[13px] font-medium">
+                          Preço neste pedido
+                        </span>
                         <MoneyInput
-                          label={`Taxa por unidade de ${item.name}`}
+                          label={`Preço de ${item.name}`}
                           currency={currency}
-                          value={item.feeMinor ?? 0n}
-                          onChange={(feeMinor) => {
-                            setFeeTouched(true);
-                            patchItem(item.key, { feeMinor });
-                          }}
+                          aria-invalid={problem?.itemKey === item.key}
+                          aria-describedby={
+                            problem?.itemKey === item.key ? `price-error-${item.key}` : undefined
+                          }
+                          value={item.unitPriceMinor}
+                          onChange={(unitPriceMinor) =>
+                            patchItem(item.key, { unitPriceMinor, usdMinor: undefined })
+                          }
                         />
-                      </Field>
-                    ) : (
-                      <Field key={item.key} label={`Taxa em % de ${item.name}`}>
-                        <Input
-                          inputMode="decimal"
-                          value={item.feePercent ?? ''}
-                          onChange={(event) => {
-                            setFeeTouched(true);
-                            patchItem(item.key, { feePercent: event.target.value.trim() });
-                          }}
-                        />
-                      </Field>
-                    ),
-                  )}
-                  <p className="text-[13px] text-text-muted">Somada ao total que o cliente paga.</p>
-                  <FieldProblem id="item-fee-error" message={errorAt('fee')} />
-                </>
-              )}
-            </div>
-            <Disclosure title="Desconto" open={startsDiscounted || Boolean(errorAt('discount'))}>
-              <div className="flex flex-col gap-3 pb-1">
+                        {dollarPrice ? (
+                          <MoneyInput
+                            label={`Preço em dólar de ${item.name}`}
+                            currency="USD"
+                            value={
+                              item.usdMinor ??
+                              convertBack(money(item.unitPriceMinor, currency), 'USD', dollarPrice)
+                                .amountMinor
+                            }
+                            onChange={(usdMinor) =>
+                              patchItem(item.key, {
+                                usdMinor,
+                                unitPriceMinor: convert(
+                                  money(usdMinor, 'USD'),
+                                  currency,
+                                  dollarPrice,
+                                ).amountMinor,
+                              })
+                            }
+                          />
+                        ) : null}
+                      </div>
+                    </div>
+                    {leftovers.get(item.productId) ? (
+                      <p className="mt-1.5 text-[13px] text-text-muted">
+                        {leftovers.get(item.productId)} em sobra: dá para usar depois de salvar o
+                        pedido.
+                      </p>
+                    ) : null}
+                    {problem?.itemKey === item.key ? (
+                      <FieldProblem id={`price-error-${item.key}`} message={problem.message} />
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <ProductPicker
+              currency={currency}
+              onPick={addProduct}
+              inOrder={inOrder}
+              leftovers={leftovers}
+              errorId={errorAt('items') ? itemsErrorId : undefined}
+            />
+            <FieldProblem id={itemsErrorId} message={errorAt('items')} />
+          </Panel>
+
+          {editing && 'customer' in editing ? (
+            <CustomerSheet
+              id={editing.customer}
+              onSaved={(saved) =>
+                setCustomer({
+                  id: saved.id,
+                  name: saved.name,
+                  phone: saved.phone,
+                  whatsapp: saved.whatsapp,
+                })
+              }
+              onClose={() => setEditing(null)}
+            />
+          ) : null}
+          {editing && 'product' in editing ? (
+            <ProductSheet
+              id={editing.product}
+              onSaved={productSaved}
+              onClose={() => setEditing(null)}
+            />
+          ) : null}
+
+          <Panel title="Detalhes">
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-3">
                 <ChoiceGroup
-                  label="Desconto em"
-                  value={discount.kind}
+                  label="Taxa cobrada"
+                  value={feeScope}
+                  options={[
+                    { value: 'order', label: 'No pedido' },
+                    { value: 'item', label: 'Por produto' },
+                  ]}
+                  onChange={(scope) => {
+                    setFeeTouched(true);
+                    change(setFeeScope)(scope);
+                  }}
+                />
+                <ChoiceGroup
+                  label="Taxa em"
+                  value={feeScope === 'order' ? fee.kind : itemFeeKind}
                   options={[
                     { value: 'amount', label: currency },
                     { value: 'percent', label: '%' },
                   ]}
-                  onChange={(kind) => changeDiscount({ kind })}
+                  onChange={(kind) => {
+                    if (feeScope === 'order') return changeFee({ kind });
+                    setFeeTouched(true);
+                    change(setItemFeeKind)(kind);
+                  }}
                 />
-                <Field label="Desconto" error={errorAt('discount')}>
-                  {discount.kind === 'amount' ? (
-                    <MoneyInput
-                      label="Desconto"
-                      currency={currency}
-                      value={discount.amountMinor}
-                      onChange={(amountMinor) => changeDiscount({ amountMinor })}
-                    />
-                  ) : (
-                    <Input
-                      inputMode="decimal"
-                      value={discount.percent}
-                      onChange={(event) => changeDiscount({ percent: event.target.value.trim() })}
-                    />
-                  )}
-                </Field>
+                {feeScope === 'order' ? (
+                  <Field
+                    label="Taxa"
+                    hint="Somada ao total que o cliente paga."
+                    error={errorAt('fee')}
+                  >
+                    {fee.kind === 'amount' ? (
+                      <MoneyInput
+                        label="Taxa"
+                        currency={currency}
+                        value={fee.amountMinor}
+                        onChange={(amountMinor) => changeFee({ amountMinor })}
+                      />
+                    ) : (
+                      <Input
+                        inputMode="decimal"
+                        value={fee.percent}
+                        onChange={(event) => changeFee({ percent: event.target.value.trim() })}
+                      />
+                    )}
+                  </Field>
+                ) : items.length === 0 ? (
+                  <p className="text-[13px] text-text-muted">
+                    Adicione os produtos para informar a taxa de cada um.
+                  </p>
+                ) : (
+                  <>
+                    {items.map((item) =>
+                      itemFeeKind === 'amount' ? (
+                        <Field key={item.key} label={`Taxa por unidade de ${item.name}`}>
+                          <MoneyInput
+                            label={`Taxa por unidade de ${item.name}`}
+                            currency={currency}
+                            value={item.feeMinor ?? 0n}
+                            onChange={(feeMinor) => {
+                              setFeeTouched(true);
+                              patchItem(item.key, { feeMinor });
+                            }}
+                          />
+                        </Field>
+                      ) : (
+                        <Field key={item.key} label={`Taxa em % de ${item.name}`}>
+                          <Input
+                            inputMode="decimal"
+                            value={item.feePercent ?? ''}
+                            onChange={(event) => {
+                              setFeeTouched(true);
+                              patchItem(item.key, { feePercent: event.target.value.trim() });
+                            }}
+                          />
+                        </Field>
+                      ),
+                    )}
+                    <p className="text-[13px] text-text-muted">
+                      Somada ao total que o cliente paga.
+                    </p>
+                    <FieldProblem id="item-fee-error" message={errorAt('fee')} />
+                  </>
+                )}
               </div>
-            </Disclosure>
-            <DateField
-              clearable
-              label="Previsão de atendimento"
-              value={expectedDate}
-              onChange={change(setExpectedDate)}
-            />
-            <Field label="Observações">
-              <Textarea
-                maxLength={1000}
-                value={notes}
-                onChange={(event) => change(setNotes)(event.target.value)}
-              />
-            </Field>
-          </div>
-        </Panel>
-
-        {order ? null : (
-          <div className="border-t border-border-strong py-1">
-            <Disclosure title="Registrar adiantamento">
-              <div className="flex flex-col gap-3 pb-3">
-                <Field label="Valor recebido" error={errorAt('advance')}>
-                  <MoneyInput
-                    label="Adiantamento"
-                    currency={currency}
-                    value={advance}
-                    onChange={change(setAdvance)}
+              <Disclosure title="Desconto" open={startsDiscounted || Boolean(errorAt('discount'))}>
+                <div className="flex flex-col gap-3 pb-1">
+                  <ChoiceGroup
+                    label="Desconto em"
+                    value={discount.kind}
+                    options={[
+                      { value: 'amount', label: currency },
+                      { value: 'percent', label: '%' },
+                    ]}
+                    onChange={(kind) => changeDiscount({ kind })}
                   />
-                </Field>
-                <ChoiceGroup label="Forma" value={method} options={methods} onChange={setMethod} />
-              </div>
-            </Disclosure>
-          </div>
-        )}
-      </div>
-
-      <div className="order-form-footer fixed inset-x-0 bottom-0 z-10 border-t-2 border-text bg-surface px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:static md:mt-4 md:bg-transparent md:px-0 md:pb-0">
-        <p role="alert" className="mb-2 text-[13px] text-danger empty:hidden">
-          {message}
-        </p>
-        {stale ? (
-          <Button className="mb-2 w-full" onClick={() => window.location.reload()}>
-            Recarregar o pedido
-          </Button>
-        ) : null}
-        <div className="mb-3 flex items-baseline justify-between gap-3">
-          <span className="text-text-muted">
-            Total
-            {totals && totals.discountMinor > 0n
-              ? ` (desconto de ${withUsd(amount(totals.discountMinor), usd(totals.discountMinor))})`
-              : ''}
-            {totals && totals.feeMinor > 0n
-              ? ` (taxa de ${withUsd(amount(totals.feeMinor), usd(totals.feeMinor))})`
-              : ''}
-          </span>
-          <span className="font-display text-[30px] font-semibold leading-9">
-            {totals ? amount(totals.totalMinor) : '–'}
-            {totals ? (
-              <Usd
-                minor={totals.totalMinor}
-                currency={currency}
-                className="block text-right text-[14px] font-normal leading-5 text-text-muted"
+                  <Field label="Desconto" error={errorAt('discount')}>
+                    {discount.kind === 'amount' ? (
+                      <MoneyInput
+                        label="Desconto"
+                        currency={currency}
+                        value={discount.amountMinor}
+                        onChange={(amountMinor) => changeDiscount({ amountMinor })}
+                      />
+                    ) : (
+                      <Input
+                        inputMode="decimal"
+                        value={discount.percent}
+                        onChange={(event) => changeDiscount({ percent: event.target.value.trim() })}
+                      />
+                    )}
+                  </Field>
+                </div>
+              </Disclosure>
+              <DateField
+                clearable
+                label="Previsão de atendimento"
+                value={expectedDate}
+                onChange={change(setExpectedDate)}
               />
-            ) : null}
-          </span>
-        </div>
-        <DollarRate currency={currency} className="-mt-2 mb-3 text-right text-xs text-text-muted" />
-        <div className="flex gap-2">
+              <Field label="Observações">
+                <Textarea
+                  maxLength={1000}
+                  value={notes}
+                  onChange={(event) => change(setNotes)(event.target.value)}
+                />
+              </Field>
+            </div>
+          </Panel>
+
           {order ? null : (
-            <Button disabled={save.isPending} onClick={() => submit(true)}>
-              Salvar rascunho
-            </Button>
+            <div className="border-t border-border-strong py-1">
+              <Disclosure title="Registrar adiantamento">
+                <div className="flex flex-col gap-3 pb-3">
+                  <Field label="Valor recebido" error={errorAt('advance')}>
+                    <MoneyInput
+                      label="Adiantamento"
+                      currency={currency}
+                      value={advance}
+                      onChange={change(setAdvance)}
+                    />
+                  </Field>
+                  <ChoiceGroup
+                    label="Forma"
+                    value={method}
+                    options={methods}
+                    onChange={setMethod}
+                  />
+                </div>
+              </Disclosure>
+            </div>
           )}
-          <Button
-            variant="primary"
-            className="flex-1"
-            disabled={save.isPending}
-            onClick={() => submit(false)}
-          >
-            {save.isPending ? 'Salvando…' : order ? 'Salvar alterações' : 'Confirmar pedido'}
-          </Button>
+        </div>
+
+        <div className="order-form-footer fixed inset-x-0 bottom-0 z-10 border-t-2 border-text bg-surface px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:static md:mt-4 md:bg-transparent md:px-0 md:pb-0 lg:sticky lg:top-6 lg:mt-0 lg:flex lg:flex-col lg:rounded-lg lg:border lg:border-border lg:bg-surface lg:p-5">
+          <p role="alert" className="mb-2 text-[13px] text-danger empty:hidden">
+            {message}
+          </p>
+          {stale ? (
+            <Button className="mb-2 w-full" onClick={() => window.location.reload()}>
+              Recarregar o pedido
+            </Button>
+          ) : null}
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <span className="text-text-muted">
+              Total
+              <span className="lg:hidden">
+                {totals && totals.discountMinor > 0n
+                  ? ` (desconto de ${withUsd(amount(totals.discountMinor), usd(totals.discountMinor))})`
+                  : ''}
+                {totals && totals.feeMinor > 0n
+                  ? ` (taxa de ${withUsd(amount(totals.feeMinor), usd(totals.feeMinor))})`
+                  : ''}
+              </span>
+            </span>
+            <span className="font-display text-[30px] font-semibold leading-9">
+              {totals ? amount(totals.totalMinor) : '–'}
+              {totals ? (
+                <Usd
+                  minor={totals.totalMinor}
+                  currency={currency}
+                  className="block text-right text-[14px] font-normal leading-5 text-text-muted"
+                />
+              ) : null}
+            </span>
+          </div>
+          <DollarRate
+            currency={currency}
+            className="-mt-2 mb-3 text-right text-xs text-text-muted"
+          />
+          <div className="hidden lg:order-first lg:block">
+            <h2 className="text-[14px] font-semibold">Resumo</h2>
+            <p className="mt-0.5 truncate text-[13px] text-text-muted">
+              {customer ? customer.name : 'Sem cliente ainda'}
+            </p>
+            <dl className="my-4 flex flex-col gap-2 border-y border-border py-3 text-[13px]">
+              {(
+                [
+                  ['Unidades', String(items.reduce((sum, item) => sum + (item.quantity || 0), 0))],
+                  ['Subtotal', totals ? amount(totals.subtotalMinor) : '–'],
+                  totals && totals.discountMinor > 0n
+                    ? ['Desconto', `− ${amount(totals.discountMinor)}`]
+                    : null,
+                  totals && totals.feeMinor > 0n ? ['Taxa', amount(totals.feeMinor)] : null,
+                ] as const
+              ).map((line) =>
+                line ? (
+                  <div key={line[0]} className="flex justify-between gap-3">
+                    <dt className="text-text-muted">{line[0]}</dt>
+                    <dd className="font-mono">{line[1]}</dd>
+                  </div>
+                ) : null,
+              )}
+            </dl>
+          </div>
+          <div className="flex gap-2 lg:flex-col-reverse">
+            {order ? null : (
+              <Button disabled={save.isPending} onClick={() => submit(true)}>
+                Salvar rascunho
+              </Button>
+            )}
+            <Button
+              variant="primary"
+              className="flex-1 lg:flex-none"
+              disabled={save.isPending}
+              onClick={() => submit(false)}
+            >
+              {save.isPending ? 'Salvando…' : order ? 'Salvar alterações' : 'Confirmar pedido'}
+            </Button>
+          </div>
         </div>
       </div>
     </div>

@@ -7,11 +7,24 @@ export interface KeyFigure {
 }
 
 /**
- * Os números de uma ficha, numa linha entre dois filetes. O primeiro é o que mais importa.
+ * Os números de uma ficha, numa linha dentro da faixa do cabeçalho. O primeiro é o que mais importa.
  */
-export function KeyFigures({ figures }: { figures: KeyFigure[] }) {
+export function KeyFigures({
+  figures,
+  standalone = false,
+}: {
+  figures: KeyFigure[];
+  /** Fora da faixa, no corpo da tela: fecha embaixo com um filete. */
+  standalone?: boolean;
+}) {
   return (
-    <dl className="mb-4 grid grid-cols-2 gap-y-3 border-y border-border py-3 lg:flex">
+    <dl
+      className={`grid grid-cols-2 gap-y-3 lg:flex ${
+        standalone
+          ? 'mb-5 border-b border-border pb-4'
+          : 'mt-3 border-t border-border pt-3 md:mt-4 md:pt-4'
+      }`}
+    >
       {figures.map((figure) => (
         <div
           key={figure.label}

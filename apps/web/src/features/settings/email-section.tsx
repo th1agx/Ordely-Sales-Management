@@ -22,7 +22,7 @@ const messageOf = (error: Error) =>
 export function EmailSection() {
   const sender = useQuery({ queryKey: SENDER_KEY, queryFn: settingsApi.emailSender });
   return (
-    <Section title="E-mail que envia">
+    <Section title="E-mail que envia" description="De onde saem as mensagens para os clientes.">
       {sender.data ? (
         sender.data.address ? (
           <Connected address={sender.data.address} />

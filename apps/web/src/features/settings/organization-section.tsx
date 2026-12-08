@@ -8,14 +8,13 @@ import {
 } from '@ordely/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
-import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { useToast } from '@/components/ui/toast';
 import { FormError } from '@/features/auth/auth-shell';
 import { ME_KEY } from '@/features/session/use-me';
 import { settingsApi } from './api';
 import { OrganizationFields } from './organization-fields';
-import { QueryState, Section } from './section';
+import { QueryState, SaveRow, Section } from './section';
 
 export function OrganizationSection() {
   const organization = useQuery({
@@ -23,7 +22,7 @@ export function OrganizationSection() {
     queryFn: settingsApi.organization,
   });
   return (
-    <Section title="Organização">
+    <Section title="Organização" description="Nome, moeda de venda e o código dos produtos.">
       {organization.data ? (
         <OrganizationForm organization={organization.data} />
       ) : (
@@ -75,13 +74,12 @@ function OrganizationForm({ organization }: { organization: OrganizationDto }) {
         />
       </Field>
       <FormError message={save.error?.message} />
-      <Button
-        type="submit"
-        className="self-start"
-        disabled={save.isPending || !form.formState.isDirty}
-      >
-        {save.isPending ? 'Salvando…' : 'Salvar alterações'}
-      </Button>
+      <SaveRow
+        label="Salvar alterações"
+        dirty={form.formState.isDirty}
+        pending={save.isPending}
+        saved={save.isSuccess}
+      />
     </form>
   );
 }

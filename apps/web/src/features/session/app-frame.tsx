@@ -52,7 +52,7 @@ function Frame({ children }: { children: ReactNode }) {
       />
       <main
         id="conteudo"
-        className="min-w-0 flex-1 bg-bg px-4 pb-24 md:my-2 md:mr-2 md:rounded-[10px] md:border md:border-border md:px-8 md:pb-10 md:pt-5 print:m-0 print:rounded-none print:border-0 print:p-0"
+        className="min-w-0 flex-1 overflow-clip bg-bg px-4 pb-24 md:my-2 md:mr-2 md:rounded-[10px] md:border md:border-border md:px-8 md:pb-10 md:pt-5 print:m-0 print:rounded-none print:border-0 print:p-0"
       >
         <div className="mx-auto max-w-[1320px]">
           <SubscriptionNotice />

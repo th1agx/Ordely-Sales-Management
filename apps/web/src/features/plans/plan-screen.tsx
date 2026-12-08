@@ -19,7 +19,7 @@ import { useToast } from '@/components/ui/toast';
 import { Meter } from '@/features/dashboard/charts';
 import { useSession } from '@/features/session/session-gate';
 import { QueryState } from '@/features/settings/section';
-import { SettingsHeader } from '@/features/settings/settings-header';
+import { SettingsLayout } from '@/features/settings/settings-layout';
 import { downloadStoreData } from './api';
 import { featureLabels } from './labels';
 import { CancelSheet, SubscribeSheet } from './plan-sheets';
@@ -51,8 +51,7 @@ export function PlanScreen() {
   const owner = can('organization.own');
   const data = subscription.data;
   return (
-    <>
-      <SettingsHeader />
+    <SettingsLayout>
       {data ? (
         <div className="flex flex-col gap-8 pb-8">
           <MyPlan data={data} owner={owner} onCancel={() => setCanceling(true)} />
@@ -103,7 +102,7 @@ export function PlanScreen() {
       ) : (
         <QueryState error={subscription.error} onRetry={() => subscription.refetch()} />
       )}
-    </>
+    </SettingsLayout>
   );
 }
 

@@ -29,6 +29,9 @@ export function PageHeader({
   actions,
   oneLine = false,
   fullActions = false,
+  plain = false,
+  meta,
+  children,
 }: {
   title: string;
   back?: Back;
@@ -38,9 +41,15 @@ export function PageHeader({
   oneLine?: boolean;
   /** Nas fichas: no celular, as ações descem para uma linha própria e dividem a largura. */
   fullActions?: boolean;
+  /** Sem a faixa: telas estreitas e centradas, como o preenchimento de um pedido. */
+  plain?: boolean;
+  /** Ao lado do título: a situação do registro. */
+  meta?: ReactNode;
+  /** O resto da identidade da tela, dentro da faixa: números, etapas, abas. */
+  children?: ReactNode;
 }) {
-  return (
-    <header className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-3 pt-2 md:mb-4 md:pt-1">
+  const header = (
+    <header className="flex flex-wrap items-center gap-x-3 gap-y-3 pt-2 md:pt-1">
       <Lead back={back} />
       <div className="min-w-0 flex-1">
         {back ? (
@@ -49,13 +58,16 @@ export function PageHeader({
           </div>
         ) : null}
         {/* O equilíbrio de linhas dos títulos (globals.css) vence `truncate` sem o `!`. */}
-        <h1
-          className={`font-display truncate text-[22px] font-semibold leading-7 md:text-[26px] md:leading-9 ${
-            oneLine ? 'max-md:truncate!' : ''
-          }`}
-        >
-          {title}
-        </h1>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
+          <h1
+            className={`font-display max-w-full truncate text-[22px] font-semibold leading-7 md:text-[26px] md:leading-9 ${
+              oneLine ? 'max-md:truncate!' : ''
+            }`}
+          >
+            {title}
+          </h1>
+          {meta}
+        </div>
         {description ? <p className="truncate text-[13px] text-text-muted">{description}</p> : null}
       </div>
       {actions ? (
@@ -66,6 +78,12 @@ export function PageHeader({
         </div>
       ) : null}
     </header>
+  );
+  return (
+    <div className={plain ? 'mb-2 md:mb-4' : 'band mb-4 pb-3 md:mb-6 md:pb-4'}>
+      {header}
+      {children}
+    </div>
   );
 }
 
@@ -102,16 +120,15 @@ export function Summary({
   children?: ReactNode;
 }) {
   return (
-    <>
-      <PageHeader
-        title={title}
-        {...(back ? { back } : {})}
-        description={description}
-        actions={aside}
-        oneLine={oneLine}
-      />
+    <PageHeader
+      title={title}
+      {...(back ? { back } : {})}
+      description={description}
+      actions={aside}
+      oneLine={oneLine}
+    >
       {figure !== undefined || stats.length > 0 ? (
-        <div className="mb-2 border-y border-border py-2.5 md:mb-4 md:py-4">
+        <div className="mt-3 border-t border-border pt-2.5 md:mt-4 md:pt-4">
           <div className="flex flex-col gap-1.5 md:gap-3 xl:flex-row xl:items-end xl:justify-between xl:gap-6">
             {figure !== undefined ? (
               <p className="flex flex-wrap items-baseline gap-x-3">
@@ -141,7 +158,7 @@ export function Summary({
           {children}
         </div>
       ) : null}
-    </>
+    </PageHeader>
   );
 }
 
