@@ -114,12 +114,13 @@ test('o pedido novo lista os clientes recentes e deixa adicionar vários produto
   await expect(page.getByRole('button', { name: 'Trocar' })).toBeVisible();
   expect(customer.id).toBeTruthy();
 
-  // A busca de produto não fecha ao escolher: dois produtos, uma abertura.
+  // A busca de produto fecha ao escolher, e a opção diz o que já está no pedido.
   await page.getByRole('button', { name: /^Adicionar produto/ }).click();
   await page.getByRole('option', { name: /Cabo/ }).click();
+  await expect(page.getByRole('option')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Adicionar produto/ }).click();
   await expect(page.getByRole('option', { name: /Cabo.*1 no pedido/ })).toBeVisible();
   await page.getByRole('option', { name: /Capa/ }).click();
-  await page.keyboard.press('Escape');
   await expect(page.getByLabel(/^Quantidade de Cabo/)).toBeVisible();
   await expect(page.getByLabel(/^Quantidade de Capa/)).toBeVisible();
 });

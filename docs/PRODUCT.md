@@ -243,6 +243,10 @@ O status operacional é **derivado** das quantidades. Só `Rascunho` e `Cancelad
 - **[DECIDIDO]** (30/11/2026) Quem registra pedidos pode **anotar** no histórico (até 500 caracteres). A anotação leva autor e data, não altera o pedido e não se edita nem se apaga.
 - **[DECIDIDO]** (30/11/2026) **Duplicar** um pedido abre um novo com o mesmo cliente, itens, preços, desconto e observações, sem pagamentos, compras ou entregas.
 
+**Taxa**
+
+- **[DECIDIDO]** (08/12/2026) A taxa é cobrada **no pedido** (um valor ou um percentual sobre o subtotal já com o desconto) ou **por produto**: cada item tem a sua, um valor por unidade ou um percentual sobre o preço da unidade, sem contar o desconto do pedido. As duas formas não se somam. Por produto, a taxa do pedido é a soma das taxas dos itens e acompanha as quantidades, inclusive na devolução parcial. O percentual vira valor por unidade ao salvar, e é o valor que fica guardado.
+
 **Cancelamento**
 
 - **[DECIDIDO]** Pedido com unidades entregues só se cancela como **devolução do cliente** (06/12/2026): as entregas são desfeitas, o valor pago é estornado ou retido, e as unidades seguem o destino escolhido (sobra ou baixa com motivo). **Devolução parcial** (06/12/2026): o vendedor escolhe quantas unidades de cada item entregue voltaram; elas saem do pedido (que fica menor, e o item some se voltou inteiro), as entregas perdem essas unidades, o valor devolvido em dinheiro é escolhido (no mínimo o que o pedido novo exige) e as unidades seguem o destino escolhido (sobra ou baixa com motivo). Devolver tudo é a devolução do pedido inteiro.

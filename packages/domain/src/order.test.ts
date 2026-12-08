@@ -7,6 +7,17 @@ const items = [
 ];
 
 describe('orderTotals', () => {
+  it('sums the fee of each product and ignores the fee of the whole order', () => {
+    const lines = [
+      { quantity: 3, unitPriceMinor: 1_000n, unitFeeMinor: 100n },
+      { quantity: 1, unitPriceMinor: 500n },
+    ];
+    expect(orderTotals(lines, null, { type: 'amount', amountMinor: 999n })).toMatchObject({
+      feeMinor: 300n,
+      totalMinor: 3_800n,
+    });
+  });
+
   it('adds the items', () => {
     expect(orderTotals(items)).toEqual({
       subtotalMinor: 10_000n,

@@ -16,7 +16,7 @@ import type {
   OrderTotalsQuery,
   OrderUpdate,
 } from '@ordely/contracts';
-import { type Discount, orderTotals, searchKey } from '@ordely/domain';
+import { type Discount, itemFees, orderTotals, searchKey } from '@ordely/domain';
 import { TenantContext } from '../../infrastructure/tenant-context.js';
 import { TENANT_PRISMA, type TenantPrisma } from '../../infrastructure/tenant-prisma.js';
 import { ValidationFailed } from '../../infrastructure/zod.pipe.js';
@@ -60,6 +60,7 @@ const toDiscount = (input: OrderData['discount']): Discount | null =>
 const priced = (item: OrderItemInput) => ({
   quantity: item.quantity,
   unitPriceMinor: BigInt(item.unitPriceMinor),
+  unitFeeMinor: BigInt(item.unitFeeMinor ?? 0),
 });
 
 const asDate = (value: string | null) => (value ? new Date(`${value}T00:00:00Z`) : null);
@@ -325,7 +326,11 @@ export class OrdersService {
           : toDiscount(input.discount);
       const fee =
         input.fee === undefined
-          ? { type: 'amount' as const, amountMinor: order.feeMinor }
+          ? // A soma das taxas dos itens não vira taxa do pedido quando elas saem.
+            {
+              type: 'amount' as const,
+              amountMinor: itemFees(order.items) > 0n ? 0n : order.feeMinor,
+            }
           : toDiscount(input.fee);
       const totals = orderTotals(next ? next.map(priced) : order.items, discount, fee);
       if (!totals) throw invalid('discount', 'O desconto é maior que o subtotal.');
@@ -608,6 +613,10 @@ export class OrdersService {
           }
           summary.push({ itemId, quantity, name: item.productName });
         }
+        // A taxa por produto volta junto com as unidades: sem item com taxa, não sobra taxa.
+        if (itemFees(order.items) > 0n) {
+          await tx.order.update({ where: { id }, data: { feeMinor: 0n } });
+        }
         // Entrega que ficou sem unidades vira registro de entrega desfeita.
         for (const delivery of deliveries) {
           if (delivery.items.some((row) => row.quantity > 0)) continue;
@@ -655,12 +664,13 @@ export class OrdersService {
       }
       if (item.quantity < before.deliveredQuantity) throw conflict('ORDER_ITEM_BELOW_DELIVERED');
       if (item.quantity < before.allocatedQuantity) throw conflict('ORDER_ITEM_BELOW_ALLOCATED');
-      const { quantity, unitPriceMinor } = priced(item);
-      const repriced = unitPriceMinor !== before.unitPriceMinor;
+      const { quantity, unitPriceMinor, unitFeeMinor } = priced(item);
+      const repriced =
+        unitPriceMinor !== before.unitPriceMinor || unitFeeMinor !== before.unitFeeMinor;
       if (repriced && before.deliveredQuantity > 0) throw conflict('ORDER_ITEM_DELIVERED');
       await tx.orderItem.update({
         where: { id: item.id },
-        data: { quantity, unitPriceMinor, position },
+        data: { quantity, unitPriceMinor, unitFeeMinor, position },
       });
       if (repriced || quantity !== before.quantity) {
         changed.push({

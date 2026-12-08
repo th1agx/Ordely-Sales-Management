@@ -113,8 +113,8 @@ test('cria cliente e produtos novos sem sair da tela do pedido', async ({ page }
     await tap(createOption(name));
     await expect(sheet.getByLabel('Nome')).toHaveValue(name);
     await tap(sheet.getByRole('button', { name: 'Salvar', exact: true }));
-    // O cursor vai para o preço do produto que acabou de entrar.
-    await expect(page.getByLabel(`Preço de ${name} em BRL`)).toBeFocused();
+    // Escolher um produto não leva o cursor a outro campo: quem vende decide o próximo.
+    await tap(page.getByLabel(`Preço de ${name} em BRL`));
     await type(price);
   }
   await expect(page.getByText(money('219,80')).first()).toBeVisible();
@@ -134,8 +134,9 @@ test('cria cliente e produtos novos sem sair da tela do pedido', async ({ page }
     description: `${seconds.toFixed(1)} s (${taps} toques, ${keys} letras)`,
   });
   // Um toque a mais que isto é uma regressão do fluxo rápido. Desde 05/12/2026, abrir a busca
-  // do cliente, informar o CPF e salvar cada cadastro novo na folha são toques à parte.
-  expect(taps).toBeLessThanOrEqual(11);
+  // do cliente, informar o CPF e salvar cada cadastro novo na folha são toques à parte. Desde
+  // 08/12/2026, o preço de cada produto novo também é um toque: o cursor não vai sozinho.
+  expect(taps).toBeLessThanOrEqual(13);
 });
 
 test('recebe, edita, envia a proposta, estorna e cancela', async ({ page }) => {

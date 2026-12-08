@@ -150,6 +150,7 @@ SEM PILOTO (04/12/2026): quem entra já é cliente real, desde a E10.
 - Feito: todo o escopo acima, com lista, pedido novo, detalhe, edição, pagamentos, estornos, cancelamento, histórico, resumo e saldo para o WhatsApp. Regras cobertas por testes de integração (inclusive as barreiras do banco e a reconciliação) e fluxos por testes de navegador em 360 px e 1280 px.
 - Alocação e entrega entram na E5: os contadores já existem e as regras de edição os respeitam, mas nada os preenche ainda.
 - **Meta de 30 s não atingida pela estimativa:** o fluxo caiu de 39 s para **32 s** (6 toques e 44 letras, a 2,45 s por toque e 0,4 s por letra). O teste de navegador impede que passe de 6 toques. **Em 05/12/2026, por decisão do dono do projeto, o fluxo passou a 11 toques e 55 letras** (cerca de 49 s pela mesma estimativa): nenhum campo vem aberto, criar cliente ou produto abre a folha de cadastro completa, salva com um toque à parte, e o cliente novo exige CPF ou CNPJ; o tempo precisa ser medido com uma pessoa num celular. No iPhone, o teclado pode não abrir sozinho quando o cursor é movido pelo sistema.
+- (08/12/2026, a pedido do dono do projeto) Escolher um produto deixou de levar o cursor ao preço, e a busca fecha a cada escolha. O pedido de referência passa a 13 toques, um a mais por produto novo.
 
 **Critérios de aceite**
 - Criar um cliente e um produto a partir do combobox, sem sair da tela de pedido, nos dois tamanhos.

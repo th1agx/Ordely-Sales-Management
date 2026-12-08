@@ -22,6 +22,8 @@ import { ApiError } from '@/lib/api';
 import { ORDERS_KEY, orderKey, ordersApi } from './api';
 import {
   type DiscountValues,
+  type FeeScope,
+  withUnitFees,
   type DraftItem,
   NO_DISCOUNT,
   type OrderField,
@@ -85,9 +87,16 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
     amountMinor: BigInt(order?.discountMinor ?? start?.discountMinor ?? 0),
   }));
   const [discountTouched, setDiscountTouched] = useState(false);
+  // Recolhido, a não ser que o pedido já chegue com desconto.
+  const [startsDiscounted] = useState(() => discount.amountMinor > 0n);
+  const [feeScope, setFeeScope] = useState<FeeScope>(() =>
+    items.some((item) => (item.unitFeeMinor ?? 0n) > 0n) ? 'item' : 'order',
+  );
+  const [itemFeeKind, setItemFeeKind] = useState<DiscountValues['kind']>('amount');
   const [fee, setFee] = useState<DiscountValues>(() => ({
     ...NO_DISCOUNT,
-    amountMinor: BigInt(order?.feeMinor ?? start?.feeMinor ?? 0),
+    // Com a taxa por produto, o total guardado é a soma delas e não vale como taxa do pedido.
+    amountMinor: feeScope === 'item' ? 0n : BigInt(order?.feeMinor ?? start?.feeMinor ?? 0),
   }));
   const [feeTouched, setFeeTouched] = useState(false);
   const usdRate = useUsdRate();
@@ -104,8 +113,6 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
   // A folha aberta pelo lápis: a ficha do cliente ou o cadastro de um produto do pedido.
   const [editing, setEditing] = useState<{ customer: string } | { product: string } | null>(null);
   const [dirty, setDirty] = useState(false);
-  // O item recém-adicionado sem preço recebe o cursor: é o próximo dado a informar.
-  const [pricing, setPricing] = useState<string | null>(null);
   // Uma chave por pedido: um toque duplo ou uma rede instável não criam dois.
   const [key] = useState(() => crypto.randomUUID());
 
@@ -149,7 +156,6 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
     setProblem(null);
     const itemKey = crypto.randomUUID();
     const price = BigInt(product.suggestedPriceMinor ?? 0);
-    if (price === 0n) setPricing(itemKey);
     const listPriceMinor = product.suggestedPriceMinor ? price : null;
     setItems((current) => {
       const existing = current.find((item) => item.productId === product.id);
@@ -212,7 +218,9 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
     );
   }
 
-  const totals = totalsOf(items, discount, fee);
+  const feeItems = withUnitFees(items, feeScope, itemFeeKind);
+  const orderFee = feeScope === 'order' ? fee : NO_DISCOUNT;
+  const totals = feeItems ? totalsOf(feeItems, discount, orderFee) : null;
   const changeFee = (patch: Partial<DiscountValues>) => {
     setFeeTouched(true);
     change(setFee)({ ...fee, ...patch });
@@ -224,7 +232,7 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
     mutationFn: (draft: boolean) => {
       const shared = {
         customerId: customer!.id,
-        items: items.map(itemInput),
+        items: feeItems!.map(itemInput),
         expectedDate: expectedDate || null,
         notes,
       };
@@ -234,7 +242,7 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
           {
             ...shared,
             ...(discountTouched ? { discount: discountInput(discount) } : {}),
-            ...(feeTouched ? { fee: discountInput(fee) } : {}),
+            ...(feeTouched ? { fee: discountInput(orderFee) } : {}),
           },
           order.version,
         );
@@ -243,7 +251,7 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
         {
           ...shared,
           discount: discountInput(discount),
-          fee: discountInput(fee),
+          fee: discountInput(orderFee),
           draft,
           ...(advance > 0n ? { advance: { amountMinor: String(advance), method } } : {}),
         },
@@ -264,14 +272,16 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
   });
 
   function submit(draft: boolean) {
-    const found = problemWith({
-      customerId: customer?.id,
-      items,
-      discount,
-      fee,
-      advanceMinor: order ? 0n : advance,
-      draft: order ? order.lifecycle === 'draft' : draft,
-    });
+    const found: OrderProblem | null =
+      problemWith({
+        customerId: customer?.id,
+        items: feeItems ?? items,
+        discount,
+        fee: orderFee,
+        advanceMinor: order ? 0n : advance,
+        draft: order ? order.lifecycle === 'draft' : draft,
+      }) ??
+      (feeItems ? null : { field: 'fee', message: 'Informe a taxa em percentual, entre 0 e 100.' });
     setProblem(found);
     if (!found) save.mutate(draft);
   }
@@ -407,7 +417,6 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
                         aria-describedby={
                           problem?.itemKey === item.key ? `price-error-${item.key}` : undefined
                         }
-                        autoFocus={item.key === pricing}
                         value={item.unitPriceMinor}
                         onChange={(unitPriceMinor) =>
                           patchItem(item.key, { unitPriceMinor, usdMinor: undefined })
@@ -482,58 +491,117 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-3">
               <ChoiceGroup
-                label="Desconto em"
-                value={discount.kind}
+                label="Taxa cobrada"
+                value={feeScope}
                 options={[
-                  { value: 'amount', label: currency },
-                  { value: 'percent', label: '%' },
+                  { value: 'order', label: 'No pedido' },
+                  { value: 'item', label: 'Por produto' },
                 ]}
-                onChange={(kind) => changeDiscount({ kind })}
+                onChange={(scope) => {
+                  setFeeTouched(true);
+                  change(setFeeScope)(scope);
+                }}
               />
-              <Field label="Desconto" error={errorAt('discount')}>
-                {discount.kind === 'amount' ? (
-                  <MoneyInput
-                    label="Desconto"
-                    currency={currency}
-                    value={discount.amountMinor}
-                    onChange={(amountMinor) => changeDiscount({ amountMinor })}
-                  />
-                ) : (
-                  <Input
-                    inputMode="decimal"
-                    value={discount.percent}
-                    onChange={(event) => changeDiscount({ percent: event.target.value.trim() })}
-                  />
-                )}
-              </Field>
-            </div>
-            <div className="flex flex-col gap-3">
               <ChoiceGroup
                 label="Taxa em"
-                value={fee.kind}
+                value={feeScope === 'order' ? fee.kind : itemFeeKind}
                 options={[
                   { value: 'amount', label: currency },
                   { value: 'percent', label: '%' },
                 ]}
-                onChange={(kind) => changeFee({ kind })}
+                onChange={(kind) => {
+                  if (feeScope === 'order') return changeFee({ kind });
+                  setFeeTouched(true);
+                  change(setItemFeeKind)(kind);
+                }}
               />
-              <Field label="Taxa" hint="Somada ao total que o cliente paga." error={errorAt('fee')}>
-                {fee.kind === 'amount' ? (
-                  <MoneyInput
-                    label="Taxa"
-                    currency={currency}
-                    value={fee.amountMinor}
-                    onChange={(amountMinor) => changeFee({ amountMinor })}
-                  />
-                ) : (
-                  <Input
-                    inputMode="decimal"
-                    value={fee.percent}
-                    onChange={(event) => changeFee({ percent: event.target.value.trim() })}
-                  />
-                )}
-              </Field>
+              {feeScope === 'order' ? (
+                <Field
+                  label="Taxa"
+                  hint="Somada ao total que o cliente paga."
+                  error={errorAt('fee')}
+                >
+                  {fee.kind === 'amount' ? (
+                    <MoneyInput
+                      label="Taxa"
+                      currency={currency}
+                      value={fee.amountMinor}
+                      onChange={(amountMinor) => changeFee({ amountMinor })}
+                    />
+                  ) : (
+                    <Input
+                      inputMode="decimal"
+                      value={fee.percent}
+                      onChange={(event) => changeFee({ percent: event.target.value.trim() })}
+                    />
+                  )}
+                </Field>
+              ) : items.length === 0 ? (
+                <p className="text-[13px] text-text-muted">
+                  Adicione os produtos para informar a taxa de cada um.
+                </p>
+              ) : (
+                <>
+                  {items.map((item) =>
+                    itemFeeKind === 'amount' ? (
+                      <Field key={item.key} label={`Taxa por unidade de ${item.name}`}>
+                        <MoneyInput
+                          label={`Taxa por unidade de ${item.name}`}
+                          currency={currency}
+                          value={item.feeMinor ?? 0n}
+                          onChange={(feeMinor) => {
+                            setFeeTouched(true);
+                            patchItem(item.key, { feeMinor });
+                          }}
+                        />
+                      </Field>
+                    ) : (
+                      <Field key={item.key} label={`Taxa em % de ${item.name}`}>
+                        <Input
+                          inputMode="decimal"
+                          value={item.feePercent ?? ''}
+                          onChange={(event) => {
+                            setFeeTouched(true);
+                            patchItem(item.key, { feePercent: event.target.value.trim() });
+                          }}
+                        />
+                      </Field>
+                    ),
+                  )}
+                  <p className="text-[13px] text-text-muted">Somada ao total que o cliente paga.</p>
+                  <FieldProblem id="item-fee-error" message={errorAt('fee')} />
+                </>
+              )}
             </div>
+            <Disclosure title="Desconto" open={startsDiscounted || Boolean(errorAt('discount'))}>
+              <div className="flex flex-col gap-3 pb-1">
+                <ChoiceGroup
+                  label="Desconto em"
+                  value={discount.kind}
+                  options={[
+                    { value: 'amount', label: currency },
+                    { value: 'percent', label: '%' },
+                  ]}
+                  onChange={(kind) => changeDiscount({ kind })}
+                />
+                <Field label="Desconto" error={errorAt('discount')}>
+                  {discount.kind === 'amount' ? (
+                    <MoneyInput
+                      label="Desconto"
+                      currency={currency}
+                      value={discount.amountMinor}
+                      onChange={(amountMinor) => changeDiscount({ amountMinor })}
+                    />
+                  ) : (
+                    <Input
+                      inputMode="decimal"
+                      value={discount.percent}
+                      onChange={(event) => changeDiscount({ percent: event.target.value.trim() })}
+                    />
+                  )}
+                </Field>
+              </div>
+            </Disclosure>
             <DateField
               clearable
               label="Previsão de atendimento"

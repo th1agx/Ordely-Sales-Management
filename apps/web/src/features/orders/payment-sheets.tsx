@@ -423,7 +423,9 @@ export function PartialReturnSheet({ order, onClose, onSaved }: SheetProps) {
   const amount = amountIn(order.currency);
   const units = delivered.reduce((sum, item) => sum + (counts[item.id] ?? 0), 0);
   const worth = delivered.reduce(
-    (sum, item) => sum + BigInt(item.unitPriceMinor) * BigInt(counts[item.id] ?? 0),
+    (sum, item) =>
+      sum +
+      (BigInt(item.unitPriceMinor) + BigInt(item.unitFeeMinor)) * BigInt(counts[item.id] ?? 0),
     0n,
   );
   const paid = BigInt(order.paidMinor);

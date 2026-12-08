@@ -1,5 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
-import { financialStatus, fulfillmentStatus, itemSubtotal } from '@ordely/domain';
+import { financialStatus, fulfillmentStatus, itemFees, itemSubtotal } from '@ordely/domain';
 import type { TenantPrisma } from '../../infrastructure/tenant-prisma.js';
 import { conflict } from './errors.js';
 
@@ -44,7 +44,9 @@ export async function recalculateOrder(tx: Transaction, orderId: string): Promis
     include: { items: true, payments: true },
   });
   const subtotalMinor = order.items.reduce((sum, item) => sum + itemSubtotal(item), 0n);
-  const totalMinor = subtotalMinor - order.discountMinor + order.feeMinor;
+  const byItem = itemFees(order.items);
+  const feeMinor = byItem > 0n ? byItem : order.feeMinor;
+  const totalMinor = subtotalMinor - order.discountMinor + feeMinor;
   const paidMinor = order.payments.reduce((sum, payment) => sum + payment.amountMinor, 0n);
   if (paidMinor > totalMinor) throw conflict('TOTAL_BELOW_PAID');
 
@@ -52,6 +54,7 @@ export async function recalculateOrder(tx: Transaction, orderId: string): Promis
     where: { id: orderId },
     data: {
       subtotalMinor,
+      feeMinor,
       totalMinor,
       paidMinor,
       fulfillmentStatus: fulfillmentStatus(order.lifecycle, order.items),

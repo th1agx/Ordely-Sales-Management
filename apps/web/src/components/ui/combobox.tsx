@@ -30,7 +30,6 @@ export function Combobox({
   onSearch,
   searching = false,
   defaultOpen = false,
-  keepOpen = false,
   errorId,
   invalid = false,
 }: {
@@ -46,8 +45,6 @@ export function Combobox({
   /** Resposta ainda a caminho: criar fica bloqueado, para não duplicar um registro. */
   searching?: boolean;
   defaultOpen?: boolean;
-  /** Depois de escolher, a lista continua aberta e a busca esvazia: para adicionar vários. */
-  keepOpen?: boolean;
   /** Liga um erro de validação ao botão e à busca quando a escolha é obrigatória. */
   errorId?: string;
   invalid?: boolean;
@@ -92,7 +89,7 @@ export function Combobox({
       </Popover.Trigger>
       {/* Sem portal: dentro de uma folha, a lista continua no escopo de foco dela. */}
       <Popover.Content
-        // Se a escolha levou o foco a outro campo, ele não volta ao botão.
+        // Se a escolha levou o foco a outro campo (a folha de cadastro), ele não volta ao botão.
         onCloseAutoFocus={(event) => {
           if (document.activeElement instanceof HTMLInputElement) event.preventDefault();
         }}
@@ -124,8 +121,7 @@ export function Combobox({
                 className={itemClass}
                 onSelect={() => {
                   onSelect(option.id);
-                  if (keepOpen) type('');
-                  else change(false);
+                  change(false);
                 }}
               >
                 {option.lead}
@@ -142,8 +138,7 @@ export function Combobox({
                 className={`${itemClass} font-medium text-accent-text data-[disabled=true]:opacity-40`}
                 onSelect={() => {
                   onCreate(query.trim());
-                  if (keepOpen) type('');
-                  else change(false);
+                  change(false);
                 }}
               >
                 Criar “{query.trim()}”

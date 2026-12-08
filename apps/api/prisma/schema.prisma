@@ -565,6 +565,8 @@ model OrderItem {
   /// Nome e preço como foram vendidos: mudar o catálogo não altera o pedido.
   productName       String   @map("product_name")
   unitPriceMinor    BigInt   @map("unit_price_minor")
+  /// Taxa por unidade, quando a taxa é cobrada por produto.
+  unitFeeMinor      BigInt   @default(0) @map("unit_fee_minor")
   quantity          Int
   allocatedQuantity Int      @default(0) @map("allocated_quantity")
   deliveredQuantity Int      @default(0) @map("delivered_quantity")

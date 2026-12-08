@@ -70,6 +70,7 @@ interface OrderDetailRow extends OrderRow {
     allocatedQuantity: number;
     deliveredQuantity: number;
     unitPriceMinor: bigint;
+    unitFeeMinor: bigint;
   }[];
   payments: PaymentRow[];
   deliveries: {
@@ -186,6 +187,7 @@ export function toDetail(row: OrderDetailRow, context: OrderContext, now = new D
       allocatedQuantity: item.allocatedQuantity,
       deliveredQuantity: item.deliveredQuantity,
       unitPriceMinor: String(item.unitPriceMinor),
+      unitFeeMinor: String(item.unitFeeMinor),
       subtotalMinor: String(itemSubtotal(item)),
       leftoverAvailable: Math.min(wanted(item), context.leftovers.get(item.productId) ?? 0),
       cycle: item.cycle,

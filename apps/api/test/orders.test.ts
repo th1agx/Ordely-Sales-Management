@@ -306,6 +306,25 @@ describe.skipIf(!databaseUrl)('orders', () => {
     expect(cancel.body.code).toBe('ORDER_HAS_DELIVERIES');
   });
 
+  it('charges a fee per product and keeps the total in step with the quantities', async () => {
+    const order = await create({
+      items: [{ ...item(fone, 2, '1000'), unitFeeMinor: '100' }, item(relogio, 1, '500')],
+      fee: { type: 'amount', amountMinor: '999' },
+    });
+    // A taxa do pedido inteiro é ignorada quando um produto tem a sua.
+    expect(order).toMatchObject({ feeMinor: '200', totalMinor: '2700' });
+    const [first, second] = itemsOf(order);
+    const more = (
+      await patch(order, {
+        items: [{ ...first!, quantity: 3, unitFeeMinor: '100' }, second!],
+      }).expect(200)
+    ).body as OrderDto;
+    expect(more).toMatchObject({ feeMinor: '300', totalMinor: '3800' });
+    const none = (await patch(more, { items: [{ ...first!, quantity: 3 }, second!] }).expect(200))
+      .body as OrderDto;
+    expect(none).toMatchObject({ feeMinor: '0', totalMinor: '3500' });
+  });
+
   it('takes back part of what was delivered and refunds it', async () => {
     const order = await create({ items: [item(fone, 3, '1000'), item(relogio, 1, '500')] });
     await pay(order, '3500').expect(201);

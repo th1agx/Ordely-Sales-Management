@@ -45,6 +45,8 @@ export const orderItemInputSchema = z.object({
     .min(1, 'Informe uma quantidade maior que zero.')
     .max(MAX_ITEM_QUANTITY),
   unitPriceMinor: amount,
+  /** Taxa por unidade deste produto; com ela, a taxa do pedido é a soma das taxas dos itens. */
+  unitFeeMinor: amount.optional(),
 });
 export type OrderItemInput = z.infer<typeof orderItemInputSchema>;
 
@@ -180,6 +182,7 @@ export const orderItemSchema = z.object({
   allocatedQuantity: z.number().int(),
   deliveredQuantity: z.number().int(),
   unitPriceMinor: z.string(),
+  unitFeeMinor: z.string(),
   subtotalMinor: sumAmount,
   /** Sobra do produto que pode ser usada neste pedido. */
   leftoverAvailable: z.number().int(),

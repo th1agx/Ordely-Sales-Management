@@ -7,6 +7,8 @@ export type Discount =
 export interface PricedItem {
   readonly quantity: number;
   readonly unitPriceMinor: bigint;
+  /** Taxa por unidade, quando a taxa é cobrada por produto e não no pedido. */
+  readonly unitFeeMinor?: bigint;
 }
 
 export interface OrderTotals {
@@ -20,6 +22,10 @@ export interface OrderTotals {
 export const itemSubtotal = ({ quantity, unitPriceMinor }: PricedItem): bigint =>
   unitPriceMinor * BigInt(quantity);
 
+/** A soma das taxas por produto; zero quando nenhum item tem taxa própria. */
+export const itemFees = (items: readonly PricedItem[]): bigint =>
+  items.reduce((sum, item) => sum + (item.unitFeeMinor ?? 0n) * BigInt(item.quantity), 0n);
+
 const adjustment = (value: Discount | null, baseMinor: bigint): bigint =>
   value === null
     ? 0n
@@ -30,7 +36,8 @@ const adjustment = (value: Discount | null, baseMinor: bigint): bigint =>
 /**
  * Totais do pedido (PRODUCT §6.4). O percentual vira valor aqui, arredondado meio para cima,
  * e é o valor que fica guardado. A taxa tem o mesmo formato do desconto e o percentual dela
- * incide sobre o subtotal já com o desconto. Devolve `null` quando o desconto passa do subtotal.
+ * incide sobre o subtotal já com o desconto. Com taxa em algum item, a taxa do pedido é a soma
+ * delas e a do pedido inteiro é ignorada. Devolve `null` quando o desconto passa do subtotal.
  */
 export function orderTotals(
   items: readonly PricedItem[],
@@ -40,7 +47,8 @@ export function orderTotals(
   const subtotalMinor = items.reduce((sum, item) => sum + itemSubtotal(item), 0n);
   const discountMinor = adjustment(discount, subtotalMinor);
   if (discountMinor < 0n || discountMinor > subtotalMinor) return null;
-  const feeMinor = adjustment(fee, subtotalMinor - discountMinor);
+  const byItem = itemFees(items);
+  const feeMinor = byItem > 0n ? byItem : adjustment(fee, subtotalMinor - discountMinor);
   if (feeMinor < 0n) return null;
   return {
     subtotalMinor,

@@ -117,8 +117,6 @@ export function ProductPicker({
         placeholder="Adicionar produto"
         searching={typing || found.isFetching}
         onSearch={setQuery}
-        // A lista continua aberta: quatro produtos não são quatro vezes abrir, buscar e escolher.
-        keepOpen
         options={(found.data?.items ?? []).map((product) => {
           const added = inOrder?.get(product.id);
           const spare = leftovers?.get(product.id);

@@ -10,6 +10,11 @@ export interface DraftItem {
   sku: string;
   quantity: number;
   unitPriceMinor: bigint;
+  /** Taxa por unidade, calculada ao enviar quando a taxa é por produto. */
+  unitFeeMinor?: bigint;
+  /** O que foi digitado na taxa deste produto: valor por unidade ou percentual. */
+  feeMinor?: bigint;
+  feePercent?: string;
   /** O preço como foi digitado em dólar; vazio quando o preço veio em reais. */
   usdMinor?: bigint;
   /** O preço sugerido do cadastro, mostrado junto do item; o do pedido pode ser outro. */
@@ -48,6 +53,38 @@ export function discountInput(values: DiscountValues): DiscountInput | null {
     : null;
 }
 
+export type FeeScope = 'order' | 'item';
+
+/**
+ * A taxa por unidade de cada item: o valor digitado, ou o percentual sobre o preço da unidade.
+ * Com a taxa no pedido, nenhum item leva taxa. `null` é um percentual mal escrito.
+ */
+export function withUnitFees(
+  items: readonly DraftItem[],
+  scope: FeeScope,
+  kind: DiscountValues['kind'],
+): DraftItem[] | null {
+  const priced: DraftItem[] = [];
+  for (const item of items) {
+    if (scope === 'order') {
+      priced.push({ ...item, unitFeeMinor: 0n });
+      continue;
+    }
+    const fee = discountOf({
+      kind,
+      amountMinor: item.feeMinor ?? 0n,
+      percent: item.feePercent ?? '',
+    });
+    if (!fee) return null;
+    // A mesma conta do total do pedido, para uma unidade.
+    priced.push({
+      ...item,
+      unitFeeMinor: orderTotals([{ ...item, quantity: 1, unitFeeMinor: 0n }], null, fee)!.feeMinor,
+    });
+  }
+  return priced;
+}
+
 export const totalsOf = (
   items: readonly DraftItem[],
   discount: DiscountValues,
@@ -63,6 +100,7 @@ export const itemInput = (item: DraftItem): OrderItemInput => ({
   productId: item.productId,
   quantity: item.quantity,
   unitPriceMinor: String(item.unitPriceMinor),
+  unitFeeMinor: String(item.unitFeeMinor ?? 0n),
 });
 
 export const draftItemsOf = (order: OrderDto): DraftItem[] =>
@@ -74,6 +112,8 @@ export const draftItemsOf = (order: OrderDto): DraftItem[] =>
     sku: item.sku,
     quantity: item.quantity,
     unitPriceMinor: BigInt(item.unitPriceMinor),
+    unitFeeMinor: BigInt(item.unitFeeMinor),
+    feeMinor: BigInt(item.unitFeeMinor),
     minimum: Math.max(1, item.allocatedQuantity, item.deliveredQuantity),
   }));
 
