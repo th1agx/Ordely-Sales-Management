@@ -66,6 +66,23 @@ O ensaio automático da CI prova que a cópia e a restauração funcionam. O **e
 | ---- | ---- | ------- | --------- |
 | —    | ensaio real ainda não feito | — | — |
 
+## Avisos de cobrança
+
+O e-mail que avisa o Proprietário da primeira cobrança, três dias antes do fim do teste (PRODUCT §6.12), sai de um agendamento diário do GitHub, às 09:00 de Brasília ([`trial-notices.yml`](../.github/workflows/trial-notices.yml)). A API não tem agendador próprio. **Está desligado**: só ligue junto com a cobrança de verdade, porque o e-mail promete uma cobrança. A API também se recusa a enviar enquanto `billingActive` for falso (`apps/api/src/modules/plans/billing.ts`).
+
+Para ligar, quando a cobrança existir:
+
+1. Gere um segredo longo (32 caracteres ou mais), por exemplo com `openssl rand -base64 36`.
+2. Na Vercel, crie a variável `CRON_SECRET` com esse valor e faça um novo deploy.
+3. No GitHub, em Settings, Secrets and variables, Actions, crie o **segredo** `CRON_SECRET` com o mesmo valor.
+4. No mesmo lugar, na aba Variables, crie `BILLING_ENABLED` com o valor `true`.
+5. Em Actions, rode "Avisos de cobrança" uma vez pelo botão "Run workflow" e confira que termina verde.
+
+- Sem `CRON_SECRET` na Vercel, a rota `POST /api/v1/billing/trial-notices` responde `404`. Com o segredo errado, `401`.
+- Ligado no GitHub e sem o segredo, a execução **falha de propósito** e o GitHub avisa por e-mail.
+- Se nenhum Proprietário de uma loja recebe o e-mail, a execução termina vermelha e a próxima rodada tenta de novo. Cada teste recebe um aviso só.
+- Enquanto o e-mail da plataforma não tiver domínio remetente (T5), o provedor só entrega para o dono da conta dele: os avisos não chegam aos clientes. Resolva o domínio **antes** de ligar a cobrança.
+
 ## Trocar as chaves
 
 Há dois segredos, com papéis separados (05/12/2026):

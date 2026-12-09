@@ -61,6 +61,11 @@ const envSchema = z
     // O aplicativo da Ordely no Mercado Pago, para a loja conectar a própria conta (ROADMAP E11).
     MERCADOPAGO_CLIENT_ID: optionalSecret,
     MERCADOPAGO_CLIENT_SECRET: optionalSecret,
+    // Segredo do agendamento diário (GitHub Actions) que dispara os avisos de cobrança. Sem ele, a
+    // rota responde 404. Mínimo de 32 caracteres.
+    CRON_SECRET: optionalSecret.refine((value) => value === undefined || value.length >= 32, {
+      message: 'CRON_SECRET precisa ter 32 caracteres ou mais.',
+    }),
     // Quem cuida da plataforma e vê a administração das assinaturas: e-mails separados por vírgula.
     PLATFORM_ADMIN_EMAILS: optionalSecret.transform((value) =>
       (value ?? '')

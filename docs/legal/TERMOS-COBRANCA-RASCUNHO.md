@@ -47,7 +47,7 @@ Cada frase acima é uma promessa. Antes de publicar, conferir que o produto a cu
 | Promessa | Onde é cumprida | Estado |
 |---|---|---|
 | Valor e data da primeira cobrança na tela antes do cartão | `/configuracoes/plano` | Pronto na interface (E12, 05/12/2026) |
-| Aviso por e-mail antes da primeira cobrança | Não existe | **Falta construir** |
+| Aviso por e-mail antes da primeira cobrança | `TrialNoticeService` e `trial-notices.yml` | Construído e testado (09/12/2026), **desligado** até a cobrança existir; depende do domínio remetente do e-mail (T5) para chegar aos clientes |
 | Cobrança automática, mensal e anual | Provedor de cobrança (T4) | **Falta construir** |
 | Cancelar durante o teste não cobra | `POST /subscription/cancel` e o provedor | **Falta construir** |
 | Troca vale na hora e cobra o valor novo na próxima | `POST /subscription/checkout` | **Falta construir** |

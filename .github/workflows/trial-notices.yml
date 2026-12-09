@@ -1,0 +1,48 @@
+name: Avisos de cobrança
+
+# Todo dia, às 09:00 de Brasília, pede à API que avise por e-mail os Proprietários cujo teste
+# termina em breve (PRODUCT 6.12). Fica desligado: só roda com a variável BILLING_ENABLED = true
+# (Settings > Secrets and variables > Actions > Variables), que se liga junto com a cobrança.
+# Como configurar: docs/OPERATIONS.md, "Avisos de cobrança".
+on:
+  schedule:
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trial-notices
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    if: ${{ vars.BILLING_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: ${{ vars.PRODUCTION_URL || 'https://ordely-app.vercel.app' }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      # Ligado e sem o segredo: falha de propósito, e o GitHub avisa. Um aviso que não sai não
+      # pode passar em silêncio.
+      - name: Conferir a configuração
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::Falta o segredo CRON_SECRET (docs/OPERATIONS.md)."
+            exit 1
+          fi
+      - name: Enviar os avisos
+        run: |
+          curl --fail --silent --show-error --max-time 60 \
+            --retry 3 --retry-delay 20 --retry-all-errors \
+            --request POST \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            "$SITE/api/v1/billing/trial-notices" | tee result.json
+          echo
+          # `failed` > 0: o aviso não chegou a ninguém e fica para a próxima rodada; o dono vê aqui.
+          if ! grep -q '"failed":0' result.json; then
+            echo "::error::Há avisos que não saíram. Veja o resultado acima."
+            exit 1
+          fi

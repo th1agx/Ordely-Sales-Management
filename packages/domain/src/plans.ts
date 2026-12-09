@@ -99,6 +99,8 @@ export interface SubscriptionState {
 
 export const GRACE_DAYS = 7;
 export const TRIAL_DAYS = 14;
+/** Quantos dias antes do fim do teste o e-mail avisa da primeira cobrança. */
+export const TRIAL_NOTICE_DAYS = 3;
 /** A partir de quanto do limite de pedidos o sistema avisa. */
 export const ORDERS_WARNING_SHARE = 0.8;
 

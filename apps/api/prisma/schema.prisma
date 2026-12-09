@@ -315,6 +315,8 @@ model Subscription {
   /// Identificadores no provedor de cobrança (T4), quando houver um.
   providerCustomerId     String?   @map("provider_customer_id")
   providerSubscriptionId String?   @map("provider_subscription_id")
+  /// O fim do teste para o qual o aviso de cobrança já saiu; um teste novo tem outro fim e recebe outro aviso.
+  trialNoticeFor         DateTime? @map("trial_notice_for") @db.Timestamptz
   createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 

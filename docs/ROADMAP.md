@@ -357,6 +357,8 @@ O que o piloto ia responder sai do uso real, sem uma etapa própria:
 
 **Estado (05/12/2026):** as telas da assinatura estão prontas em `/configuracoes/plano`: meu plano com situação e próxima cobrança, os planos lado a lado (mensal e anual), assinar, trocar e cancelar, e como funciona a cobrança. Os botões chamam `POST /subscription/checkout` e `POST /subscription/cancel`, que ainda não existem no servidor: ficam desligados enquanto `billingActive` é falso. Falta a cobrança de verdade no Mercado Pago (assinatura recorrente, T4), na conta do CPF do dono do projeto.
 
+**Estado (09/12/2026):** o aviso por e-mail antes da primeira cobrança está construído e testado, e desligado até a cobrança existir (PRODUCT §6.12, OPERATIONS "Avisos de cobrança"). A documentação do Mercado Pago não define o teste grátis numa assinatura sem plano, a cobrança anual de 12 meses nem a lista de situações da assinatura: confirmar numa conta de teste antes de escrever `checkout` e `cancel`.
+
 **Dependências:** E9 · T4 · plano pago de hospedagem · dados da empresa que vai faturar.
 
 **Critérios de aceite**

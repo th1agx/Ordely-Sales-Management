@@ -448,6 +448,8 @@ A alocação é o ponto em que inconsistências quantitativas surgiriam. Por iss
 - Enquanto a cobrança não existe, nenhuma loja paga.
 - (05/12/2026) A tela Configurações, Plano mostra a situação, os três planos com preço mensal e anual (o anual custa dez mensalidades), assinar, trocar e cancelar. Assinar e trocar levam ao Mercado Pago depois de mostrar o valor e a data da primeira cobrança; cancelar pergunta o motivo, opcional. Quem assina pela primeira vez tem 14 dias de teste; a troca vale na hora e o valor novo entra na próxima cobrança. Só o Proprietário assina, troca e cancela.
 
+- **[DECIDIDO]** (09/12/2026) **Aviso da primeira cobrança.** Três dias antes do fim do teste, cada Proprietário ativo da loja, com o e-mail verificado, recebe uma mensagem com a loja, o plano, a data da primeira cobrança e o caminho para ver o plano ou cancelar. Sai uma vez por teste (um teste novo, com outro fim, recebe outro aviso) e **só com a cobrança ativa**: antes dela não há cobrança a avisar, e o teste criado no console da plataforma não tem cartão. A mensagem não diz o valor, porque a loja ainda não guarda se a assinatura é mensal ou anual; o valor está na tela do plano. Os três dias são uma escolha do desenvolvimento: o dono do projeto pode mudar (`TRIAL_NOTICE_DAYS`).
+
 ### 6.13 Financeiro
 
 **[DECIDIDO]** (30/11/2026, E10) A tela mostra o dinheiro do negócio sem lançamento próprio: tudo vem de pagamentos, compras e despesas já registrados. Só quem vê o Financeiro a acessa (seção 6.1). Valores na moeda base; o mês segue o horário de Brasília.

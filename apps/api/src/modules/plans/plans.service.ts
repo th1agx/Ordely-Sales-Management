@@ -6,6 +6,7 @@ import { TenantContext } from '../../infrastructure/tenant-context.js';
 import { TENANT_PRISMA, type TenantPrisma } from '../../infrastructure/tenant-prisma.js';
 import { PlanCatalogReader } from '../identity/plan-catalog.js';
 import { stateOf } from '../identity/subscription-access.js';
+import { billingActive } from './billing.js';
 
 const paymentRequired = (code: string, message: string) =>
   new HttpException({ code, message }, HttpStatus.PAYMENT_REQUIRED);
@@ -76,7 +77,7 @@ export class PlansService {
         blockedFrom: iso(limit.blockedFrom),
       },
       // Sem provedor de cobrança (T4) não há como assinar, trocar de plano nem cancelar.
-      billingActive: false,
+      billingActive: billingActive(),
       catalog: catalogToDto(await this.catalog.load()),
     };
   }

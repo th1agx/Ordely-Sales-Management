@@ -88,6 +88,7 @@ A API é compilada pelo `tsc` e depois reunida com as dependências num único a
 | `APP_URL` | só com domínio próprio; sem ele, usa o endereço de produção da Vercel |
 | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` | opcionais: erros da API e da página no Sentry (ver OPERATIONS) |
 | `MERCADOPAGO_CLIENT_ID`, `MERCADOPAGO_CLIENT_SECRET` | opcionais, as duas juntas: link de pagamento pelo Mercado Pago (ver "Link de pagamento") |
+| `CRON_SECRET` | opcional, 32 caracteres ou mais: autentica o agendamento diário dos avisos de cobrança; sem ele a rota responde `404` (ver OPERATIONS, "Avisos de cobrança") |
 
 5. Fazer o deploy.
 
