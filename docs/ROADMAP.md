@@ -240,12 +240,12 @@ SEM PILOTO (04/12/2026): quem entra já é cliente real, desde a E10.
 **Estado (28/11/2026): parte técnica publicada**
 - Conferido no ar: rotas novas exigem sessão, cabeçalhos de segurança presentes e telas públicas sem bloqueio da política de conteúdo. As telas com login foram testadas na CI, não no endereço publicado.
 - Feito: painel com lista de atenção e os seis indicadores do PRODUCT §8, cada um conferido contra uma consulta de referência; manifest e ícones (instalação); cabeçalhos de segurança no web e na API; `pnpm audit` na CI e Dependabot; script de exportação e exclusão (LGPD); jornada de navegador cobrindo UC1 a UC10 em desktop e celular, com acessibilidade; medição de desempenho com 10 mil pedidos; [OPERATIONS.md](OPERATIONS.md) com o checklist; [privacidade](legal/PRIVACIDADE.md) e [termos](legal/TERMOS.md) publicados em `/privacidade` e `/termos` (03/12/2026), ainda sem revisão jurídica.
-- **Pendente, depende de contas, dinheiro ou revisão:** backup e restauração testada (**severidade alta**); alertas além do e-mail de novo problema do Sentry (ligado em 04/12/2026); ambiente de staging (os E2E rodam contra um ambiente criado na CI); revisão jurídica e publicação das políticas; domínio e nome (D1, T6); plano pago; conferir a instalação num celular.
+- **Pendente, depende de contas, dinheiro ou revisão:** backup e restauração testada (**severidade alta**); alertas além do e-mail de novo problema do Sentry (ligado em 04/12/2026); staging, adiado até haver clientes pagantes (os E2E rodam contra um ambiente criado na CI); revisão jurídica e publicação das políticas; domínio e nome (D1, T6); plano pago; conferir a instalação num celular.
 
 **Critérios de aceite**
 - Cada indicador bate com uma consulta de referência escrita no teste.
 - Restauração de backup executada e documentada.
-- Todos os E2E passando na CI contra staging.
+- Todos os E2E passando na CI, com a stack completa (web, API e Postgres de verdade) e, em produção, a checagem de disponibilidade a cada 15 minutos. (Trocado em 09/12/2026, a pedido do dono do projeto: o staging fica para quando houver clientes pagantes, porque os E2E sobem o próprio ambiente na CI e rodá-los contra um ambiente remoto exigiria reescrevê-los.)
 - Nenhuma pendência de severidade alta no checklist de segurança.
 
 ---

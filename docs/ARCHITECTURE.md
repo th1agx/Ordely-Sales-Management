@@ -258,7 +258,7 @@ GET    /reports/purchase-cycles/{id}/summary
 
 ## 10. Infraestrutura, operação e segurança
 
-**Ambientes:** local (Compose) → staging → produção. Previews por PR ficam para depois.
+**Ambientes:** local (Compose) → produção. O staging fica para quando houver clientes pagantes (decidido em 09/12/2026): até lá, a CI sobe a stack completa com Postgres de verdade e roda os E2E. Previews por PR ficam para depois.
 
 **Hospedagem — [DECIDIDO para o início] (T3).** Vercel para web e API (no mesmo projeto, com Services, em beta), Postgres no Neon. Critérios: sem a espera de inicialização do plano gratuito do Render, região em São Paulo e custo zero no começo. **O plano gratuito da Vercel não permite uso comercial**: antes dos primeiros clientes, plano pago (etapas e custos em [DEPLOYMENT.md](DEPLOYMENT.md)).
 Consequências para a API, que passa a rodar como função: sem estado em memória entre requisições, conexão com o banco por agrupador e nenhum processo de longa duração. Alternativa avaliada: Railway (US$ 5 ou mais, sempre ligado, sem adaptação).
