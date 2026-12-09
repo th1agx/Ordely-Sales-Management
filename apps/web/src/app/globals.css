@@ -1071,6 +1071,39 @@ a {
     border-bottom-width: 0;
   }
 
+  /*
+   * Destaque da linha sob o mouse, em toda lista plana. A sombra de 8 px estende o fundo para os
+   * lados sem mover o texto. Só onde há mouse de verdade; no toque o destaque ficaria preso.
+   */
+  @media (hover: hover) {
+    table.rows:not(.cards) > tbody > tr > * {
+      transition: background-color 120ms var(--ease-out);
+    }
+
+    table.rows:not(.cards) > tbody > tr:hover > * {
+      background: var(--surface-subtle);
+    }
+
+    table.rows:not(.cards) > tbody > tr:hover > :first-child {
+      box-shadow: -8px 0 0 var(--surface-subtle);
+    }
+
+    table.rows:not(.cards) > tbody > tr:hover > :last-child {
+      box-shadow: 8px 0 0 var(--surface-subtle);
+    }
+
+    .row-list:not(.cards) > li {
+      transition: background-color 120ms var(--ease-out);
+    }
+
+    .row-list:not(.cards) > li:hover {
+      background: var(--surface-subtle);
+      box-shadow:
+        -8px 0 0 var(--surface-subtle),
+        8px 0 0 var(--surface-subtle);
+    }
+  }
+
   table.rows > tbody > tr[data-active] > * {
     background: var(--accent-subtle);
   }

@@ -169,7 +169,7 @@ function Movements({ data, base }: { data: FinanceDto; base: string }) {
               count: data.entries.filter(FILTERS[value]).length,
             }))}
           />
-          <ul aria-label="Movimentos" className="row-list cards mt-3">
+          <ul aria-label="Movimentos" className="row-list mt-3">
             {visible.map((entry) => {
               const content = (
                 <>
