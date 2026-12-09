@@ -401,6 +401,7 @@ Domínio e marca definitivos, página pública, onboarding guiado, revisão fina
 - Página pública e documentação de suporte: feitas em `/conheca` e `/ajuda` (DESIGN, Páginas abertas sem conta). Quando houver domínio próprio, decidir se a raiz mostra a apresentação para quem não entrou.
 - Erros no Sentry: ligado em produção em 04/12/2026 (OPERATIONS).
 - Falta: domínio e registro da marca (a cargo do dono); revisão final de segurança e teste de carga, perto do lançamento, já no domínio definitivo.
+- **Teste de carga (09/12/2026):** o roteiro está pronto (`scripts/load/load.mjs`, OPERATIONS "Teste de carga") e foi validado só contra uma API local. Falta rodar no domínio definitivo, com uma loja de teste de 10 mil pedidos.
 
 ---
 

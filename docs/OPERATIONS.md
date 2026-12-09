@@ -99,6 +99,41 @@ Para trocar a chave de dados (por rotina ou suspeita de vazamento):
 
 A primeira vez é igual: `DATA_ENCRYPTION_KEYS=k1:<nova>` e o passo 3 passa tudo o que o `AUTH_SECRET` cifrou para a chave nova. Depois disso, trocar o `AUTH_SECRET` não afeta os dados guardados.
 
+## Teste de carga
+
+[`scripts/load/load.mjs`](../scripts/load/load.mjs) simula várias pessoas usando a loja ao mesmo tempo e confere os tempos e os erros. Sem dependências: precisa só do Node 22 ou mais novo. Rode perto do lançamento, **no domínio definitivo**, e de novo antes de qualquer mudança grande de infraestrutura (banco, hospedagem). Os testes de desempenho da CI medem uma requisição por vez; este mede a concorrência, o limitador de requisições, o banco e a Vercel juntos.
+
+**Cuidados**
+- **Use uma loja só para o teste**, com uma conta própria (e-mail confirmado, sem segundo fator). `seed` e `run --writes` gravam clientes, produtos e pedidos. Nunca aponte para a loja de um cliente.
+- Loja gratuita (sem plano) não tem limite de pedidos. Numa loja com plano, o `seed` esbarra no limite mensal (`402`).
+- **Não há como apagar pedidos pela API.** Ao terminar, descarte a loja inteira com o script de exclusão (seção "Pedidos de titulares (LGPD)").
+- Rode fora do horário de uso dos clientes e com o painel do Neon e da Vercel abertos para ver o consumo.
+- Sem `--yes`, o roteiro só mostra o alvo e a conta e para.
+
+**Como rodar** (PowerShell, na raiz do repositório)
+
+```powershell
+$env:LOAD_BASE_URL = "https://<domínio definitivo>"
+$env:LOAD_EMAIL = "<conta de teste>"
+$env:LOAD_PASSWORD = "<senha da conta de teste>"
+$env:LOAD_ORGANIZATION_ID = "<id da loja de teste>"
+node scripts/load/load.mjs seed --yes --customers 500 --products 200 --orders 10000
+node scripts/load/load.mjs run --yes --vus 20 --duration 300 --ramp 30
+node scripts/load/load.mjs run --yes --writes --vus 10 --duration 120
+```
+
+- `seed` cria os dados pela própria API, o que também exercita a escrita. Acompanhe o andamento: 10 mil pedidos levam tempo, e o limite de tentativas de login (uma entrada por execução) não atrapalha.
+- `run` sorteia telas de leitura, com o peso de cada uma, e opcionalmente a página pública de um link de pagamento (`LOAD_PAYMENT_LINK_TOKEN`). `--writes` acrescenta a criação de pedidos.
+- Opções úteis: `--vus` (pessoas ao mesmo tempo), `--duration` e `--ramp` (segundos), `--p95-ms` (limite, padrão 800) e `--max-error-percent` (padrão 1).
+
+**Como ler o resultado**
+- Sai com código `1` (REPROVADO) se algum cenário passar do p95 combinado ou se mais de 1% das requisições falharem (erro de rede ou `5xx`).
+- Os tempos são medidos **de fora**, com a rede de quem roda o teste. A meta do produto, **p95 abaixo de 300 ms no servidor** (PRODUCT §9), se confere nas métricas do console da plataforma, que medem só o servidor. O limite de 800 ms do roteiro é uma margem para a rede, uma escolha do desenvolvimento: ajuste com `--p95-ms`.
+- `429` (limitadas) aparecem à parte e não contam como erro: o limitador barrando muitas requisições do mesmo endereço (a página pública do link, por exemplo, aceita 300 por minuto por IP) é o esperado quando todo o teste sai de uma máquina só.
+- Cenário com poucas requisições tem p95 sem valor. Aumente a duração.
+
+**Validado em 09/12/2026** só contra uma API local com o banco embutido (4 pessoas, 15 s): prova que o roteiro funciona, aprova, reprova e grava, mas **não mede desempenho**. A primeira medição de verdade ainda não foi feita.
+
 ## Pedidos de titulares (LGPD)
 
 O que a própria tela já resolve, sem passar por aqui (05/12/2026):
