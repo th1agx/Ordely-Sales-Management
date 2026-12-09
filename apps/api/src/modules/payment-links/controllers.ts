@@ -167,6 +167,9 @@ export class PublicPaymentLinkController {
   }
 }
 
+/** O provedor repete o aviso e várias cobranças saem do mesmo endereço: o limite é folgado. */
+const WEBHOOK_LIMIT = { bucket: 'payment-webhook', max: 300, windowSeconds: 60 } as const;
+
 /** Avisos dos provedores. A resposta é sempre 200, salvo falha que vale repetir. */
 @Controller('webhooks')
 export class PaymentWebhooksController {
@@ -174,6 +177,7 @@ export class PaymentWebhooksController {
 
   @Post('mercadopago/:checkoutId')
   @Webhook()
+  @LimitRequests(WEBHOOK_LIMIT)
   @HttpCode(HttpStatus.OK)
   async mercadoPago(
     @Param('checkoutId') checkoutId: string,
@@ -189,6 +193,7 @@ export class PaymentWebhooksController {
 
   @Post('infinitepay/:checkoutId')
   @Webhook()
+  @LimitRequests(WEBHOOK_LIMIT)
   @HttpCode(HttpStatus.OK)
   async infinitePay(
     @Param('checkoutId') checkoutId: string,

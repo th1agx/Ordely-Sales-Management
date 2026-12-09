@@ -25,11 +25,16 @@ export interface RequestLimitRule {
 
 const RULE = Symbol('REQUEST_LIMIT');
 
-/** O IP de quem chama, como a biblioteca de autenticação lê: o primeiro do `X-Forwarded-For`. */
+/**
+ * O IP de quem chama: a **última** entrada do `X-Forwarded-For`, a que o proxy mais próximo
+ * acrescentou. O que o cliente escreve fica à esquerda e é ignorado, então mudar o cabeçalho a cada
+ * tentativa não escapa do limite. Na Vercel o cabeçalho vem com uma entrada só, e o valor é o mesmo.
+ */
 export function clientAddress(request: Request): string {
   const forwarded = request.headers['x-forwarded-for'];
-  const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(',')[0]?.trim();
-  return first || request.socket.remoteAddress || 'desconhecido';
+  const header = Array.isArray(forwarded) ? forwarded.join(',') : forwarded;
+  const last = header?.split(',').at(-1)?.trim();
+  return last || request.socket.remoteAddress || 'desconhecido';
 }
 
 /** A chave guardada no banco: a rota e um hash de quem chama, nunca o IP puro. */
