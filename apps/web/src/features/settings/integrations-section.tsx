@@ -52,7 +52,7 @@ export function IntegrationsSection() {
       {keys.data ? (
         <>
           {keys.data.length > 0 ? (
-            <ul className="divide-y divide-border border-y border-border">
+            <ul className="row-list">
               {keys.data.map((key) => (
                 <li key={key.id} className="flex items-center justify-between gap-3 py-2.5">
                   <span className="min-w-0">

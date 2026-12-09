@@ -31,7 +31,7 @@ export function ExpenseList({
     onError: (error) => notify(error.message, 'error'),
   });
   return (
-    <ul className="divide-y divide-border">
+    <ul className="row-list">
       {expenses.map((expense) => (
         <li key={expense.id} className="flex items-center justify-between gap-3 py-2 text-[13px]">
           <span className="min-w-0">

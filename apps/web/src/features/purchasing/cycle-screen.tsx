@@ -340,14 +340,14 @@ function CycleView({ cycle }: { cycle: CycleDto }) {
               {/* Os valores da linha não têm rótulo próprio: o cabeçalho diz o que é cada um. */}
               <div
                 aria-hidden
-                className="mt-2 hidden justify-end gap-6 pb-1.5 text-xs text-text-muted lg:flex"
+                className="mt-2 hidden justify-end gap-6 px-3 pb-1.5 text-xs text-text-muted lg:flex"
               >
                 <span className="w-28 text-right">Falta gastar</span>
                 <span className="hidden w-28 text-right xl:block">Gasto</span>
               </div>
-              <ul className="mt-1 mb-4 border-t border-border lg:mt-0">
+              <ul className="row-list mt-1 mb-4 lg:mt-0">
                 {visible.map((row) => (
-                  <li key={row.productId} className="border-b border-border">
+                  <li key={row.productId}>
                     <ProductLine
                       row={row}
                       category={categories.length > 1 && category === ALL ? categoryOf(row) : null}
@@ -439,7 +439,7 @@ function ProductLine({
     <button
       type="button"
       onClick={onOpen}
-      className="-mx-2 flex min-h-16 w-[calc(100%+1rem)] items-center gap-3 rounded-lg px-2 py-2.5 text-left -outline-offset-2 hover:bg-surface-subtle"
+      className="-mx-3 flex min-h-16 w-[calc(100%+1.5rem)] items-center gap-3 px-3 py-2.5 text-left -outline-offset-2 hover:bg-surface-subtle"
     >
       <Tile
         state={row.unavailable ? 'unavailable' : row.missing === 0 ? 'done' : 'pending'}

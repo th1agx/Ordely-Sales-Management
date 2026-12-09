@@ -222,9 +222,10 @@ test('recebe, edita, envia a proposta, estorna e cancela', async ({ page }) => {
     page.getByRole('link', { name: 'Novo pedido' }).filter({ visible: true }),
   ).toHaveCount(1);
   // As etapas são abas; a de quem deve depois de receber a mercadoria está vazia.
-  await page.getByRole('button', { name: 'Receber', exact: true }).click();
+  // O nome de cada aba leva a contagem.
+  await page.getByRole('button', { name: /^Receber \d+$/ }).click();
   await expect(page.getByText('Nenhum pedido entregue com saldo.')).toBeVisible();
-  await page.getByRole('button', { name: 'Cancelados', exact: true }).click();
+  await page.getByRole('button', { name: /^Cancelados \d+$/ }).click();
   await expect(page.getByRole('button', { name: /João Silva/ })).toBeVisible();
   await page.getByRole('searchbox').fill('maria');
   await expect(page.getByText('Nenhum pedido com esses filtros.')).toBeVisible();

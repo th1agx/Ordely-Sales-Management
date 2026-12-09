@@ -84,7 +84,7 @@ export function OrderStages({
                   aria-hidden
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
                     complete
-                      ? 'bg-success text-surface'
+                      ? 'bg-success text-on-accent'
                       : stage.current
                         ? 'flow-now bg-accent'
                         : 'border-2 border-border-strong'

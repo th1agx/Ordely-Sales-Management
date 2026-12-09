@@ -1,5 +1,5 @@
 import type { InsightsDto } from '@ordely/contracts';
-import type { ReactNode } from 'react';
+import type { KeyFigure } from '@/components/ui/key-figures';
 import { change } from './change';
 import { Key, Sparkline, TrendChart } from './charts';
 import { monthName, shortMonthName } from './months';
@@ -32,95 +32,52 @@ const delta = (current: string, previous: string) => {
 };
 
 /**
- * A fileira de números do mês (DESIGN §9): o vendido em destaque, depois recebido, lucro realizado,
- * ticket médio e a receber, cada um com a variação sobre o mês anterior e a linha dos seis meses.
+ * Os números do mês (DESIGN §9): o vendido em destaque, com o ticket médio, depois recebido e
+ * lucro realizado, cada um com a variação sobre o mês anterior e a linha dos seis meses.
  */
-export function Figures({
-  trend,
-  amount,
-  receivable,
-}: {
-  trend: Month[];
-  amount: (minor: string) => string;
-  receivable: ReactNode;
-}) {
+export function monthFigures(trend: Month[], amount: (minor: string) => string): KeyFigure[] {
   const current = trend.at(-1)!;
   const previous = trend.at(-2)!;
   const before = shortMonthName(previous.month);
-  const figures = [
+  const line = (value: (month: Month) => string, color: string) => (
+    <Sparkline values={trend.map((month) => Number(value(month)))} color={color} />
+  );
+  const against = (value: (month: Month) => string) => (
+    <>
+      {delta(value(current), value(previous))} sobre {before}
+    </>
+  );
+  const profit = (month: Month) => month.realizedProfitMinor ?? '0';
+  return [
     {
       label: `Vendido em ${monthName(current.month).split(' ')[0]}`,
-      value: current.salesMinor,
-      series: trend.map((m) => Number(m.salesMinor)),
-      color: 'var(--chart-sold)',
+      value: amount(current.salesMinor),
       note: (
         <>
           {delta(current.salesMinor, previous.salesMinor)} sobre {before} ·{' '}
-          {current.orders === 1 ? '1 pedido' : `${current.orders} pedidos`}
+          {current.orders === 1 ? '1 pedido' : `${current.orders} pedidos`} · ticket{' '}
+          {amount(ticket(current))}
         </>
       ),
+      chart: line((month) => month.salesMinor, 'var(--chart-sold)'),
     },
     {
       label: 'Recebido',
-      value: current.receivedMinor,
-      series: trend.map((m) => Number(m.receivedMinor)),
-      color: 'var(--chart-received)',
-      note: (
-        <>
-          {delta(current.receivedMinor, previous.receivedMinor)} sobre {before}
-        </>
-      ),
+      value: amount(current.receivedMinor),
+      note: against((month) => month.receivedMinor),
+      chart: line((month) => month.receivedMinor, 'var(--chart-received)'),
     },
     ...(current.realizedProfitMinor === null
       ? []
       : [
           {
             label: 'Lucro realizado',
-            value: current.realizedProfitMinor,
-            series: trend.map((m) => Number(m.realizedProfitMinor ?? 0)),
-            color: 'var(--chart-profit)',
-            note: (
-              <>
-                {delta(current.realizedProfitMinor, previous.realizedProfitMinor ?? '0')} sobre{' '}
-                {before}
-              </>
-            ),
+            value: amount(profit(current)),
+            note: against(profit),
+            chart: line(profit, 'var(--chart-profit)'),
           },
         ]),
-    {
-      label: 'Ticket médio',
-      value: ticket(current),
-      series: trend.map((m) => Number(ticket(m))),
-      color: 'var(--chart-4)',
-      note: (
-        <>
-          {delta(ticket(current), ticket(previous))} sobre {before}
-        </>
-      ),
-    },
   ];
-  return (
-    <dl className="grid grid-cols-2 gap-px md:grid-cols-3 xl:grid-cols-[1.5fr_repeat(4,minmax(0,1fr))]">
-      {figures.map((figure, i) => (
-        <div
-          key={figure.label}
-          className={`flex min-w-0 flex-col bg-surface px-5 pb-4 pt-4 ${i === 0 ? 'col-span-2 md:col-span-3 xl:col-span-1' : ''}`}
-        >
-          <dt className="text-[13px] text-text-muted">{figure.label}</dt>
-          <dd
-            className={`whitespace-nowrap font-semibold tracking-[-0.03em] ${i === 0 ? 'text-[34px] leading-tight md:text-[40px]' : 'text-[22px]'}`}
-          >
-            {amount(figure.value)}
-          </dd>
-          <dd className="text-[12px] text-text-muted">{figure.note}</dd>
-          <dd className="mt-auto pt-3">
-            <Sparkline values={figure.series} color={figure.color} />
-          </dd>
-        </div>
-      ))}
-      {receivable}
-    </dl>
-  );
 }
 
 /**

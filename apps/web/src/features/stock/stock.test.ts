@@ -1,6 +1,6 @@
 import type { LeftoverDto, ToDeliverDto } from '@ordely/contracts';
 import { describe, expect, it } from 'vitest';
-import { STOCK_FILTERS, stockRows } from './stock-logic';
+import { STOCK_FILTERS, sortStock, stockRows } from './stock-logic';
 
 const surplus = (name: string, available: number, pending = 0): LeftoverDto => ({
   productId: name,
@@ -24,6 +24,12 @@ describe('stock', () => {
     items: [surplus('Capa', 2), surplus('Zoom', 1, 3)],
     toDeliver: [delivery('Capa', 3), delivery('Fone', 1)],
     suggestedRates: {},
+  });
+
+  it('sorts by name, by units on hand and keeps the waiting order by default', () => {
+    expect(sortStock(rows, 'waiting')).toBe(rows);
+    expect(sortStock(rows, 'name').map((row) => row.name)).toEqual(['Capa', 'Fone', 'Zoom']);
+    expect(sortStock(rows, 'onHand')[0]?.name).toBe('Capa');
   });
 
   it('adds up what is on hand per product, urgent leftovers first', () => {

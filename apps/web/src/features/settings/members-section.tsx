@@ -48,7 +48,7 @@ export function MembersSection({ currentUserId }: { currentUserId: string }) {
     <>
       <Section title="Pessoas" count={active?.length}>
         {active ? (
-          <ul className="divide-y divide-border">
+          <ul className="row-list">
             {active.map((member) => {
               const touchable = canAssignRole(organization.role, member.role);
               return (
@@ -94,7 +94,7 @@ export function MembersSection({ currentUserId }: { currentUserId: string }) {
       </Section>
       {inactive.length > 0 ? (
         <Section title="Desativadas" count={inactive.length}>
-          <ul className="divide-y divide-border">
+          <ul className="row-list">
             {inactive.map((member) => (
               <li key={member.id} className="flex flex-wrap items-center gap-2 py-2.5">
                 <Person member={member} you={false} />

@@ -1,11 +1,43 @@
-import { Check } from 'lucide-react';
+import {
+  Check,
+  Globe,
+  ImageIcon,
+  KeyRound,
+  type LucideIcon,
+  Mail,
+  ShieldCheck,
+  SlidersHorizontal,
+  Smartphone,
+  Store,
+  Trash2,
+  User,
+  Users,
+  Wallet,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { SectionSkeleton } from '@/components/ui/loading';
 
+/** O desenho de cada assunto; o que não está aqui usa o de ajustes. */
+const ICONS: Record<string, LucideIcon> = {
+  Organização: Store,
+  'Logo da loja': ImageIcon,
+  'Recebimento por link': Wallet,
+  'E-mail que envia': Mail,
+  'Pedidos do site': Globe,
+  Pessoas: Users,
+  Desativadas: Users,
+  'Convites pendentes': Mail,
+  'O que cada perfil faz': ShieldCheck,
+  'Seus dados': User,
+  Senha: KeyRound,
+  'Verificação em duas etapas': ShieldCheck,
+  'Aparelhos conectados': Smartphone,
+  'Excluir conta': Trash2,
+};
+
 /**
- * Seção das Configurações: o assunto e o que ele muda à esquerda, os campos à direita. Em colunas
- * estreitas, um sobre o outro.
+ * Seção das Configurações: um bloco por assunto, com o desenho dele, o que ele muda e os campos.
  */
 export function Section({
   title,
@@ -18,14 +50,21 @@ export function Section({
   description?: ReactNode;
   children: ReactNode;
 }) {
+  const Icon = ICONS[title] ?? SlidersHorizontal;
   return (
     <section
       aria-label={title}
-      className="@container min-w-0 border-t border-border first:border-t-0"
+      className="mb-3 grid min-w-0 gap-x-4 rounded-lg border border-border bg-surface p-4 md:grid-cols-[44px_minmax(0,1fr)] md:p-5"
     >
-      <div className="py-4 @2xl:grid @2xl:grid-cols-[230px_minmax(0,1fr)] @2xl:gap-8 @2xl:py-6">
-        <header className="mb-3 @2xl:mb-0">
-          <h2 className="text-[14px] font-semibold">
+      <span
+        aria-hidden
+        className="hidden h-11 w-11 items-center justify-center rounded-md bg-accent-subtle text-accent-text md:flex"
+      >
+        <Icon size={20} />
+      </span>
+      <div className="min-w-0">
+        <header className="mb-4">
+          <h2 className="text-[16px] font-semibold">
             {title}
             {count === undefined ? null : (
               <span className="ml-2 font-mono text-[13px] font-normal text-text-muted">
@@ -34,10 +73,10 @@ export function Section({
             )}
           </h2>
           {description ? (
-            <p className="mt-1 text-[13px] leading-5 text-text-muted">{description}</p>
+            <p className="text-[13px] leading-5 text-text-muted">{description}</p>
           ) : null}
         </header>
-        <div className="min-w-0">{children}</div>
+        {children}
       </div>
     </section>
   );

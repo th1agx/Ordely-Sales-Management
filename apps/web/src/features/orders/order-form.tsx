@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
+import { Initials } from '@/components/ui/initials';
 import { PageHeader, Panel } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
@@ -312,7 +313,6 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
   return (
     <div className="mx-auto max-w-[680px] pb-44 md:pb-0 lg:max-w-[1060px]">
       <PageHeader
-        plain
         title={order ? `Editar pedido #${order.number}` : 'Novo pedido'}
         back={{ label: order ? `o pedido #${order.number}` : 'Pedidos', onClick: leave }}
       />
@@ -320,10 +320,17 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
       {/* No desktop, o preenchimento à esquerda e o resumo, parado, à direita. */}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
         <div className="flex min-w-0 flex-col gap-4">
-          <Panel title="Cliente">
+          <Panel
+            plain
+            title="Cliente"
+            className="rounded-lg border border-border bg-surface px-4 pb-2 pt-1"
+          >
             {customer ? (
               <div className="flex min-h-12 items-center justify-between gap-3">
                 <span className="flex min-w-0 items-center gap-1">
+                  <span className="mr-2 shrink-0">
+                    <Initials name={customer.name} />
+                  </span>
                   <span className="min-w-0">
                     <span className="block truncate text-[16px] font-medium">{customer.name}</span>
                     <CustomerContact id={customer.id} />
@@ -350,9 +357,13 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
             <FieldProblem id={customerErrorId} message={errorAt('customer')} />
           </Panel>
 
-          <Panel title="Produtos">
+          <Panel
+            plain
+            title="Produtos"
+            className="rounded-lg border border-border bg-surface px-4 pb-2 pt-1"
+          >
             {items.length > 0 ? (
-              <ul className="mb-3 divide-y divide-border">
+              <ul className="mb-3 row-list">
                 {items.map((item) => (
                   <li key={item.key} className="py-3 first:pt-0">
                     <div className="mb-2 flex items-start justify-between gap-2">
@@ -493,7 +504,11 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
             />
           ) : null}
 
-          <Panel title="Detalhes">
+          <Panel
+            plain
+            title="Detalhes"
+            className="rounded-lg border border-border bg-surface px-4 pb-2 pt-1"
+          >
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-3">
                 <ChoiceGroup

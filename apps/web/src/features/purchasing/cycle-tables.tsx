@@ -23,7 +23,7 @@ export function CycleOrders({
   }
   return (
     <>
-      <table className="w-full border-y border-border text-right text-[13px]">
+      <table className="rows w-full text-right text-[13px]">
         <caption className="sr-only">Pedidos na lista</caption>
         <thead>
           <tr className="border-b border-border text-xs text-text-muted">
@@ -41,7 +41,7 @@ export function CycleOrders({
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-border">
+        <tbody>
           {visible.map((order) => (
             <tr key={order.orderId} className="h-12">
               <th scope="row" className="w-full max-w-0 text-left font-normal">
@@ -100,7 +100,7 @@ export function CyclePurchases({
   }
   return (
     <>
-      <table className="w-full border-y border-border text-right text-[13px]">
+      <table className="rows w-full text-right text-[13px]">
         <caption className="sr-only">Compras feitas</caption>
         <thead>
           <tr className="border-b border-border text-xs text-text-muted">
@@ -123,7 +123,7 @@ export function CyclePurchases({
             ) : null}
           </tr>
         </thead>
-        <tbody className="divide-y divide-border">
+        <tbody>
           {visible.map((purchase) => (
             <tr key={purchase.id}>
               <th scope="row" className="w-full max-w-0 py-2.5 text-left font-normal">

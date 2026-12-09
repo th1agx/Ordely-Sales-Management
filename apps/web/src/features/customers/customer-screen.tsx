@@ -10,11 +10,13 @@ import { Actions } from '@/components/ui/actions';
 import { buttonClass } from '@/components/ui/button';
 import { Facts, KeyFigures } from '@/components/ui/key-figures';
 import { Pagination, useClientPages } from '@/components/ui/pagination';
+import { PhotoStack } from '@/components/ui/product-photo';
 import { PageSkeleton } from '@/components/ui/loading';
 import { FulfillmentIndicator } from '@/components/ui/status-indicator';
 import { useConfirm } from '@/components/ui/confirm';
 import { useToast } from '@/components/ui/toast';
 import { ordersApi } from '@/features/orders/api';
+import { Track } from '@/features/orders/order-rows';
 import { amountIn, balanceOf, paymentMethodLabels } from '@/features/orders/labels';
 import { balanceText, whatsappUrl } from '@/features/orders/share';
 import { ShareSheet } from '@/features/orders/share-sheet';
@@ -101,6 +103,18 @@ function CustomerView({ customer }: { customer: CustomerDto }) {
     purchased && history && history.orders > 0
       ? amount(BigInt(purchased) / BigInt(history.orders))
       : '–';
+
+  // Só o que está preenchido: uma coluna de traços não informa nada.
+  const contact = (
+    [
+      ['CPF ou CNPJ', customer.document && formatDocument(customer.document)],
+      ['WhatsApp', customer.whatsapp && formatPhone(customer.whatsapp)],
+      ['Telefone', customer.phone && formatPhone(customer.phone)],
+      ['E-mail', customer.email],
+      ['Endereço', customer.address],
+      ['Observações', customer.notes],
+    ] as const
+  ).flatMap(([label, value]): [string, string][] => (value ? [[label, value]] : []));
 
   return (
     <>
@@ -202,16 +216,11 @@ function CustomerView({ customer }: { customer: CustomerDto }) {
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <Panel title="Contato">
-            <Facts
-              facts={[
-                ['CPF ou CNPJ', customer.document ? formatDocument(customer.document) : '–'],
-                ['WhatsApp', customer.whatsapp ? formatPhone(customer.whatsapp) : '–'],
-                ['Telefone', customer.phone ? formatPhone(customer.phone) : '–'],
-                ['E-mail', customer.email ?? '–'],
-                ['Endereço', customer.address ?? '–'],
-                ['Observações', customer.notes ?? '–'],
-              ]}
-            />
+            {contact.length > 0 ? (
+              <Facts facts={contact} />
+            ) : (
+              <p className="py-3 text-text-muted">Nenhum dado de contato.</p>
+            )}
           </Panel>
           {history && history.products.length > 0 ? (
             <MostBought products={history.products} amount={amount} />
@@ -257,10 +266,10 @@ function Orders({
         <p className="py-3 text-text-muted">Nenhum pedido ainda.</p>
       ) : (
         <>
-          <table className="w-full text-right text-[13px]">
+          <table className="rows w-full text-right text-[13px]">
             <caption className="sr-only">Pedidos do cliente</caption>
-            <thead>
-              <tr className="border-b border-border text-xs text-text-muted">
+            <thead className="sr-only">
+              <tr>
                 <th scope="col" className="py-2 text-left font-medium">
                   Pedido
                 </th>
@@ -278,26 +287,35 @@ function Orders({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody>
               {visible.map((order) => {
                 const balance = balanceOf(order);
                 const ready = order.fulfillmentStatus === 'ready_for_delivery';
                 const action =
                   selling && ready ? 'Entregar' : selling && balance > 0n ? 'Receber' : null;
                 return (
-                  <tr key={order.id} className="h-12">
+                  <tr key={order.id} className="h-18">
                     <th scope="row" className="w-full text-left font-normal">
                       <Link
                         href={`/pedidos/${order.number}`}
-                        className="font-mono text-accent-text"
+                        className="flex items-center gap-3 py-2"
                       >
-                        #{order.number} · {formatShortDate(new Date(order.createdAt))}
+                        <PhotoStack products={order.preview} max={1} />
+                        <span className="min-w-0">
+                          <span className="block text-[15px] font-semibold">
+                            Pedido #{order.number}
+                          </span>
+                          <span className="block text-xs text-text-muted">
+                            {formatShortDate(new Date(order.createdAt))}
+                          </span>
+                        </span>
                       </Link>
                     </th>
                     <td className="hidden whitespace-nowrap px-2 text-left md:table-cell">
+                      <Track order={order} className="mb-1.5 w-36" />
                       <FulfillmentIndicator status={order.fulfillmentStatus} />
                     </td>
-                    <td className="hidden whitespace-nowrap px-2 font-mono sm:table-cell">
+                    <td className="hidden whitespace-nowrap px-2 font-mono text-[15px] font-semibold sm:table-cell">
                       {amount(order.totalMinor)}
                     </td>
                     <td className="whitespace-nowrap px-2 font-mono">
@@ -306,7 +324,7 @@ function Orders({
                         <span
                           className={order.fulfillmentStatus === 'delivered' ? 'text-warning' : ''}
                         >
-                          {amount(balance)}
+                          falta {amount(balance)}
                         </span>
                       ) : (
                         <span className="text-text-muted">
@@ -350,7 +368,7 @@ function Payments({
         <p className="py-3 text-text-muted">Nenhum pagamento registrado.</p>
       ) : (
         <>
-          <ul className="divide-y divide-border">
+          <ul className="row-list">
             {visible.map((payment) => {
               const refund = payment.amountMinor.startsWith('-');
               return (
@@ -390,7 +408,7 @@ function MostBought({
 }) {
   return (
     <Panel title="O que mais compra">
-      <table className="w-full text-right text-[13px]">
+      <table className="rows w-full text-right text-[13px]">
         <caption className="sr-only">Produtos mais comprados</caption>
         <thead>
           <tr className="border-b border-border text-xs text-text-muted">
@@ -405,7 +423,7 @@ function MostBought({
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-border">
+        <tbody>
           {products.map((product) => (
             <tr key={product.productId}>
               <th scope="row" className="w-full max-w-0 truncate py-2.5 text-left font-normal">

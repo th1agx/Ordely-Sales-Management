@@ -110,7 +110,7 @@ function Accounts({ view }: { view: PaymentProvidersDto }) {
   );
 
   return (
-    <ul className="divide-y divide-border border-y border-border">
+    <ul className="row-list">
       <li className="flex flex-col gap-2 py-3">
         <Title name="Mercado Pago" active={view.active === 'mercadopago' && several} />
         {view.mercadopago.connected ? (

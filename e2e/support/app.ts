@@ -113,7 +113,9 @@ export async function createOrganization(page: Page, name: string): Promise<void
   await expect(page.getByRole('heading', { name: 'Sua organização' })).toBeVisible();
   await page.getByLabel('Nome do negócio').fill(name);
   await page.getByRole('button', { name: 'Criar organização' }).click();
-  await expect(page.getByRole('heading', { name: 'Painel' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: /^(Bom dia|Boa tarde|Boa noite), / }),
+  ).toBeVisible();
 }
 
 /** Escolhe numa lista suspensa: abre pelo nome e toca na opção. */
@@ -146,7 +148,8 @@ export async function expectNoAction(page: Page, name: string): Promise<void> {
 /** No celular, a conta fica no menu "Mais"; no desktop, no botão "Conta". */
 export async function signOut(page: Page): Promise<void> {
   const more = page.getByRole('button', { name: 'Mais', exact: true });
-  const account = page.getByRole('button', { name: /^Conta e loja/ });
+  // O nome do botão é a loja e a pessoa, seguidos do que ele abre.
+  const account = page.getByRole('button', { name: /conta e loja$/i });
   await expect(more.or(account).first()).toBeVisible();
   if (await more.isVisible()) {
     await more.click();

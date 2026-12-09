@@ -48,7 +48,7 @@ export function CategoriesSheet({ onClose }: { onClose: () => void }) {
         </Button>
       </form>
       <FormError message={create.error?.message ?? categories.error?.message} />
-      <ul className="mt-3 divide-y divide-border">
+      <ul className="mt-3 row-list">
         {categories.data?.map((category) => (
           <CategoryRow key={category.id} category={category} onChanged={refresh} />
         ))}

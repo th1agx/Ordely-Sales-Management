@@ -86,8 +86,11 @@ export const customerQuerySchema = z.object({
   ...pageQueryShape,
   /** `owing`: clientes ativos com saldo. */
   status: z.enum(['active', 'owing', 'archived']).default('active'),
-  /** `recent`: quem comprou há menos tempo primeiro, para escolher o cliente de um pedido. */
-  sort: z.enum(['name', 'recent']).default('name'),
+  /**
+   * `recent`: quem comprou há menos tempo primeiro; `balance`: quem mais deve; `purchased`: quem
+   * mais comprou. Numa busca, vale a ordem por semelhança.
+   */
+  sort: z.enum(['name', 'recent', 'balance', 'purchased']).default('name'),
   /** Clientes que já usam este telefone, para o aviso de duplicidade. */
   phone: z.string().trim().max(30).optional(),
 });

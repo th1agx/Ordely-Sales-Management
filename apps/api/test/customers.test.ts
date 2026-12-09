@@ -247,4 +247,25 @@ describe.skipIf(!databaseUrl)('customers', () => {
     expect(await namesFor({ sort: 'recent', limit: '2' })).toEqual(['Caio Reis', 'Ana Souza']);
     expect(await namesFor({})).toEqual(['Ana Souza', 'Bia Lima', 'Caio Reis', 'Davi Neto']);
   });
+
+  it('orders by what is owed and by what was bought, leaving who has neither at the end', async () => {
+    const bia = await createResource(ana, 'customers', { name: 'Bia Lima' });
+    const caio = await createResource(ana, 'customers', { name: 'Caio Reis' });
+    await createResource(ana, 'customers', { name: 'Ana Souza' });
+    const product = await createResource(ana, 'products', { name: 'Fone' });
+    const order = (customerId: string, unitPriceMinor: string, paidMinor?: string) =>
+      ana
+        .post('/api/v1/orders')
+        .set('Idempotency-Key', crypto.randomUUID())
+        .send({
+          customerId,
+          items: [{ productId: product, quantity: 1, unitPriceMinor }],
+          ...(paidMinor ? { advance: { amountMinor: paidMinor, method: 'pix' } } : {}),
+        })
+        .expect(201);
+    await order(bia, '5000', '4000');
+    await order(caio, '2000');
+    expect(await namesFor({ sort: 'balance' })).toEqual(['Caio Reis', 'Bia Lima', 'Ana Souza']);
+    expect(await namesFor({ sort: 'purchased' })).toEqual(['Bia Lima', 'Caio Reis', 'Ana Souza']);
+  });
 });

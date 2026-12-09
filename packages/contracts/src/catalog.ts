@@ -65,5 +65,7 @@ export const productQuerySchema = z.object({
   ...pageQueryShape,
   status: z.enum(['active', 'inactive', 'all']).default('active'),
   categoryId: z.uuid().optional(),
+  /** Sem busca; com busca, vale a ordem por semelhança. Sem preço vai para o fim. */
+  sort: z.enum(['name', 'newest', 'price_desc', 'price_asc']).default('name'),
 });
 export type ProductQuery = z.infer<typeof productQuerySchema>;

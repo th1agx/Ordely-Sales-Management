@@ -101,7 +101,7 @@ export class ProductsService {
   }
 
   async list(query: ProductQuery): Promise<{ items: ProductDto[]; total: number }> {
-    const { search, status, categoryId, limit, offset } = query;
+    const { search, status, categoryId, sort, limit, offset } = query;
     const active = status === 'all' ? undefined : status === 'active';
 
     if (!search) {
@@ -113,7 +113,21 @@ export class ProductsService {
         this.prisma.product.findMany({
           where,
           include,
-          orderBy: [{ searchName: 'asc' }, { id: 'asc' }],
+          orderBy: [
+            ...(sort === 'newest' ? [{ createdAt: 'desc' as const }] : []),
+            ...(sort === 'price_desc' || sort === 'price_asc'
+              ? [
+                  {
+                    suggestedPriceMinor: {
+                      sort: sort === 'price_desc' ? ('desc' as const) : ('asc' as const),
+                      nulls: 'last' as const,
+                    },
+                  },
+                ]
+              : []),
+            { searchName: 'asc' },
+            { id: 'asc' },
+          ],
           take: limit,
           skip: offset,
         }),

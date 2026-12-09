@@ -32,7 +32,7 @@ export function RatesSection({ base }: { base: CurrencyCode }) {
         sem cotação, vale a última taxa usada. Compras e despesas já registradas não mudam.
       </p>
       {rates.data ? (
-        <ul className="divide-y divide-border">
+        <ul className="row-list">
           {SUPPORTED_CURRENCIES.filter((code) => code !== base).map((code) => (
             <RateRow key={code} code={code} base={base} rates={rates.data} />
           ))}

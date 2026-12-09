@@ -78,11 +78,15 @@ export function CyclesScreen() {
           <ListSkeleton />
         )
       ) : cycles.data.length === 0 ? (
-        <EmptyState>
-          <p>{messages.empty.purchasing}</p>
-          <Link href="/compras/nova" className={buttonClass('primary', 'md', 'mt-4')}>
-            Montar a primeira lista
-          </Link>
+        <EmptyState
+          title="Nenhuma lista de compras"
+          action={
+            <Link href="/compras/nova" className={buttonClass('primary')}>
+              Montar a primeira lista
+            </Link>
+          }
+        >
+          {messages.empty.purchasing}
         </EmptyState>
       ) : (
         <div className="space-y-8">
@@ -91,7 +95,7 @@ export function CyclesScreen() {
             if (group.length === 0) return null;
             const title = status === 'open' ? 'Em andamento' : 'Concluídas';
             return (
-              <Panel key={status} title={title} count={group.length} className="scroll-mt-6">
+              <Panel plain key={status} title={title} count={group.length} className="scroll-mt-6">
                 <span id={`listas-${status}`} className="sr-only">
                   {title}
                 </span>

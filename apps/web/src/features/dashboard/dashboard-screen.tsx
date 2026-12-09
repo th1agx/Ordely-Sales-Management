@@ -1,30 +1,35 @@
 'use client';
 
-import { type DashboardDto, dashboardSchema, insightsSchema } from '@ordely/contracts';
+import {
+  type DashboardDto,
+  dashboardSchema,
+  type InsightsDto,
+  insightsSchema,
+} from '@ordely/contracts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 import { PageHeader, Panel } from '@/components/page-header';
+import { type KeyFigure, KeyFigures } from '@/components/ui/key-figures';
 import { ListSkeleton } from '@/components/ui/record-list';
 import { Select } from '@/components/ui/select';
 import { amountIn } from '@/features/orders/labels';
 import { useSession } from '@/features/session/session-gate';
 import { QueryState } from '@/features/settings/section';
 import { api } from '@/lib/api';
-import { messages } from '@/messages/pt-BR';
 import { Attention } from './attention';
 import { Key, WeekBars } from './charts';
-import { Debtors, Receivable, ReceivableFigure } from './debtors';
+import { Debtors, Receivable, receivableFigure } from './debtors';
 import { FirstSteps } from './first-steps';
 import { currentMonth, monthName, recentMonths } from './months';
 import { Categories, TopCustomers, TopProducts } from './sold';
-import { Figures, Statement } from './statement';
+import { monthFigures, Statement } from './statement';
 
 const MONTHS = 12;
 
 export function DashboardScreen() {
   const [month, setMonth] = useState(() => currentMonth());
-  const { organization, can } = useSession();
+  const { organization, can, me } = useSession();
   const dashboard = useQuery({
     // Começa por "purchasing" para ser relido quando compras e pedidos mudam.
     queryKey: ['purchasing', 'dashboard', month],
@@ -36,13 +41,31 @@ export function DashboardScreen() {
   const data = dashboard.data;
   const finance = can('finance.read');
 
+  // A análise é lida à parte: soma seis meses, e "Para fazer" não espera.
+  const insights = useQuery({
+    queryKey: ['purchasing', 'insights', month],
+    queryFn: () => api.get(`/dashboard/insights?month=${month}`, insightsSchema),
+    placeholderData: keepPreviousData,
+    enabled: finance,
+    staleTime: 0,
+  });
+  const started = data !== undefined && data.orders > 0;
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
+
   return (
     <>
       <PageHeader
-        title={messages.nav.dashboard}
-        description={<span className="hidden md:inline">{organization.name}</span>}
+        fullActions
+        title={`${greeting}, ${me.user.name.split(' ')[0]}`}
+        description={`${now.toLocaleDateString('pt-BR', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        })} · ${organization.name}`}
         actions={
-          finance && data && data.orders > 0 ? (
+          finance && started ? (
             <Select
               label="Mês dos indicadores"
               className="w-52!"
@@ -52,7 +75,17 @@ export function DashboardScreen() {
             />
           ) : null
         }
-      />
+      >
+        {started && finance && insights.data ? (
+          <KeyFigures
+            figures={[
+              ...monthFigures(insights.data.trend, amount),
+              ...receivableFigure(data, insights.data.aging, amount),
+            ]}
+          />
+        ) : null}
+        {started && !finance ? <KeyFigures figures={counts(data)} /> : null}
+      </PageHeader>
       {!data ? (
         dashboard.error ? (
           <QueryState error={dashboard.error} onRetry={() => dashboard.refetch()} />
@@ -62,12 +95,15 @@ export function DashboardScreen() {
       ) : data.orders === 0 ? (
         <FirstSteps />
       ) : finance ? (
-        <Analysis month={month} data={data} amount={amount} />
+        <Analysis
+          data={data}
+          insights={insights.data}
+          error={insights.error}
+          onRetry={() => insights.refetch()}
+          amount={amount}
+        />
       ) : (
-        <div className="flex flex-col gap-8">
-          <Counts data={data} />
-          <Attention data={data} amount={amount} />
-        </div>
+        <Attention data={data} amount={amount} />
       )}
     </>
   );
@@ -76,76 +112,63 @@ export function DashboardScreen() {
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many);
 
 /**
- * A visão do negócio (DESIGN §9): uma folha só, dividida por filetes. No alto, os números do mês
- * com a linha dos seis meses; depois o gráfico dos seis meses ao lado do que fazer agora; embaixo,
- * um quadro por pergunta. A análise é lida à parte: soma seis meses, e "Para fazer" não espera.
+ * A visão do negócio (DESIGN §9): o gráfico dos seis meses e o que fazer agora à esquerda, o que
+ * mais vende e quem mais deve à direita, e embaixo um bloco por pergunta.
  */
 function Analysis({
-  month,
   data,
+  insights,
+  error,
+  onRetry,
   amount,
 }: {
-  month: string;
   data: DashboardDto;
+  insights: InsightsDto | undefined;
+  error: Error | null;
+  onRetry: () => void;
   amount: (minor: string) => string;
 }) {
-  const insights = useQuery({
-    queryKey: ['purchasing', 'insights', month],
-    queryFn: () => api.get(`/dashboard/insights?month=${month}`, insightsSchema),
-    placeholderData: keepPreviousData,
-    staleTime: 0,
-  });
-  const ready = insights.data;
-  const cell = 'min-w-0 bg-surface p-5';
+  const block = 'min-w-0 rounded-lg border border-border bg-surface p-4 md:p-5';
   return (
-    <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border">
-      {ready ? (
-        <Figures
-          trend={ready.trend}
-          amount={amount}
-          receivable={<ReceivableFigure data={data} aging={ready.aging} amount={amount} />}
-        />
-      ) : null}
-      <div className="grid gap-px xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        {/* No celular, o que fazer vem antes do resultado. */}
-        <div className={`${cell} xl:order-2`}>
-          <Attention data={data} amount={amount} />
+    <div className="flex flex-col gap-5">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <div className={block}>
+            {insights ? (
+              <Statement trend={insights.trend} amount={amount} ready={data.ordersReady} />
+            ) : error ? (
+              <QueryState error={error} onRetry={onRetry} />
+            ) : (
+              <ListSkeleton />
+            )}
+          </div>
+          {/* No celular, o que fazer vem antes do resultado. */}
+          <div className="min-w-0 max-xl:order-first">
+            <Attention data={data} amount={amount} />
+          </div>
         </div>
-        <div className={cell}>
-          {ready ? (
-            <Statement trend={ready.trend} amount={amount} ready={data.ordersReady} />
-          ) : insights.error ? (
-            <QueryState error={insights.error} onRetry={() => insights.refetch()} />
-          ) : (
-            <ListSkeleton />
-          )}
+        <div className="flex min-w-0 flex-col gap-5">
+          {insights ? <TopProducts insights={insights} amount={amount} /> : null}
+          <Debtors data={data} amount={amount} />
         </div>
       </div>
-      {ready ? (
-        <>
-          <div className="grid gap-px lg:grid-cols-3">
-            <div className={cell}>
-              <Categories insights={ready} amount={amount} />
-            </div>
-            <div className={cell}>
-              <TopProducts insights={ready} amount={amount} />
-            </div>
-            <div className={cell}>
-              <Weeks data={data} amount={amount} />
-            </div>
+      {insights ? (
+        <div className="grid items-start gap-3.5 lg:grid-cols-2 2xl:grid-cols-4">
+          <div className={block}>
+            <Categories insights={insights} amount={amount} />
           </div>
-          <div className="grid gap-px lg:grid-cols-3">
-            <div className={cell}>
-              <Receivable data={data} aging={ready.aging} amount={amount} />
-            </div>
-            <div className={cell}>
-              <Debtors data={data} amount={amount} />
-            </div>
-            <div className={cell}>
-              <TopCustomers insights={ready} amount={amount} />
-            </div>
+          <div className={block}>
+            <Weeks data={data} amount={amount} />
           </div>
-        </>
+          {data.receivableMinor === null ? null : (
+            <div className={block}>
+              <Receivable data={data} aging={insights.aging} amount={amount} />
+            </div>
+          )}
+          <div className={block}>
+            <TopCustomers insights={insights} amount={amount} />
+          </div>
+        </div>
       ) : null}
     </div>
   );
@@ -156,6 +179,7 @@ function Weeks({ data, amount }: { data: DashboardDto; amount: (minor: string) =
   const sold = data.weeks.reduce((sum, week) => sum + BigInt(week.salesMinor), 0n);
   return (
     <Panel
+      plain
       title="Vendido e recebido por semana"
       action={
         <Key
@@ -205,32 +229,21 @@ function Weeks({ data, amount }: { data: DashboardDto; amount: (minor: string) =
 }
 
 /** Para quem não vê o financeiro: as contagens do mês, sem dinheiro. */
-function Counts({ data }: { data: DashboardDto }) {
-  const facts = [
-    { label: 'Pedidos do mês', value: data.periodOrders, href: '/pedidos' },
+function counts(data: DashboardDto): KeyFigure[] {
+  const link = (value: number, href: string) => (
+    <Link href={href} className="hover:text-accent-text">
+      {value}
+    </Link>
+  );
+  return [
+    { label: 'Pedidos do mês', value: link(data.periodOrders, '/pedidos') },
     {
       label: plural(data.ordersReady, 'Pronto para entrega', 'Prontos para entrega'),
-      value: data.ordersReady,
-      href: '/pedidos?filtro=prontos',
+      value: link(data.ordersReady, '/pedidos?filtro=prontos'),
     },
     {
       label: plural(data.ordersWithBalance, 'Pedido com saldo', 'Pedidos com saldo'),
-      value: data.ordersWithBalance,
-      href: '/pedidos?filtro=saldo',
+      value: link(data.ordersWithBalance, '/pedidos?filtro=saldo'),
     },
   ];
-  return (
-    <dl className="flex flex-wrap gap-x-12 gap-y-4">
-      {facts.map((fact) => (
-        <div key={fact.href}>
-          <dt className="text-[12px] text-text-muted">{fact.label}</dt>
-          <dd className="mt-0.5 text-[26px] font-semibold tracking-[-0.025em]">
-            <Link href={fact.href} className="hover:text-accent-text">
-              {fact.value}
-            </Link>
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
 }

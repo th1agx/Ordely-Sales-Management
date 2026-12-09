@@ -18,7 +18,9 @@ test('mostra o dinheiro do mês, quem deve e o que está em mãos', async ({ pag
   await expect(page.getByText('Ninguém está devendo.')).toBeVisible();
   await expectAccessible(page, 'financeiro vazio');
   await page.goto('/estoque');
-  await expect(page.getByText(/O que você compra e ainda não entregou/)).toBeVisible();
+  await expect(
+    page.getByText(/Compras avulsas, sobras e unidades aguardando entrega/),
+  ).toBeVisible();
   await expectAccessible(page, 'estoque vazio');
 
   const product = await post(page, '/products', { name: 'Fone' });

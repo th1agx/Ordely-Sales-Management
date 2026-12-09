@@ -29,8 +29,8 @@ export function RecordList<Row extends { id: string }>({
   onOpen: (row: Row) => void;
 }) {
   return (
-    <div className="border-y border-border">
-      <ul aria-label={label} className="divide-y divide-border md:hidden">
+    <div>
+      <ul aria-label={label} className="row-list md:hidden">
         {rows.map((row) => {
           const { title, value, meta, visual } = summary(row);
           return (
@@ -53,10 +53,11 @@ export function RecordList<Row extends { id: string }>({
           );
         })}
       </ul>
-      <table className="hidden w-full table-fixed text-left md:table">
+      <table className="rows hidden w-full table-fixed text-left md:table">
         <caption className="sr-only">{label}</caption>
-        <thead>
-          <tr className="border-b border-border text-xs text-text-muted">
+        {/* O nome de cada número vai embaixo dele: o cabeçalho fica para o leitor de tela. */}
+        <thead className="sr-only">
+          <tr>
             {columns.map((column, index) => (
               <th
                 key={column.header}
@@ -70,7 +71,7 @@ export function RecordList<Row extends { id: string }>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-border">
+        <tbody>
           {rows.map((row) => (
             <tr
               key={row.id}
@@ -80,8 +81,10 @@ export function RecordList<Row extends { id: string }>({
               {columns.map((column, index) => (
                 <td
                   key={column.header}
-                  className={`h-15 px-3 text-[13px] first:pl-4 last:pr-4 ${
-                    column.numeric ? 'whitespace-nowrap text-right font-mono' : 'truncate'
+                  className={`h-18 px-3 text-[13px] ${
+                    column.numeric
+                      ? 'whitespace-nowrap text-right font-mono text-[15px] font-semibold'
+                      : 'truncate'
                   }`}
                 >
                   {index === 0 ? (
@@ -95,6 +98,18 @@ export function RecordList<Row extends { id: string }>({
                     >
                       {column.cell(row)}
                     </button>
+                  ) : column.numeric ? (
+                    <>
+                      {column.cell(row)}
+                      {column.cell(row) ? (
+                        <span
+                          aria-hidden
+                          className="block text-xs font-normal text-text-muted lowercase"
+                        >
+                          {column.header}
+                        </span>
+                      ) : null}
+                    </>
                   ) : (
                     column.cell(row)
                   )}

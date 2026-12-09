@@ -165,7 +165,7 @@ export function ReceiptSheet({
           <p className="mb-1 text-xs text-text-muted">
             Do mais antigo ao mais novo. Mude um valor para repartir de outro jeito.
           </p>
-          <ul className="divide-y divide-border border-y border-border">
+          <ul className="row-list">
             {open.map((order) => {
               const balance = balanceOf(order);
               const share = shares.get(order.id) ?? 0n;

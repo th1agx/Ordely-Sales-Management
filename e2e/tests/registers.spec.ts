@@ -28,7 +28,9 @@ test('cadastra, encontra, duplica e inativa produtos', async ({ page }) => {
   await page.keyboard.type('Foto');
   await expectAccessible(page, 'combobox de categoria');
   await page.keyboard.press('Enter');
-  await expect(sheet.getByRole('button', { name: 'Categoria: Foto' })).toBeVisible();
+  // A categoria nova se confirma numa folha própria.
+  await page.getByRole('button', { name: 'Salvar categoria' }).click();
+  await expect(page.getByRole('button', { name: 'Categoria: Foto' })).toBeVisible();
   await expectAccessible(page, 'formulário de produto');
   await sheet.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByText('Produto cadastrado com o SKU P01.')).toBeVisible();

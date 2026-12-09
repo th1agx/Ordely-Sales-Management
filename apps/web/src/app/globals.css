@@ -49,8 +49,8 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --canvas: #0a0c0f;
-    --bg: #13171c;
-    --surface: #171b21;
+    --bg: #101318;
+    --surface: #181d24;
     --surface-subtle: #1f242c;
     --border: #2a313b;
     --border-strong: #3b4452;
@@ -82,8 +82,8 @@
 
 :root[data-theme='dark'] {
   --canvas: #0a0c0f;
-  --bg: #13171c;
-  --surface: #171b21;
+  --bg: #101318;
+  --surface: #181d24;
   --surface-subtle: #1f242c;
   --border: #2a313b;
   --border-strong: #3b4452;
@@ -993,29 +993,115 @@ a {
  * Faixa do cabeçalho (DESIGN §4): o que identifica a tela fica num plano claro, de borda a borda
  * do painel, e o trabalho começa abaixo do filete. É um plano, não um cartão: sem raio nem sombra.
  */
+/*
+ * Topo das telas (DESIGN §6): o roxo vai de borda a borda atrás do título. Quem está no cabeçalho
+ * lê os mesmos tokens, trocados aqui por versões que contrastam com ele. Os números da tela
+ * (`.figures`) sobem metade para dentro do roxo.
+ */
 .band {
   position: relative;
   isolation: isolate;
 }
 
-.band::before {
+.band > header {
+  --bg: rgb(255 255 255 / 0.08);
+  --surface: rgb(255 255 255 / 0.1);
+  --surface-subtle: rgb(255 255 255 / 0.18);
+  --border: rgb(255 255 255 / 0.22);
+  --border-strong: rgb(255 255 255 / 0.4);
+  --text: #ffffff;
+  --text-muted: #ddd6fb;
+  --text-faint: #b4aade;
+  --accent: #ffffff;
+  --accent-hover: #ebe6ff;
+  --on-accent: #2a1b5e;
+  --accent-text: #e4ddff;
+  --accent-subtle: rgb(255 255 255 / 0.18);
+  --success: #8cebb8;
+  --warning: #ffd486;
+  --danger: #ffbab3;
+  position: relative;
+  padding-bottom: 1.25rem;
+  color: var(--text);
+}
+
+.band > header::before {
   content: '';
   position: absolute;
   inset: 0;
   margin-inline: calc(50% - 100vw);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  background: radial-gradient(
+    1100px 440px at calc(50% + 420px) 0,
+    #7a55ee 0%,
+    #5532c8 38%,
+    #2f1d6e 74%,
+    #1f1650 100%
+  );
   z-index: -1;
 }
 
-/* O console da plataforma tem moldura própria, aprovada à parte: sem faixa. */
-.no-band .band::before {
-  display: none;
+/* Quando abre a tela, o roxo sobe até a borda do painel. */
+.band:first-child > header::before {
+  top: -1.5rem;
 }
 
-/* Quando abre a tela, a faixa sobe até a borda do painel. */
-.band:first-child::before {
-  top: -1.5rem;
+.band:has(> .figures) > header {
+  padding-bottom: 1.75rem;
+}
+
+.band:has(> .figures) > header::before {
+  bottom: -3rem;
+}
+
+/*
+ * Listas (DESIGN §6): uma linha por item, uma abaixo da outra, com um respiro entre elas. Nas
+ * tabelas, cada linha é desenhada pelas células.
+ */
+@layer components {
+  table.rows {
+    border-collapse: separate;
+    border-spacing: 0 8px;
+  }
+
+  table.rows > tbody > tr > * {
+    background: var(--surface);
+    border-block: 1px solid var(--border);
+  }
+
+  table.rows > tbody > tr > :first-child {
+    border-left: 1px solid var(--border);
+    border-radius: 6px 0 0 6px;
+    padding-left: 1rem;
+  }
+
+  table.rows > tbody > tr > :last-child {
+    border-right: 1px solid var(--border);
+    border-radius: 0 6px 6px 0;
+    padding-right: 1rem;
+  }
+
+  table.rows > tbody > tr:hover > * {
+    background: var(--surface-subtle);
+  }
+
+  table.rows > tbody > tr[data-active] > * {
+    background: var(--accent-subtle);
+    border-color: var(--accent);
+  }
+
+  .row-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .row-list > li {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    padding-inline: 0.75rem;
+  }
 }
 
 /*
@@ -1051,7 +1137,13 @@ a {
 }
 
 @media print {
-  .band::before {
+  .band > header {
+    --text: #11151b;
+    --text-muted: #5e687c;
+    --border: #d8d5df;
+  }
+
+  .band > header::before {
     display: none;
   }
 }

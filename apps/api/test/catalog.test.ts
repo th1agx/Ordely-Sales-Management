@@ -157,4 +157,12 @@ describe.skipIf(!databaseUrl)('catalog', () => {
     const member = await addMember(context, ana, 'membro@teste.dev');
     await member.post('/api/v1/products').send({ name: 'Do membro' }).expect(201);
   });
+
+  it('orders by price, with the products without one at the end', async () => {
+    await create({ name: 'Barato', suggestedPriceMinor: '100' }).expect(201);
+    await create({ name: 'Caro', suggestedPriceMinor: '900' }).expect(201);
+    await create({ name: 'Avulso' }).expect(201);
+    expect(await namesFor({ sort: 'price_desc' })).toEqual(['Caro', 'Barato', 'Avulso']);
+    expect(await namesFor({ sort: 'price_asc' })).toEqual(['Barato', 'Caro', 'Avulso']);
+  });
 });

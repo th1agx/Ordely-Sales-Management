@@ -56,7 +56,7 @@ function OrganizationForm({ organization }: { organization: OrganizationDto }) {
   return (
     <form
       noValidate
-      className="flex flex-col gap-4 pt-2 pb-4"
+      className="grid items-start gap-4 pt-2 md:grid-cols-2"
       onSubmit={form.handleSubmit((values) => save.mutate(values))}
     >
       <OrganizationFields form={form} />
@@ -73,13 +73,15 @@ function OrganizationForm({ organization }: { organization: OrganizationDto }) {
           {...form.register('skuPrefix')}
         />
       </Field>
-      <FormError message={save.error?.message} />
-      <SaveRow
-        label="Salvar alterações"
-        dirty={form.formState.isDirty}
-        pending={save.isPending}
-        saved={save.isSuccess}
-      />
+      <div className="flex flex-col gap-4 md:col-span-2">
+        <FormError message={save.error?.message} />
+        <SaveRow
+          label="Salvar alterações"
+          dirty={form.formState.isDirty}
+          pending={save.isPending}
+          saved={save.isSuccess}
+        />
+      </div>
     </form>
   );
 }

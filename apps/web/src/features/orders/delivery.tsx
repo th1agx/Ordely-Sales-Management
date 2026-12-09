@@ -57,7 +57,7 @@ export function DeliverySheet({ order, onClose, onSaved }: Props) {
       }
     >
       <form id="delivery" noValidate onSubmit={submit}>
-        <ul className="divide-y divide-border">
+        <ul className="row-list">
           {ready.map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-3 py-2">
               <span className="min-w-0">
@@ -129,8 +129,8 @@ export function Deliveries({
 }) {
   if (deliveries.length === 0) return null;
   return (
-    <Panel title="Entregas">
-      <ul className="divide-y divide-border">
+    <Panel plain title="Entregas">
+      <ul className="row-list">
         {deliveries.map((delivery) => (
           <li
             key={delivery.id}

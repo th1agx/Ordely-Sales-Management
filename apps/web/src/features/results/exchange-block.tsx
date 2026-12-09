@@ -49,7 +49,7 @@ export function ExchangeBlock({
       </div>
       {result.listRate ? (
         <>
-          <ul className="divide-y divide-border">
+          <ul className="row-list">
             {result.exchanges.map((exchange) => {
               const label = `${amountIn(base)(exchange.paidMinor)} por ${usd(exchange.usdMinor)}`;
               return (

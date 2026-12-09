@@ -14,7 +14,7 @@ export function OrderPicker({
   onToggle: (orderId: string) => void;
 }) {
   return (
-    <ul className="divide-y divide-border">
+    <ul className="row-list">
       {orders.map((order) => (
         <li key={order.orderId}>
           <CheckRow checked={!excluded.has(order.orderId)} onChange={() => onToggle(order.orderId)}>

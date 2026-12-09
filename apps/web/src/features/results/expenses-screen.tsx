@@ -60,9 +60,8 @@ export function ExpensesScreen() {
           <ListSkeleton />
         )
       ) : expenses.data.items.length === 0 ? (
-        <EmptyState>
-          Nenhuma despesa geral neste período. Despesas de uma viagem são registradas na própria
-          lista de compras.
+        <EmptyState title="Nenhuma despesa geral neste período">
+          Despesas de uma viagem são registradas na própria lista de compras.
         </EmptyState>
       ) : (
         <div className="border-y border-border">

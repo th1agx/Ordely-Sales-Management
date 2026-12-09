@@ -1,7 +1,8 @@
 import type { InsightsDto } from '@ordely/contracts';
 import Link from 'next/link';
 import { Panel } from '@/components/page-header';
-import { compact, Donut, Meter, REST, SERIES } from './charts';
+import { Initials } from '@/components/ui/initials';
+import { compact, Donut, REST, SERIES } from './charts';
 
 type Amount = (minor: string) => string;
 
@@ -19,7 +20,7 @@ export function Categories({ insights, amount }: { insights: InsightsDto; amount
     color: category.others ? REST : (SERIES[i % SERIES.length] ?? REST),
   }));
   return (
-    <Panel title="Vendas por categoria">
+    <Panel plain title="Vendas por categoria">
       {rows.length === 0 ? (
         <p className="py-3 text-text-muted">Nada vendido neste mês.</p>
       ) : (
@@ -61,47 +62,33 @@ interface Ranked {
   href?: string;
 }
 
-function RankedList({
-  title,
-  rows,
-  color,
-  amount,
-}: {
-  title: string;
-  rows: Ranked[];
-  color: string;
-  amount: Amount;
-}) {
-  const max = Math.max(0, ...rows.map((row) => Number(row.salesMinor)));
+function RankedList({ title, rows, amount }: { title: string; rows: Ranked[]; amount: Amount }) {
   return (
-    <Panel title={title}>
+    <Panel plain title={title}>
       {rows.length === 0 ? (
         <p className="py-3 text-text-muted">Nada vendido neste mês.</p>
       ) : (
-        <ol className="flex flex-col gap-1">
+        <ol className="row-list">
           {rows.map((row) => {
             const line = (
               <>
-                <span className="flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 truncate">
-                    <span className="font-medium">{row.label}</span>
-                    <span className="text-text-muted"> · {row.detail}</span>
-                  </span>
-                  <span className="whitespace-nowrap font-mono font-semibold">
-                    {amount(row.salesMinor)}
-                  </span>
+                <Initials name={row.label} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{row.label}</span>
+                  <span className="block text-xs text-text-muted">{row.detail}</span>
                 </span>
-                <Meter value={Number(row.salesMinor)} max={max} color={color} />
+                <span className="whitespace-nowrap font-semibold">{amount(row.salesMinor)}</span>
               </>
             );
+            const layout = 'flex min-h-16 items-center gap-3 py-2';
             return (
-              <li key={row.id} className="text-[13px]">
+              <li key={row.id}>
                 {row.href ? (
-                  <Link href={row.href} className="block py-1.5 hover:text-accent-text">
+                  <Link href={row.href} className={`${layout} hover:text-accent-text`}>
                     {line}
                   </Link>
                 ) : (
-                  <span className="block py-1.5">{line}</span>
+                  <span className={layout}>{line}</span>
                 )}
               </li>
             );
@@ -117,7 +104,6 @@ export function TopProducts({ insights, amount }: { insights: InsightsDto; amoun
   return (
     <RankedList
       title="Produtos mais vendidos"
-      color="var(--chart-1)"
       amount={amount}
       rows={insights.topProducts.map((product) => ({
         id: product.productId,
@@ -134,7 +120,6 @@ export function TopCustomers({ insights, amount }: { insights: InsightsDto; amou
   return (
     <RankedList
       title="Melhores clientes"
-      color="var(--chart-2)"
       amount={amount}
       rows={insights.topCustomers.map((customer) => ({
         id: customer.customerId,

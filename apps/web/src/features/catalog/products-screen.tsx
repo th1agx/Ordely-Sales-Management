@@ -5,8 +5,9 @@ import { type CurrencyCode, isCurrencyCode, money } from '@ordely/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { PageHeader } from '@/components/page-header';
+import { EmptyState, PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
+import { KeyFigures } from '@/components/ui/key-figures';
 import { ProductPhoto } from '@/components/ui/product-photo';
 import { SearchField } from '@/components/ui/field';
 import { FilterTabs } from '@/components/ui/filter-tabs';
@@ -24,6 +25,13 @@ import { ProductForm } from './product-form';
 const amount = (amountMinor: string, currency: string) =>
   isCurrencyCode(currency) ? formatMoney(money(BigInt(amountMinor), currency)) : '';
 
+const SORTS = [
+  { value: 'name', slug: '', label: 'Nome' },
+  { value: 'newest', slug: 'novos', label: 'Mais novos' },
+  { value: 'price_desc', slug: 'maior-preco', label: 'Maior preço' },
+  { value: 'price_asc', slug: 'menor-preco', label: 'Menor preço' },
+] as const;
+
 export function ProductsScreen() {
   const { organization, can } = useSession();
   const creating = can('products.create');
@@ -33,14 +41,15 @@ export function ProductsScreen() {
   const searchRef = useSearchShortcut();
   const status = params.get('situacao') === 'inativos' ? 'inactive' : 'active';
   const categoryId = params.get('categoria') ?? '';
+  const sort = SORTS.find((option) => option.slug === params.get('ordem'))?.value ?? 'name';
   const router = useRouter();
   const [adding, setAdding] = useState(false);
   const open = (product: ProductDto) => router.push(`/produtos/${product.number}`);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
 
   const categories = useQuery({ queryKey: CATEGORIES_KEY, queryFn: catalogApi.categories });
-  const list = usePagedList(['products', 'list', status, term, categoryId], (offset) =>
-    catalogApi.products({ status, search: term, categoryId, offset }),
+  const list = usePagedList(['products', 'list', status, term, categoryId, sort], (offset) =>
+    catalogApi.products({ status, search: term, categoryId, sort, offset }),
   );
   const counts = useQuery({
     queryKey: ['products', 'counts', term, categoryId],
@@ -87,7 +96,21 @@ export function ProductsScreen() {
             ) : null}
           </>
         }
-      />
+      >
+        {counts.data && !filtered ? (
+          <KeyFigures
+            figures={[
+              { label: 'Ativos', value: counts.data.active, note: 'disponíveis para vender' },
+              { label: 'Inativos', value: counts.data.inactive, note: 'fora das listas' },
+              {
+                label: 'Categorias',
+                value: categories.data?.length ?? '–',
+                note: 'para agrupar produtos',
+              },
+            ]}
+          />
+        ) : null}
+      </PageHeader>
       <div className="min-w-0">
         <div className="mb-4 flex flex-col gap-2 lg:flex-row lg:items-center">
           <SearchField
@@ -108,6 +131,18 @@ export function ProductsScreen() {
               onChange={(value) => set('categoria', value)}
             />
           ) : null}
+          {/* Numa busca, a ordem é a de semelhança. */}
+          {term ? null : (
+            <Select
+              label="Ordenar"
+              className="lg:w-44!"
+              value={sort}
+              options={SORTS.map(({ value, label }) => ({ value, label }))}
+              onChange={(value) =>
+                set('ordem', SORTS.find((option) => option.value === value)!.slug)
+              }
+            />
+          )}
           <div className="min-w-0 lg:ml-auto">
             <FilterTabs
               label="Situação"
@@ -140,9 +175,28 @@ export function ProductsScreen() {
             ) : status === 'inactive' ? (
               'Nenhum produto inativo.'
             ) : (
-              'Cadastre o primeiro produto: só o nome é obrigatório.'
+              'Nenhum produto.'
             )
           }
+          {...(status === 'active' && !filtered
+            ? {
+                firstUse: (
+                  <EmptyState
+                    title="Nenhum produto ainda"
+                    action={
+                      creating ? (
+                        <Button variant="primary" onClick={() => setAdding(true)}>
+                          Cadastrar o primeiro produto
+                        </Button>
+                      ) : null
+                    }
+                  >
+                    Só o nome é obrigatório. Foto, preço sugerido e custo deixam o pedido mais
+                    rápido de montar.
+                  </EmptyState>
+                ),
+              }
+            : {})}
         >
           {(items) => (
             <RecordList
@@ -160,10 +214,11 @@ export function ProductsScreen() {
                           name: product.name,
                           photoVersion: product.photoVersion,
                         }}
-                        size="sm"
                       />
                       <span className="min-w-0">
-                        <span className="block truncate font-semibold">{product.name}</span>
+                        <span className="block truncate text-[15px] font-semibold">
+                          {product.name}
+                        </span>
                         <span className="block truncate text-xs font-normal text-text-muted">
                           {product.sku}
                         </span>

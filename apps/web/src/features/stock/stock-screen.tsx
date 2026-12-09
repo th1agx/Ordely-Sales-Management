@@ -13,6 +13,7 @@ import { Field, Input, SearchField } from '@/components/ui/field';
 import { FilterTabs } from '@/components/ui/filter-tabs';
 import { Pagination, useClientPages } from '@/components/ui/pagination';
 import { QuantityStepper } from '@/components/ui/quantity-stepper';
+import { Select } from '@/components/ui/select';
 import { PageSkeleton } from '@/components/ui/loading';
 import { Sheet } from '@/components/ui/sheet';
 import { useToast } from '@/components/ui/toast';
@@ -25,7 +26,14 @@ import { useSession } from '@/features/session/session-gate';
 import { QueryState } from '@/features/settings/section';
 import { formatDate, normalizeForSearch } from '@/lib/format';
 import { messages } from '@/messages/pt-BR';
-import { STOCK_FILTERS, type StockFilter, type StockRow, stockRows } from './stock-logic';
+import {
+  STOCK_FILTERS,
+  type StockFilter,
+  type StockRow,
+  type StockSort,
+  sortStock,
+  stockRows,
+} from './stock-logic';
 
 const PAGE = 20;
 
@@ -50,13 +58,14 @@ export function StockScreen() {
 function Stock({ data, base }: { data: LeftoverListDto; base: CurrencyCode }) {
   const [filter, setFilter] = useState<StockFilter>('all');
   const [search, setSearch] = useState('');
+  const [sort, setSort] = useState<StockSort>('waiting');
   const [buying, setBuying] = useState(false);
   const [losing, setLosing] = useState<LeftoverDto>();
   const rows = stockRows(data);
   const term = normalizeForSearch(search);
   const found = rows.filter((row) => normalizeForSearch(`${row.name} ${row.sku}`).includes(term));
-  const shown = found.filter(STOCK_FILTERS[filter]);
-  const { visible, pagination } = useClientPages(shown, PAGE, `${filter}|${term}`);
+  const shown = sortStock(found.filter(STOCK_FILTERS[filter]), sort);
+  const { visible, pagination } = useClientPages(shown, PAGE, `${filter}|${term}|${sort}`);
   const surplus = data.items.reduce((sum, item) => sum + item.available, 0);
   const waiting = data.toDeliver.reduce((sum, item) => sum + item.quantity, 0);
   const total = surplus + waiting;
@@ -110,11 +119,25 @@ function Stock({ data, base }: { data: LeftoverListDto; base: CurrencyCode }) {
       ) : (
         <>
           <div className="mb-3 flex flex-col gap-2">
-            <SearchField
-              label="Buscar produto ou SKU"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <SearchField
+                label="Buscar produto ou SKU"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+              <Select
+                label="Ordenar"
+                className="sm:w-52!"
+                value={sort}
+                options={[
+                  { value: 'waiting', label: 'Quem espera primeiro' },
+                  { value: 'name', label: 'Nome' },
+                  { value: 'onHand', label: 'Mais unidades' },
+                  { value: 'cost', label: 'Maior custo parado' },
+                ]}
+                onChange={setSort}
+              />
+            </div>
             <FilterTabs
               label="Filtrar estoque"
               value={filter}
@@ -135,10 +158,11 @@ function Stock({ data, base }: { data: LeftoverListDto; base: CurrencyCode }) {
           {shown.length === 0 ? (
             <EmptyState>Nenhum produto com esses filtros.</EmptyState>
           ) : (
-            <table className="w-full border-y border-border text-left">
+            <table className="rows w-full text-left">
               <caption className="sr-only">Produtos em estoque</caption>
-              <thead>
-                <tr className="border-b border-border text-xs text-text-muted">
+              {/* O rótulo vai junto de cada número: o cabeçalho fica só para o leitor de tela. */}
+              <thead className="sr-only">
+                <tr>
                   <th scope="col" className="w-full py-2.5 pr-3 font-medium lg:w-1/3">
                     Produto
                   </th>
@@ -174,7 +198,7 @@ function Stock({ data, base }: { data: LeftoverListDto; base: CurrencyCode }) {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody>
                 {visible.map((row) => (
                   <Product key={row.productId} row={row} base={base} onWriteOff={setLosing} />
                 ))}
@@ -202,6 +226,18 @@ const waitingFor = (row: StockRow) =>
   row.delivery?.orders.map((order) => `${order.customerName} #${order.orderNumber}`).join(', ');
 
 /** Uma linha por produto; as compras que sobraram e os pedidos se abrem logo abaixo. */
+/** Um número com o nome dele embaixo, no lugar de uma coluna com título. */
+function Amount({ value, label }: { value: number | string; label: string }) {
+  return (
+    <>
+      <span className="block font-mono text-[18px] font-semibold">{value}</span>
+      <span aria-hidden className="block text-xs text-text-muted">
+        {label}
+      </span>
+    </>
+  );
+}
+
 function Product({
   row,
   base,
@@ -245,9 +281,9 @@ function Product({
 
   return (
     <>
-      <tr aria-label={row.name} className="text-[13px]">
+      <tr aria-label={row.name} className="h-20 text-[13px]">
         <th scope="row" className="w-full max-w-0 py-2.5 pr-3 font-normal lg:w-1/3">
-          <span className="block truncate font-semibold">{row.name}</span>
+          <span className="block truncate text-[15px] font-semibold">{row.name}</span>
           {/* Nas telas estreitas quebra de linha: cortado, o aviso perde o sentido. */}
           <span className="block text-xs text-text-muted lg:truncate">
             <span className="font-mono">{row.sku}</span>
@@ -264,18 +300,27 @@ function Product({
             ) : null}
           </span>
         </th>
-        <td className="whitespace-nowrap px-3 text-right font-mono font-semibold">{row.onHand}</td>
-        <td className="hidden whitespace-nowrap px-3 text-right font-mono md:table-cell">
-          {surplus?.available ?? <span className="text-text-muted">–</span>}
+        <td className="whitespace-nowrap px-3 text-right">
+          <Amount value={row.onHand} label="em mãos" />
         </td>
-        <td className="hidden whitespace-nowrap px-3 text-right font-mono lg:table-cell">
-          {delivery?.quantity ?? <span className="text-text-muted">–</span>}
+        <td className="hidden whitespace-nowrap px-3 text-right md:table-cell">
+          {surplus ? <Amount value={surplus.available} label="de sobra" /> : null}
         </td>
-        <td className="hidden whitespace-nowrap px-3 text-right font-mono xl:table-cell">
-          {surplus ? amountIn(base)(surplus.costMinor) : <span className="text-text-muted">–</span>}
+        <td className="hidden whitespace-nowrap px-3 text-right lg:table-cell">
+          {delivery ? <Amount value={delivery.quantity} label="a entregar" /> : null}
         </td>
-        <td className="hidden w-1/3 max-w-0 truncate px-3 text-text-muted lg:table-cell">
-          {waitingFor(row)}
+        <td className="hidden whitespace-nowrap px-3 text-right xl:table-cell">
+          {surplus ? <Amount value={amountIn(base)(surplus.costMinor)} label="parado" /> : null}
+        </td>
+        <td className="hidden w-1/3 max-w-0 truncate px-3 lg:table-cell">
+          {delivery ? (
+            <>
+              <span className="block text-xs text-text-muted">espera</span>
+              <span className="block truncate font-medium text-accent-text">{waitingFor(row)}</span>
+            </>
+          ) : (
+            <span className="font-medium text-success">Livre para vender</span>
+          )}
         </td>
         <td>
           <span className="flex items-center justify-end gap-2">
@@ -322,7 +367,7 @@ function Details({ id, row, actions }: { id: string; row: StockRow; actions: Rea
               <h2 className="text-[13px] font-semibold">
                 Sobra: {surplus.available} {surplus.available === 1 ? 'disponível' : 'disponíveis'}
               </h2>
-              <ul className="divide-y divide-border text-xs text-text-muted">
+              <ul className="row-list text-xs text-text-muted">
                 {surplus.lines.map((line) => (
                   <li
                     key={line.purchaseId}
@@ -359,7 +404,7 @@ function Details({ id, row, actions }: { id: string; row: StockRow; actions: Rea
           {delivery ? (
             <div className="min-w-0">
               <h2 className="text-[13px] font-semibold">Para entregar: {delivery.quantity}</h2>
-              <ul className="divide-y divide-border">
+              <ul className="row-list">
                 {delivery.orders.map((order) => (
                   <li key={order.orderId}>
                     <Link

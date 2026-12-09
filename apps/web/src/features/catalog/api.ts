@@ -7,6 +7,7 @@ import {
   productActivitySchema,
   productPageSchema,
   productSchema,
+  type ProductQuery,
 } from '@ordely/contracts';
 import { api } from '@/lib/api';
 
@@ -21,12 +22,14 @@ export const catalogApi = {
     categoryId?: string;
     offset?: number;
     limit?: number;
+    sort?: ProductQuery['sort'];
   }) => {
     const params = new URLSearchParams({ status: query.status });
     if (query.search) params.set('search', query.search);
     if (query.categoryId) params.set('categoryId', query.categoryId);
     if (query.offset) params.set('offset', String(query.offset));
     if (query.limit) params.set('limit', String(query.limit));
+    if (query.sort && query.sort !== 'name') params.set('sort', query.sort);
     return api.get(`/products?${params}`, productPageSchema);
   },
   product: (id: string) => api.get(`/products/${id}`, productSchema),

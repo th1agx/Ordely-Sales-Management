@@ -27,13 +27,10 @@ test('mostra o custo e o lucro do estimado ao realizado, com despesas e taxas', 
   const result = page.getByRole('region', { name: 'Resultado', exact: true });
   const sheet = page.getByRole('dialog');
 
-  // Sem taxa para o dólar, o custo é incompleto, nunca zero.
-  await page.goto(`/pedidos/${order.id}`);
-  await expect(result.getByText('custo incompleto').first()).toBeVisible();
-  await expectAccessible(page, 'pedido com custo incompleto');
-
+  // O padrão é a cotação do dia, que muda: para conferir os valores, a taxa é digitada.
   await page.goto('/configuracoes');
   await page.getByRole('button', { name: /^Integrações e taxas/ }).click();
+  await choose(page, 'Origem da taxa de USD', 'Digitada');
   await page.getByLabel('Taxa de USD em BRL').fill('5,00');
   await page.getByRole('listitem').filter({ hasText: '1 USD' }).getByRole('button').click();
   await expect(page.getByText('Taxa salva.')).toBeVisible();
@@ -79,5 +76,5 @@ test('mostra o custo e o lucro do estimado ao realizado, com despesas e taxas', 
   await expectAccessible(page, 'despesas gerais');
   await page.getByRole('button', { name: 'Excluir Internet' }).click();
   await confirmAction(page, 'Excluir despesa');
-  await expect(page.getByText('Nenhuma despesa geral neste período.')).toBeVisible();
+  await expect(page.getByText('Nenhuma despesa geral neste período')).toBeVisible();
 });

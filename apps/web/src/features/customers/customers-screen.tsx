@@ -2,17 +2,21 @@
 
 import type { CustomerRowDto } from '@ordely/contracts';
 import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { PageHeader } from '@/components/page-header';
-import { Button } from '@/components/ui/button';
+import { EmptyState, PageHeader } from '@/components/page-header';
+import { Button, buttonClass } from '@/components/ui/button';
+import { Initials } from '@/components/ui/initials';
+import { KeyFigures } from '@/components/ui/key-figures';
 import { SearchField } from '@/components/ui/field';
-import { PhotoStack } from '@/components/ui/product-photo';
+import { Select } from '@/components/ui/select';
 import { StageTabs, TabTotal } from '@/components/ui/stage-tabs';
 import { PagedList, usePagedList } from '@/features/list/paged-list';
 import { useFilters, useSearchShortcut } from '@/features/list/use-filters';
 import { ordersApi } from '@/features/orders/api';
 import { amountIn } from '@/features/orders/labels';
+import { whatsappUrl } from '@/features/orders/share';
 import { useSession } from '@/features/session/session-gate';
 import { formatPhone, formatShortDate } from '@/lib/format';
 import { messages } from '@/messages/pt-BR';
@@ -25,6 +29,14 @@ const TABS: { value: CustomerStatus; slug: string; label: string }[] = [
   { value: 'archived', slug: 'arquivados', label: 'Arquivados' },
 ];
 
+const SORTS = [
+  { value: 'name', slug: '', label: 'Nome' },
+  { value: 'balance', slug: 'saldo', label: 'Maior saldo' },
+  { value: 'purchased', slug: 'compras', label: 'Maior valor comprado' },
+  { value: 'recent', slug: 'recentes', label: 'Pedido mais recente' },
+] as const;
+type Sort = (typeof SORTS)[number]['value'];
+
 export function CustomersScreen() {
   const { params, set, search, setSearch, term } = useFilters();
   const { organization, can } = useSession();
@@ -33,6 +45,7 @@ export function CustomersScreen() {
   const searchRef = useSearchShortcut();
   const router = useRouter();
   const [creating, setCreating] = useState(false);
+  const sort: Sort = SORTS.find((option) => option.slug === params.get('ordem'))?.value ?? 'name';
 
   const counts = useQuery({
     queryKey: ['customers', 'counts', term],
@@ -83,7 +96,25 @@ export function CustomersScreen() {
             : undefined
         }
         actions={newCustomer}
-      />
+      >
+        {counts.data && !term ? (
+          <KeyFigures
+            figures={[
+              ...(receivable.data?.receivableMinor
+                ? [
+                    {
+                      label: 'A receber',
+                      value: amount(receivable.data.receivableMinor),
+                      note: 'de pedidos em aberto',
+                    },
+                  ]
+                : []),
+              { label: 'Com saldo', value: counts.data.owing, note: 'ainda devem' },
+              { label: 'Ativos', value: counts.data.active, note: 'cadastrados' },
+            ]}
+          />
+        ) : null}
+      </PageHeader>
       {counts.isError ? (
         <div
           role="alert"
@@ -96,13 +127,29 @@ export function CustomersScreen() {
         </div>
       ) : null}
       <div className="min-w-0">
-        <SearchField
-          full
-          ref={searchRef}
-          label="Buscar por nome ou telefone"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+          <div className="min-w-0 sm:w-80">
+            <SearchField
+              full
+              ref={searchRef}
+              label="Buscar por nome ou telefone"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
+          {/* Numa busca, a ordem é a de semelhança. */}
+          {term ? null : (
+            <Select
+              label="Ordenar"
+              className="sm:w-56!"
+              value={sort}
+              options={SORTS.map(({ value, label }) => ({ value, label }))}
+              onChange={(value) =>
+                set('ordem', SORTS.find((option) => option.value === value)!.slug)
+              }
+            />
+          )}
+        </div>
         <div className="mt-2">
           <StageTabs
             label="Situação"
@@ -138,6 +185,9 @@ export function CustomersScreen() {
             key={status}
             status={status}
             term={term}
+            sort={sort}
+            selling={editable}
+            onCreate={editable ? () => setCreating(true) : undefined}
             amount={amount}
             onClear={() => setSearch('')}
             onOpen={(customer) => router.push(`/clientes/${customer.number}`)}
@@ -152,18 +202,25 @@ export function CustomersScreen() {
 function List({
   status,
   term,
+  sort,
+  selling,
+  onCreate,
   amount,
   onClear,
   onOpen,
 }: {
   status: CustomerStatus;
   term: string;
+  sort: Sort;
+  selling: boolean;
+  onCreate: (() => void) | undefined;
   amount: (minor: string) => string;
   onClear: () => void;
   onOpen: (customer: CustomerRowDto) => void;
 }) {
-  const list = usePagedList(['customers', 'list', status, term], (offset) =>
-    customersApi.list({ status, search: term, offset }),
+  const first = status === 'active' && !term;
+  const list = usePagedList(['customers', 'list', status, term, sort], (offset) =>
+    customersApi.list({ status, search: term, sort, offset }),
   );
   return (
     <PagedList
@@ -182,22 +239,71 @@ function List({
         ) : status === 'owing' ? (
           'Ninguém está devendo.'
         ) : (
-          'Cadastre o primeiro cliente: só o nome é obrigatório.'
+          'Nenhum cliente.'
         )
       }
+      {...(first
+        ? {
+            firstUse: (
+              <EmptyState
+                title="Nenhum cliente ainda"
+                action={
+                  onCreate ? (
+                    <Button variant="primary" onClick={onCreate}>
+                      Cadastrar o primeiro cliente
+                    </Button>
+                  ) : null
+                }
+              >
+                Só o nome é obrigatório. Cada cliente reúne pedidos, pagamentos e o que falta
+                receber.
+              </EmptyState>
+            ),
+          }
+        : {})}
     >
       {(items) => (
         <>
-          <ul aria-label={messages.nav.customers} className="mt-3 border-t border-border">
+          <ul aria-label={messages.nav.customers} className="row-list mt-3">
             {items.map((customer) => (
-              <li key={customer.id} className="border-b border-border last:border-b-0">
+              <li key={customer.id} className="flex items-center gap-3">
                 <Row customer={customer} amount={amount} onOpen={() => onOpen(customer)} />
+                <RowActions customer={customer} selling={selling && status !== 'archived'} />
               </li>
             ))}
           </ul>
         </>
       )}
     </PagedList>
+  );
+}
+
+/** O que se faz com um cliente sem abrir a ficha; no celular, a linha inteira abre. */
+function RowActions({ customer, selling }: { customer: CustomerRowDto; selling: boolean }) {
+  const number = customer.whatsapp ?? customer.phone;
+  return (
+    <span className="hidden w-56 shrink-0 justify-end gap-1 md:flex">
+      {number ? (
+        <a
+          href={whatsappUrl(number, '')}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`WhatsApp de ${customer.name}`}
+          className={buttonClass('secondary', 'sm')}
+        >
+          WhatsApp
+        </a>
+      ) : null}
+      {selling ? (
+        <Link
+          href={`/pedidos/novo?cliente=${customer.id}`}
+          aria-label={`Novo pedido para ${customer.name}`}
+          className={buttonClass('secondary', 'sm')}
+        >
+          Novo pedido
+        </Link>
+      ) : null}
+    </span>
   );
 }
 
@@ -225,18 +331,12 @@ function Row({
     <button
       type="button"
       onClick={onOpen}
-      className="-mx-2 grid min-h-20 w-[calc(100%+1rem)] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-2 py-3 text-left -outline-offset-2 transition-colors hover:bg-surface-subtle"
+      className="grid min-h-18 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-3 text-left -outline-offset-2 md:grid-cols-[minmax(0,1fr)_9rem_9rem]"
     >
-      <span className="flex min-w-0 items-center gap-3">
-        {customer.products.length > 0 ? (
-          <span className="shrink-0" aria-hidden="true">
-            <PhotoStack products={customer.products} size="sm" max={1} />
-          </span>
-        ) : null}
+      <span className="flex min-w-0 items-center gap-3.5">
+        <Initials name={customer.name} />
         <span className="min-w-0">
-          <span className="block truncate text-[15px] font-semibold md:text-[14px]">
-            {customer.name}
-          </span>
+          <span className="block truncate text-[15px] font-semibold">{customer.name}</span>
           <span className="block truncate text-xs text-text-muted">
             {[contact, ...about].filter(Boolean).join(' · ') || 'Sem contato'}
           </span>
@@ -247,24 +347,29 @@ function Row({
           ) : null}
         </span>
       </span>
+      <span className="hidden text-right md:block">
+        {customer.orders > 0 ? (
+          <>
+            <span className="block font-mono text-[15px] font-semibold">
+              {amount(customer.purchasedMinor)}
+            </span>
+            <span className="block text-xs text-text-muted">comprado</span>
+          </>
+        ) : null}
+      </span>
       <span className="text-right">
         {owes ? (
           <>
-            <span className="block font-mono text-[13px] font-semibold">
+            <span className="block font-mono text-[15px] font-semibold">
               {amount(customer.balanceMinor)}
             </span>
-            <span className="block text-xs text-text-muted">a receber</span>
+            <span className="block text-xs text-warning">a receber</span>
           </>
         ) : (
-          <span className="text-xs text-text-muted">
+          <span className="text-[13px] text-text-muted">
             {customer.orders > 0 ? 'em dia' : 'sem pedidos'}
           </span>
         )}
-        {customer.orders > 0 && customer.purchasedMinor !== customer.balanceMinor ? (
-          <span className="mt-1 hidden text-xs text-text-muted sm:block">
-            {amount(customer.purchasedMinor)} comprado
-          </span>
-        ) : null}
       </span>
     </button>
   );

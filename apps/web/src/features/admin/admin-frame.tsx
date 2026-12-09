@@ -94,7 +94,7 @@ export function AdminFrame({ children }: { children: ReactNode }) {
       <main
         key={pathname}
         id="conteudo"
-        className="no-band min-w-0 bg-bg px-4 pb-10 pt-4 md:my-2 md:mr-2 md:min-h-0 md:overflow-y-auto md:rounded-[10px] md:border md:border-border md:px-6 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]"
+        className="min-w-0 overflow-x-clip bg-bg px-4 pb-10 pt-4 md:my-2 md:mr-2 md:min-h-0 md:overflow-y-auto md:rounded-[10px] md:border md:border-border md:px-6 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]"
       >
         {platformAdmin ? (
           <SecondFactorGate enabled={user.twoFactorEnabled} onSignOut={() => signOut.mutate()}>

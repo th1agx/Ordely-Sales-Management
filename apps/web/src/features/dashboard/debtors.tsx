@@ -1,8 +1,10 @@
 import type { DashboardDto, InsightsDto } from '@ordely/contracts';
 import Link from 'next/link';
 import { Panel } from '@/components/page-header';
+import { Initials } from '@/components/ui/initials';
+import type { KeyFigure } from '@/components/ui/key-figures';
 import { formatShortDate } from '@/lib/format';
-import { Meter, ShareBar } from './charts';
+import { ShareBar } from './charts';
 
 const daysSince = (date: string) =>
   (Date.now() - new Date(`${date}T12:00:00Z`).getTime()) / 86_400_000;
@@ -23,26 +25,20 @@ const share = (aging: Aging, minor: string) => {
 const parts = (aging: Aging) =>
   aging.map((age) => ({ value: Number(age.balanceMinor), color: AGES[age.range].color }));
 
-/** A receber na fileira de números: o total e a barra por idade, no lugar da linha do tempo. */
-export function ReceivableFigure({
-  data,
-  aging,
-  amount,
-}: {
-  data: DashboardDto;
-  aging: Aging | undefined;
-  amount: (minor: string) => string;
-}) {
-  if (data.receivableMinor === null) return null;
+/** A receber, junto dos números do mês: o total e a barra por idade. */
+export function receivableFigure(
+  data: DashboardDto,
+  aging: Aging | undefined,
+  amount: (minor: string) => string,
+): KeyFigure[] {
+  if (data.receivableMinor === null) return [];
   const older = aging?.find((age) => age.range === 'older');
-  return (
-    <div className="flex min-w-0 flex-col bg-surface px-5 pb-4 pt-4">
-      <dt className="text-[13px] text-text-muted">A receber</dt>
-      <dd className="whitespace-nowrap text-[22px] font-semibold tracking-[-0.03em]">
-        {amount(data.receivableMinor)}
-      </dd>
-      <dd className="text-[12px] text-text-muted">
-        {aging && older && older.balanceMinor !== '0' ? (
+  return [
+    {
+      label: 'A receber',
+      value: amount(data.receivableMinor),
+      note:
+        aging && older && older.balanceMinor !== '0' ? (
           <>
             <span className="text-warning">{share(aging, older.balanceMinor)}%</span> há mais de 30
             dias
@@ -51,11 +47,10 @@ export function ReceivableFigure({
           '1 pedido com saldo'
         ) : (
           `${data.ordersWithBalance} pedidos com saldo`
-        )}
-      </dd>
-      <dd className="mt-auto pt-3">{aging ? <ShareBar parts={parts(aging)} /> : null}</dd>
-    </div>
-  );
+        ),
+      chart: aging ? <ShareBar parts={parts(aging)} /> : null,
+    },
+  ];
 }
 
 /**
@@ -74,6 +69,7 @@ export function Receivable({
   if (data.receivableMinor === null) return null;
   return (
     <Panel
+      plain
       title="A receber"
       action={<span className="text-[12px] text-text-muted">por tempo em aberto</span>}
     >
@@ -122,34 +118,29 @@ export function Debtors({
 }) {
   if (data.receivableMinor === null) return null;
   return (
-    <Panel title="Quem mais deve">
+    <Panel plain title="Quem mais deve">
       {data.debtors.length === 0 ? (
         <p className="py-3 text-text-muted">Ninguém está devendo.</p>
       ) : (
-        <ul className="flex flex-col gap-1">
+        <ul className="row-list">
           {data.debtors.map((debtor) => (
             <li key={debtor.customerId}>
               <Link
                 href={`/pedidos?cliente=${debtor.customerId}&filtro=saldo`}
-                className="block py-1.5 text-[13px] hover:text-accent-text"
+                className="flex min-h-16 items-center gap-3 py-2 hover:text-accent-text"
               >
-                <span className="flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 truncate">
-                    <span className="font-medium">{debtor.customerName}</span>
-                    <span className="text-text-muted">
-                      {' '}
-                      · desde {formatShortDate(new Date(`${debtor.since}T12:00:00Z`))}
-                    </span>
-                  </span>
-                  <span className="whitespace-nowrap font-mono font-semibold">
-                    {amount(debtor.balanceMinor)}
+                <Initials name={debtor.customerName} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{debtor.customerName}</span>
+                  <span
+                    className={`block text-xs ${daysSince(debtor.since) > 30 ? 'text-warning' : 'text-text-muted'}`}
+                  >
+                    desde {formatShortDate(new Date(`${debtor.since}T12:00:00Z`))}
                   </span>
                 </span>
-                <Meter
-                  value={Number(debtor.balanceMinor)}
-                  max={Number(data.debtors[0]!.balanceMinor)}
-                  color={daysSince(debtor.since) > 30 ? 'var(--chart-3)' : 'var(--chart-rest)'}
-                />
+                <span className="whitespace-nowrap font-semibold">
+                  {amount(debtor.balanceMinor)}
+                </span>
               </Link>
             </li>
           ))}

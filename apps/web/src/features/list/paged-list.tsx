@@ -46,11 +46,14 @@ export function PagedList<Item>({
   label,
   list,
   empty,
+  firstUse,
   children,
 }: {
   label: string;
   list: ReturnType<typeof usePagedList<Item>>;
   empty: ReactNode;
+  /** No lugar de `empty` quando ainda não há nenhum registro (e não só nenhum no filtro). */
+  firstUse?: ReactNode;
   children: (items: Item[]) => ReactNode;
 }) {
   if (!list.items) {
@@ -83,7 +86,7 @@ export function PagedList<Item>({
           list.isPlaceholderData ? (
             <ListSkeleton />
           ) : (
-            <EmptyState>{empty}</EmptyState>
+            (firstUse ?? <EmptyState>{empty}</EmptyState>)
           )
         ) : (
           children(list.items)

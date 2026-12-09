@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { EmptyState, PageHeader } from '@/components/page-header';
 import { Button, buttonClass } from '@/components/ui/button';
 import { SearchField } from '@/components/ui/field';
+import { KeyFigures } from '@/components/ui/key-figures';
 import { Pagination, pageRange, usePage } from '@/components/ui/pagination';
 import { ListSkeleton } from '@/components/ui/record-list';
 import { StageTabs, TabTotal } from '@/components/ui/stage-tabs';
@@ -153,12 +154,9 @@ export function OrdersScreen() {
 
   // Nas telas largas, o pedido abre ao lado; nas outras, na tela dele.
   const wide = useMedia(WIDE);
-  const [picked, setPicked] = useState<string | null | undefined>(undefined);
-  const selected = !wide
-    ? null
-    : picked === null
-      ? null
-      : (orders?.find((order) => order.id === picked)?.id ?? orders?.[0]?.id ?? null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const selected =
+    wide && picked ? (orders?.find((order) => order.id === picked)?.id ?? null) : null;
   const open = (order: OrderSummaryDto) =>
     wide ? setPicked(order.id) : router.push(`/pedidos/${order.number}`);
 
@@ -187,22 +185,39 @@ export function OrdersScreen() {
     <>
       <PageHeader
         title={messages.nav.orders}
-        description={
-          counts
-            ? `${inProgress} em andamento${
-                overview.data?.receivableMinor && (can('finance.read') || customerId)
-                  ? ` · ${amount(overview.data.receivableMinor)} a receber`
-                  : ''
-              }`
-            : undefined
-        }
+        description={counts ? `${inProgress} em andamento` : undefined}
         // "Novo pedido" fica no menu lateral e, no celular, no "+" da barra inferior.
-      />
+      >
+        {counts ? (
+          <KeyFigures
+            figures={[
+              {
+                label: 'Para comprar',
+                value: counts.awaiting,
+                note: counts.awaiting === 1 ? 'pedido esperando' : 'pedidos esperando',
+              },
+              {
+                label: 'Prontos para entrega',
+                value: counts.ready,
+                note: counts.ready === 1 ? 'pedido' : 'pedidos',
+              },
+              ...(overview.data?.receivableMinor && (can('finance.read') || customerId)
+                ? [
+                    {
+                      label: 'A receber',
+                      value: amount(overview.data.receivableMinor),
+                      note: `${counts.to_receive} ${counts.to_receive === 1 ? 'entregue' : 'entregues'} com saldo`,
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        ) : null}
+      </PageHeader>
       <div className={selected ? 'grid grid-cols-[minmax(0,1fr)_380px] items-start gap-6' : ''}>
-        <div className="min-w-0">
-          <div className="flex flex-col gap-2">
+        <div className="@container min-w-0">
+          <div className="flex flex-col gap-2 @4xl:flex-row-reverse @4xl:items-center @4xl:justify-between">
             <SearchField
-              full
               ref={searchRef}
               label="Buscar por cliente ou número"
               value={search}
@@ -255,31 +270,39 @@ export function OrdersScreen() {
               <ListSkeleton />
             )
           ) : orders.length === 0 ? (
-            <EmptyState>
-              {filtered ? (
-                <>
-                  <p>Nenhum pedido com esses filtros.</p>
-                  <Button
-                    className="mt-3"
-                    onClick={() => {
-                      setSearch('');
-                      router.replace('/pedidos', { scroll: false });
-                    }}
-                  >
-                    Limpar filtros
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <p>{counts?.all === 0 ? messages.empty.orders : current?.empty}</p>
-                  {selling && counts?.all === 0 ? (
-                    <Link href="/pedidos/novo" className={buttonClass('primary', 'md', 'mt-4')}>
+            counts?.all === 0 && !filtered ? (
+              <EmptyState
+                title="Nenhum pedido ainda"
+                action={
+                  selling ? (
+                    <Link href="/pedidos/novo" className={buttonClass('primary')}>
                       Registrar o primeiro pedido
                     </Link>
-                  ) : null}
-                </>
-              )}
-            </EmptyState>
+                  ) : null
+                }
+              >
+                {messages.empty.orders}
+              </EmptyState>
+            ) : (
+              <EmptyState>
+                {filtered ? (
+                  <>
+                    <p>Nenhum pedido com esses filtros.</p>
+                    <Button
+                      className="mt-3"
+                      onClick={() => {
+                        setSearch('');
+                        router.replace('/pedidos', { scroll: false });
+                      }}
+                    >
+                      Limpar filtros
+                    </Button>
+                  </>
+                ) : (
+                  <p>{current?.empty}</p>
+                )}
+              </EmptyState>
+            )
           ) : (
             <>
               <OrderRows orders={orders} selected={selected} onOpen={open} />

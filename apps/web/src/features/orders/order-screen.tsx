@@ -233,7 +233,7 @@ function OrderView({ order }: { order: OrderDto }) {
                 </dl>
               ) : null}
               {order.payments.length > 0 ? (
-                <ul className="divide-y divide-border text-[13px]">
+                <ul className="row-list text-[13px]">
                   {order.payments.map((payment) => (
                     <PaymentRow
                       key={payment.id}

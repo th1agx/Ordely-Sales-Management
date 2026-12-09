@@ -32,6 +32,7 @@ export function OrderHistory({
   });
   return (
     <Panel
+      plain
       title="Histórico"
       {...(className ? { className } : {})}
       action={
@@ -43,7 +44,7 @@ export function OrderHistory({
       }
     >
       {history.data ? (
-        <ol className="divide-y divide-border">
+        <ol className="row-list">
           {[...history.data].reverse().map((event) => (
             <li key={event.id} className="flex gap-3 py-2.5 text-[13px]">
               <span className="w-20 shrink-0 text-text-muted">

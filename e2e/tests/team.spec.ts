@@ -37,11 +37,15 @@ async function hire(browser: Browser, page: Page, name: string, profile: string)
   await signUp(person, name, email);
   await person.goto(invitation);
   await person.getByRole('button', { name: 'Aceitar convite' }).click();
-  await expect(person.getByRole('heading', { name: 'Painel' })).toBeVisible();
+  await expect(
+    person.getByRole('heading', { name: /^(Bom dia|Boa tarde|Boa noite), / }),
+  ).toBeVisible();
   return { person, email };
 }
 
 test('cada perfil vê e faz só o que pode', async ({ page, browser }) => {
+  // Quatro pessoas e muitas telas, cada uma conferida nos dois temas.
+  test.slow();
   const product = await post(page, '/products', {
     name: 'Fone',
     suggestedPriceMinor: '10000',
@@ -182,7 +186,9 @@ test('troca o nome e a senha e vê os aparelhos', async ({ page, browser }) => {
   const other = await newPerson(browser, page);
   await other.goto('/entrar');
   await signIn(other, email);
-  await expect(other.getByRole('heading', { name: 'Painel' })).toBeVisible();
+  await expect(
+    other.getByRole('heading', { name: /^(Bom dia|Boa tarde|Boa noite), / }),
+  ).toBeVisible();
 
   await page.getByLabel('Seu nome').fill('Ana Souza');
   await page.getByRole('button', { name: 'Salvar nome' }).click();

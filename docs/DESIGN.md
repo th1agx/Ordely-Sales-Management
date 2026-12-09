@@ -83,13 +83,26 @@ Linear (hierarquia e navegação), Stripe (números como protagonistas), Shopify
 
 O pedido foi de um produto que não pareça planilha, sem cartões nem enfeites. O que mudou:
 
-- **Faixa do cabeçalho.** Voltar, título, situação, ações e os números da tela ficam num plano claro (`--surface`), de borda a borda do painel, fechado por um filete. O trabalho começa abaixo, sobre `--bg`. É um plano, não um cartão. Vale em todo o app (`PageHeader`); o Novo pedido e o console da plataforma ficam sem ela.
+- **Faixa do cabeçalho.** Nas telas que abrem com números (fichas de pedido, cliente, produto e lista de compras, Estoque e Despesas), voltar, título, situação, ações e os números ficam num plano claro (`--surface`), de borda a borda do painel, fechado por um filete. É um plano, não um cartão. Nas telas só com título (listas, Painel, Financeiro, Configurações, Novo pedido) não há faixa: o dono do projeto reprovou o filete que passava a poucos pixels do "Novo pedido" do menu.
 - **Caminho do pedido.** As quatro etapas viram trechos preenchidos na medida do que andou, com a marca de concluída, a de agora ou a de por vir (§6).
 - **Resposta ao gesto** (§8).
 
+### Marca no topo e listas em linhas (08/12/2026, aprovado em maquete)
+
+O dono do projeto pediu para tirar a cara de planilha e de documento sem cair em cartões exagerados e etiquetas. **Esta seção prevalece sobre o que, mais abaixo e acima, disser o contrário.**
+
+- **Topo roxo em toda tela** (`.band`): um gradiente radial de `#7A55EE` a `#1F1650`, de borda a borda do painel, igual nos dois temas, com título de 32 px; a ação principal é branca. É o único gradiente do app. Substitui a faixa clara das fichas.
+- **Números em blocos** (`KeyFigures`): borda fina, cantos de 8 px, sem sombra, metade sobre o roxo; o primeiro é maior. Só números que o sistema tem. No Painel levam a linha dos seis meses.
+- **Toda listagem é uma lista**, um item abaixo do outro, cada linha com borda, cantos de 6 px e 8 px de respiro (`table.rows` e `.row-list`). Nunca uma grade de cartões. Nas listas de Pedidos e na ficha do cliente o cabeçalho das colunas fica só para o leitor de tela.
+- **Pedido na linha:** foto, cliente e itens; quatro trechos (pedido, compra, entrega, pagamento) sobre a situação em texto; valor e o que falta; o próximo passo. O trilho lateral só abre ao escolher um pedido.
+- **Iniciais num círculo colorido** (`Initials`) para pessoas e, no Painel, para produtos.
+- **Blocos** só para números, gráfico, formulário e resumo.
+- **Painel:** o título é a saudação ("Bom dia, Marina"); gráfico e "Para fazer" à esquerda, mais vendidos e quem mais deve à direita, e um bloco por pergunta embaixo. Substitui a folha única dividida por filetes.
+- **Configurações:** logo no topo, números de plano, equipe e dólar; menu em linhas com ícone; cada assunto num bloco com ícone; em Identidade, a prévia do link de pagamento (marcada como exemplo) e a equipe à direita, a partir de 1280 px.
+
 ### Proibido
 
-Gradientes decorativos · glassmorphism · emojis ou caracteres Unicode no lugar de ícones · sombras em superfícies estáticas · cartões soltos com um número dentro · etiquetas de situação com fundo · botões, filtros e campos em pílula · bolinhas com iniciais · ilustrações em estados vazios · animações de entrada em listas · rótulo pequeno acima de um título · listra colorida na lateral de itens · ícone dentro de botão com texto · marcador decorativo nas abas · controles nativos de lista suspensa e janelas de confirmação do navegador.
+Gradientes fora do topo das telas · glassmorphism · emojis ou caracteres Unicode no lugar de ícones · sombras em superfícies estáticas · cartões soltos com um número dentro · etiquetas de situação com fundo · botões, filtros e campos em pílula · ilustrações em estados vazios · animações de entrada em listas · rótulo pequeno acima de um título · listra colorida na lateral de itens · ícone dentro de botão com texto · marcador decorativo nas abas · controles nativos de lista suspensa e janelas de confirmação do navegador.
 
 ---
 
@@ -350,6 +363,9 @@ Pedido, cliente e produto seguem o mesmo desenho (aprovado em 30/11/2026): volta
 - (02/12/2026) O saldo da linha fica na cor do texto; âmbar só quando o pedido já foi entregue e não foi pago, a mesma regra do próximo passo "Receber".
 - Clientes: ver Fichas. Produtos: lista com a foto; o clique abre a ficha.
 - Em Produtos, situação e categoria ficam junto da busca e dos registros, sem uma segunda coluna de navegação. Colunas sem nenhum dado na página atual não ocupam espaço. Clientes mostra as situações e o total a receber acima da lista. Em Compras, listas abertas aparecem em "Em andamento" antes das fechadas em "Concluídas", com contagem por grupo; a situação não precisa repetir-se em cada linha. Cada lista de compras mostra o progresso (barra e "x de y un.", 08/12/2026).
+- **Ordenar** (08/12/2026, aguardando aprovação): uma lista suspensa junto da busca. Clientes: Nome, Maior saldo, Maior valor comprado, Pedido mais recente. Produtos: Nome, Mais novos, Maior preço, Menor preço. Estoque: Quem espera primeiro, Nome, Mais unidades, Maior custo parado. Em Clientes e Produtos ela some durante uma busca, que vem por semelhança, e fica no endereço (`?ordem=`).
+- **Ações na linha** (08/12/2026): em Clientes, a partir de 768 px, "WhatsApp" e "Novo pedido" ao lado de cada nome; no celular, a linha abre a ficha.
+- **Primeiro uso** (08/12/2026): uma lista sem nenhum registro diz o que falta, explica em uma frase o que vai aparecer ali e oferece o próximo passo. Um filtro sem resultado continua com a frase e "Limpar filtros". Sem ilustrações.
 - Se a contagem das abas de Clientes falhar, a lista abre em Todos e continua utilizável. Um aviso persistente oferece nova tentativa; os números só aparecem quando puderem ser carregados. Uma falha de atualização em lista paginada mantém os registros anteriores à vista, com aviso de dados possivelmente desatualizados e nova tentativa.
 
 ### Configurações

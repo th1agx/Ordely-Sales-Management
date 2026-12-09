@@ -278,7 +278,7 @@ function Demands({
   return (
     <section aria-label="Pedidos">
       <h3 className={heading}>Pedidos</h3>
-      <ul className="divide-y divide-border">
+      <ul className="row-list">
         {row.demands.map((demand) => {
           const movable = demand.allocated - demand.delivered;
           return (
@@ -397,7 +397,7 @@ function Purchases({
   return (
     <section aria-label="Compras">
       <h3 className={heading}>Compras</h3>
-      <ul className="divide-y divide-border">
+      <ul className="row-list">
         {row.purchases.map((purchase) => (
           <li key={purchase.id} className="py-2 text-[13px]">
             <div className="flex justify-between gap-3">

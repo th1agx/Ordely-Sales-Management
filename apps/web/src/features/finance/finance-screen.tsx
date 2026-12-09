@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { PageHeader, Panel } from '@/components/page-header';
 import { Button, buttonClass } from '@/components/ui/button';
+import { Initials } from '@/components/ui/initials';
 import { KeyFigures } from '@/components/ui/key-figures';
 import { FilterTabs } from '@/components/ui/filter-tabs';
 import { Pagination, useClientPages } from '@/components/ui/pagination';
@@ -55,7 +56,9 @@ export function FinanceScreen() {
             />
           </>
         }
-      />
+      >
+        {finance.data ? <Totals data={finance.data} /> : null}
+      </PageHeader>
       {!finance.data ? (
         finance.error ? (
           <QueryState error={finance.error} onRetry={() => finance.refetch()} />
@@ -70,6 +73,20 @@ export function FinanceScreen() {
   );
 }
 
+function Totals({ data }: { data: FinanceDto }) {
+  const amount = amountIn(useSession().organization.baseCurrency);
+  return (
+    <KeyFigures
+      figures={[
+        { label: 'A receber', value: amount(data.receivableMinor) },
+        { label: 'Entradas no mês', value: amount(data.inflowMinor) },
+        { label: 'Saídas no mês', value: amount(data.outflowMinor) },
+        { label: 'Entradas menos saídas', value: amount(data.netMinor) },
+      ]}
+    />
+  );
+}
+
 function Finance({ data }: { data: FinanceDto }) {
   const { organization } = useSession();
   const base = organization.baseCurrency;
@@ -77,15 +94,6 @@ function Finance({ data }: { data: FinanceDto }) {
 
   return (
     <>
-      <KeyFigures
-        standalone
-        figures={[
-          { label: 'A receber', value: amount(data.receivableMinor) },
-          { label: 'Entradas no mês', value: amount(data.inflowMinor) },
-          { label: 'Saídas no mês', value: amount(data.outflowMinor) },
-          { label: 'Entradas menos saídas', value: amount(data.netMinor) },
-        ]}
-      />
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="order-2 min-w-0 xl:order-1 xl:row-span-2">
           <Movements data={data} base={base} />
@@ -94,7 +102,7 @@ function Finance({ data }: { data: FinanceDto }) {
           <Receivables data={data} base={base} />
         </div>
         <div className="order-3 min-w-0">
-          <Panel title="No mês" label="Composição do mês">
+          <Panel plain title="No mês" label="Composição do mês">
             <dl className="divide-y divide-border">
               {(
                 [
@@ -128,6 +136,7 @@ function Movements({ data, base }: { data: FinanceDto; base: string }) {
 
   return (
     <Panel
+      plain
       title="Movimentos do mês"
       action={
         data.entries.length > 0 ? (
@@ -160,7 +169,7 @@ function Movements({ data, base }: { data: FinanceDto; base: string }) {
               count: data.entries.filter(FILTERS[value]).length,
             }))}
           />
-          <ul aria-label="Movimentos" className="divide-y divide-border">
+          <ul aria-label="Movimentos" className="row-list">
             {visible.map((entry) => {
               const content = (
                 <>
@@ -222,6 +231,7 @@ function Receivables({ data, base }: { data: FinanceDto; base: string }) {
 
   return (
     <Panel
+      plain
       title="A receber por cliente"
       action={
         data.receivables.length > 0 ? (
@@ -234,13 +244,14 @@ function Receivables({ data, base }: { data: FinanceDto; base: string }) {
       {data.receivables.length === 0 ? (
         <p className="py-4 text-text-muted">Ninguém está devendo.</p>
       ) : (
-        <ul className="divide-y divide-border">
+        <ul className="row-list">
           {visible.map((row) => (
             <li key={row.customerId}>
               <Link
                 href={`/pedidos?cliente=${row.customerId}&filtro=saldo`}
-                className="flex min-h-14 items-center gap-3 py-2 hover:bg-surface-subtle"
+                className="flex min-h-16 items-center gap-3 py-2 hover:text-accent-text"
               >
+                <Initials name={row.customerName} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{row.customerName}</span>
                   <span className="block text-xs text-text-muted">

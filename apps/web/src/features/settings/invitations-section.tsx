@@ -155,7 +155,7 @@ export function InvitationsSection() {
       </div>
       {created ? <CreatedInvitation invitation={created} store={organization.name} /> : null}
       {invitations.data ? (
-        <ul className="divide-y divide-border">
+        <ul className="row-list">
           {invitations.data.map((invitation) => (
             <li key={invitation.id} className="flex items-center gap-2 py-2.5">
               <span className="min-w-0 flex-1">

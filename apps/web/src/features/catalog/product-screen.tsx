@@ -256,7 +256,7 @@ function Orders({
         <p className="py-3 text-text-muted">Nenhum pedido confirmado com este produto.</p>
       ) : (
         <>
-          <table className="w-full text-right text-[13px]">
+          <table className="rows w-full text-right text-[13px]">
             <caption className="sr-only">Pedidos com este produto</caption>
             <thead>
               <tr className="border-b border-border text-xs text-text-muted">
@@ -274,7 +274,7 @@ function Orders({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody>
               {visible.map((order) => (
                 <tr key={order.orderId}>
                   <th scope="row" className="w-full max-w-0 py-2.5 text-left font-normal">
@@ -319,7 +319,7 @@ function Purchases({
         <p className="py-3 text-text-muted">Nenhuma compra registrada.</p>
       ) : (
         <>
-          <table className="w-full text-right text-[13px]">
+          <table className="rows w-full text-right text-[13px]">
             <caption className="sr-only">Compras recentes</caption>
             <thead>
               <tr className="border-b border-border text-xs text-text-muted">
@@ -337,7 +337,7 @@ function Purchases({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody>
               {visible.map((purchase) => (
                 <tr key={purchase.id}>
                   <th scope="row" className="w-full max-w-0 py-2.5 text-left font-normal">

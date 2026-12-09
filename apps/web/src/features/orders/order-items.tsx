@@ -44,8 +44,8 @@ export function OrderItems({
   const showCost = costs?.applies === true;
 
   return (
-    <Panel title="Itens">
-      <table className="w-full text-right text-[13px]">
+    <Panel plain title="Itens">
+      <table className="rows w-full text-right text-[13px]">
         <caption className="sr-only">Itens do pedido</caption>
         <thead>
           <tr className="border-b border-border text-xs text-text-muted">
@@ -75,7 +75,7 @@ export function OrderItems({
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-border">
+        <tbody>
           {order.items.map((item) => {
             const cost = costs?.items.find((found) => found.itemId === item.id);
             const figure = cost

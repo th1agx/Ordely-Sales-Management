@@ -25,22 +25,18 @@ export function SettingsScreen() {
   return (
     <SettingsLayout area={active} onArea={setActive}>
       <section id="identidade" aria-labelledby="identidade-titulo" hidden={active !== 'identidade'}>
-        <h2 id="identidade-titulo" className="text-lg font-semibold">
+        <h2 id="identidade-titulo" className="sr-only">
           Identidade da loja
         </h2>
-        <p className="mt-1 border-b border-border pb-4 text-[13px] text-text-muted">
-          Dados e identidade usados na operação da sua loja.
-        </p>
+        <p className="sr-only">Dados e identidade usados na operação da sua loja.</p>
         <OrganizationSection key={organization.id} />
         <LogoSection />
       </section>
       <section id="operacao" aria-labelledby="operacao-titulo" hidden={active !== 'operacao'}>
-        <h2 id="operacao-titulo" className="text-lg font-semibold">
+        <h2 id="operacao-titulo" className="sr-only">
           Operação e mensagens
         </h2>
-        <p className="mt-1 border-b border-border pb-4 text-[13px] text-text-muted">
-          Defina como sua loja vende e se comunica com clientes.
-        </p>
+        <p className="sr-only">Defina como sua loja vende e se comunica com clientes.</p>
         <StoreSections key={`dados-${organization.id}`} />
       </section>
       <section
@@ -48,12 +44,10 @@ export function SettingsScreen() {
         aria-labelledby="integracoes-titulo"
         hidden={active !== 'integracoes'}
       >
-        <h2 id="integracoes-titulo" className="text-lg font-semibold">
+        <h2 id="integracoes-titulo" className="sr-only">
           Integrações e taxas
         </h2>
-        <p className="mt-1 border-b border-border pb-4 text-[13px] text-text-muted">
-          Configure conexões, recebimentos e taxas usadas pela loja.
-        </p>
+        <p className="sr-only">Configure conexões, recebimentos e taxas usadas pela loja.</p>
         {hasFeature('siteOrders') ? <IntegrationsSection /> : <SiteOrdersLocked />}
         {can('organization.own') ? <EmailSection /> : null}
         {can('organization.own') ? <PaymentsSection /> : null}

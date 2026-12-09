@@ -168,7 +168,7 @@ function Devices() {
     >
       {sorted && token ? (
         <>
-          <ul className="divide-y divide-border">
+          <ul className="row-list">
             {sorted.map((device) => (
               <li key={device.token} className="flex items-center gap-3 py-2.5">
                 <span className="min-w-0 flex-1">

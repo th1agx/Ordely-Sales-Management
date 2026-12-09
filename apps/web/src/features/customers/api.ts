@@ -15,7 +15,7 @@ export const customersApi = {
     search: string;
     offset?: number;
     limit?: number;
-    sort?: 'name' | 'recent';
+    sort?: 'name' | 'recent' | 'balance' | 'purchased';
   }) => {
     const params = new URLSearchParams({ status: query.status });
     if (query.search) params.set('search', query.search);

@@ -13,6 +13,10 @@ import { messages } from '@/messages/pt-BR';
 
 type Group = DashboardDto['attention']['late'];
 
+/** A quantidade do assunto, num quadrado à esquerda da linha. */
+const COUNT =
+  'flex size-10 shrink-0 items-center justify-center rounded-md bg-accent-subtle text-[16px] font-semibold text-accent-text';
+
 /**
  * Primeiro o que pede ação (PRODUCT §8): uma linha por assunto, que se abre nos itens, cada um
  * com o caminho direto.
@@ -39,9 +43,9 @@ export function Attention({
   };
 
   return (
-    <Panel title={messages.dashboard.attention}>
+    <Panel plain title={messages.dashboard.attention}>
       {nothing ? <p className="py-3 text-text-muted">{messages.dashboard.attentionEmpty}</p> : null}
-      <div className="divide-y divide-border border-y border-border">
+      <div className="flex flex-col gap-2">
         {toBuy ? (
           <Link
             href={
@@ -51,9 +55,9 @@ export function Attention({
                   ? '/compras/nova'
                   : '/compras'
             }
-            className="flex min-h-14 items-center gap-3 py-2 hover:bg-surface-subtle"
+            className="flex min-h-16 items-center gap-3 rounded-md border border-border bg-surface px-3 py-2 hover:bg-surface-subtle"
           >
-            <span aria-hidden className="w-8 shrink-0 text-[17px] font-semibold">
+            <span aria-hidden className={COUNT}>
               {data.unitsToBuy}
             </span>
             <span className="min-w-0 flex-1">
@@ -65,6 +69,9 @@ export function Attention({
                   ? `${data.ordersWithoutCycle} ${data.ordersWithoutCycle === 1 ? 'pedido' : 'pedidos'} sem lista`
                   : 'faltam nas listas de compra'}
               </span>
+            </span>
+            <span aria-hidden className={buttonClass('secondary', 'sm', 'max-sm:hidden')}>
+              Abrir
             </span>
           </Link>
         ) : null}
@@ -198,11 +205,9 @@ function Subject({
   children: ReactNode;
 }) {
   return (
-    <details className="group">
-      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-2 hover:bg-surface-subtle [&::-webkit-details-marker]:hidden">
-        <span className={`w-8 shrink-0 text-[17px] font-semibold ${urgent ? 'text-danger' : ''}`}>
-          {count}
-        </span>
+    <details className="group rounded-md border border-border bg-surface px-3">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 py-2 [&::-webkit-details-marker]:hidden">
+        <span className={`${COUNT} ${urgent ? 'text-danger!' : ''}`}>{count}</span>
         <span className="min-w-0 flex-1">
           <span className="block font-medium">{title}</span>
           <span className="block truncate text-xs text-text-muted">{summary}</span>
@@ -213,7 +218,7 @@ function Subject({
           className="shrink-0 text-text-faint group-open:rotate-180"
         />
       </summary>
-      <ul className="divide-y divide-border border-t border-border pl-11">{children}</ul>
+      <ul className="divide-y divide-border border-t border-border sm:pl-13">{children}</ul>
     </details>
   );
 }

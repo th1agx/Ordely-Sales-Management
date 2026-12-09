@@ -15,9 +15,9 @@ export function TeamScreen() {
       <MembersSection currentUserId={me.user.id} />
       <InvitationsSection />
       <Section title="O que cada perfil faz">
-        <dl className="divide-y divide-border">
+        <dl className="flex flex-col gap-2">
           {ROLES.map((role) => (
-            <div key={role} className="py-2.5 first:pt-0">
+            <div key={role} className="rounded-md border border-border px-3 py-2.5 first:pt-0">
               <dt className="font-semibold">{roleLabels[role]}</dt>
               <dd className="text-[13px] text-text-muted">{roleDescriptions[role]}</dd>
             </div>

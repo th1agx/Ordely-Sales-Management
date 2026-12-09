@@ -54,7 +54,9 @@ test('convida uma pessoa, que entra como vendedora', async ({ page, browser }) =
   await signUp(member, 'Bia', invited);
   await member.goto(invitation);
   await member.getByRole('button', { name: 'Aceitar convite' }).click();
-  await expect(member.getByRole('heading', { name: 'Painel' })).toBeVisible();
+  await expect(
+    member.getByRole('heading', { name: /^(Bom dia|Boa tarde|Boa noite), / }),
+  ).toBeVisible();
 
   await member.goto('/configuracoes');
   await expect(member.getByRole('heading', { name: 'Seus dados' })).toBeVisible();
@@ -81,5 +83,7 @@ test('recupera a senha', async ({ page }) => {
 
   await page.goto('/entrar');
   await signIn(page, email, 'outra-senha-bem-longa');
-  await expect(page.getByRole('heading', { name: 'Painel' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: /^(Bom dia|Boa tarde|Boa noite), / }),
+  ).toBeVisible();
 });

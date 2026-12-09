@@ -172,17 +172,28 @@ export class CustomersService {
       return { items: rows.map(toDto), total: rows.length };
     }
 
-    // Quem comprou há pouco tempo primeiro; sem pedido, por nome. Só entre os ativos, que é o
-    // que o seletor do pedido mostra.
-    if (!search && query.sort === 'recent' && status === 'active') {
+    // Ordens que dependem dos pedidos do cliente; sem pedido, vai para o fim, por nome.
+    if (!search && query.sort !== 'name') {
+      const key = {
+        recent: sql`MAX(o.created_at)`,
+        balance: sql`NULLIF(SUM(o.total_minor - o.paid_minor) FILTER (WHERE o.lifecycle = 'confirmed'), 0)`,
+        purchased: sql`SUM(o.total_minor) FILTER (WHERE o.lifecycle = 'confirmed')`,
+      }[query.sort];
       const ids = await this.prisma.$queryRaw<{ id: string }[]>`
         SELECT c.id FROM customers c
         LEFT JOIN orders o
           ON o.customer_id = c.id AND o.organization_id = c.organization_id
         WHERE c.organization_id = ${this.tenant.require().organizationId}::uuid
-          AND c.archived_at IS NULL
+          AND ${status === 'archived' ? sql`c.archived_at IS NOT NULL` : sql`c.archived_at IS NULL`}
+          AND ${
+            status === 'owing'
+              ? sql`EXISTS (SELECT 1 FROM orders p WHERE p.customer_id = c.id
+                  AND p.organization_id = c.organization_id AND p.lifecycle = 'confirmed'
+                  AND p.financial_status IN ('pending', 'partially_paid'))`
+              : sql`TRUE`
+          }
         GROUP BY c.id
-        ORDER BY MAX(o.created_at) DESC NULLS LAST, c.search_name, c.id
+        ORDER BY ${key} DESC NULLS LAST, c.search_name, c.id
         LIMIT ${limit} OFFSET ${offset}`;
       const [rows, total] = await Promise.all([
         this.prisma.customer.findMany({ where: { id: { in: ids.map((row) => row.id) } } }),
