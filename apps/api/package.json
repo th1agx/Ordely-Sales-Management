@@ -14,6 +14,7 @@
     "db:start": "prisma dev -d -n ordely -p 51213 -P 51214 --shadow-db-port 51215",
     "db:stop": "prisma dev stop ordely",
     "db:migrate": "prisma migrate deploy",
+    "demo:seed": "node --env-file-if-exists=../../.env scripts/seed-demo.mjs",
     "db:check": "node --env-file-if-exists=../../.env scripts/check-database.mjs",
     "release": "[ \"$VERCEL_ENV\" != production ] || prisma migrate deploy"
   },
