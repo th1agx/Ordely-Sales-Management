@@ -132,6 +132,8 @@ node scripts/load/load.mjs run --yes --writes --vus 10 --duration 120
 - `429` (limitadas) aparecem à parte e não contam como erro: o limitador barrando muitas requisições do mesmo endereço (a página pública do link, por exemplo, aceita 300 por minuto por IP) é o esperado quando todo o teste sai de uma máquina só.
 - Cenário com poucas requisições tem p95 sem valor. Aumente a duração.
 
+**Nunca rode o `seed` nem o `run --writes` contra o banco embutido local** ([DEPLOYMENT](DEPLOYMENT.md), "Banco local"): ele não separa bancos pelo nome, e a carga cai nos dados de desenvolvimento. Use um Postgres descartável.
+
 **Validado em 09/12/2026** só contra uma API local com o banco embutido (4 pessoas, 15 s): prova que o roteiro funciona, aprova, reprova e grava, mas **não mede desempenho**. A primeira medição de verdade ainda não foi feita.
 
 ## Pedidos de titulares (LGPD)

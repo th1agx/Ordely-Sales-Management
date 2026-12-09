@@ -161,3 +161,10 @@ pnpm db:stop
 ```
 
 O banco embutido serve ao desenvolvimento. Testes que dependem de concorrência (locks de alocação, E5) precisam de um Postgres real: o do `docker-compose.yml` ou o da CI.
+
+**Cuidado: o banco embutido não separa bancos pelo nome** (09/12/2026). `CREATE DATABASE outro` e uma conexão para `outro` caem nos mesmos dados do `template1`, que é o banco que o `.env` usa. Ele é o seu **único** banco de desenvolvimento, com a conta de demonstração (`DEMO_EMAIL`, `DEMO_PASSWORD`) e os dados dela. Por isso:
+
+- **Nunca rode os testes de integração da API contra ele.** Cada suíte começa com `TRUNCATE users, organizations ... CASCADE` (`resetDatabase`) e apaga tudo. A CI e o `TEST_DATABASE_URL` só devem apontar para um Postgres real e descartável (o do `docker-compose.yml`, em `localhost:5432`).
+- **Nem o `seed` nem o `run --writes` do teste de carga** ([OPERATIONS](OPERATIONS.md), "Teste de carga"): gravam dados na loja.
+- Antes de qualquer comando que grave em massa, confira o alvo: `select count(*) from users`.
+- Os dados de demonstração não têm script de recriação no repositório. Se forem apagados, só a conta volta (cadastro pela API e e-mail confirmado no banco); clientes, produtos e pedidos de exemplo se perdem.
