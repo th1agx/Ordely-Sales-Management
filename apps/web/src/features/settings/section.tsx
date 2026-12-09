@@ -1,43 +1,11 @@
-import {
-  Check,
-  Globe,
-  ImageIcon,
-  KeyRound,
-  type LucideIcon,
-  Mail,
-  ShieldCheck,
-  SlidersHorizontal,
-  Smartphone,
-  Store,
-  Trash2,
-  User,
-  Users,
-  Wallet,
-} from 'lucide-react';
+import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { SectionSkeleton } from '@/components/ui/loading';
 
-/** O desenho de cada assunto; o que não está aqui usa o de ajustes. */
-const ICONS: Record<string, LucideIcon> = {
-  Organização: Store,
-  'Logo da loja': ImageIcon,
-  'Recebimento por link': Wallet,
-  'E-mail que envia': Mail,
-  'Pedidos do site': Globe,
-  Pessoas: Users,
-  Desativadas: Users,
-  'Convites pendentes': Mail,
-  'O que cada perfil faz': ShieldCheck,
-  'Seus dados': User,
-  Senha: KeyRound,
-  'Verificação em duas etapas': ShieldCheck,
-  'Aparelhos conectados': Smartphone,
-  'Excluir conta': Trash2,
-};
-
 /**
- * Seção das Configurações: um bloco por assunto, com o desenho dele, o que ele muda e os campos.
+ * Seção das Configurações: um bloco por assunto, com o título, o que ele muda e os campos. Sem
+ * ícone ao lado (09/12/2026, a pedido do dono).
  */
 export function Section({
   title,
@@ -50,18 +18,11 @@ export function Section({
   description?: ReactNode;
   children: ReactNode;
 }) {
-  const Icon = ICONS[title] ?? SlidersHorizontal;
   return (
     <section
       aria-label={title}
-      className="mb-3 grid min-w-0 gap-x-4 rounded-lg border border-border bg-surface p-4 md:grid-cols-[44px_minmax(0,1fr)] md:p-5"
+      className="mb-3 min-w-0 rounded-lg border border-border bg-surface p-4 md:p-5"
     >
-      <span
-        aria-hidden
-        className="hidden h-11 w-11 items-center justify-center rounded-md bg-accent-subtle text-accent-text md:flex"
-      >
-        <Icon size={20} />
-      </span>
       <div className="min-w-0">
         <header className="mb-4">
           <h2 className="text-[16px] font-semibold">

@@ -98,7 +98,7 @@ O dono do projeto pediu para tirar a cara de planilha e de documento sem cair em
 - **Iniciais num círculo colorido** (`Initials`) para pessoas e, no Painel, para produtos.
 - **Blocos** só para números, gráfico, formulário e resumo.
 - **Painel:** o título é a saudação ("Bom dia, Marina"); gráfico e "Para fazer" à esquerda, mais vendidos e quem mais deve à direita, e um bloco por pergunta embaixo. Substitui a folha única dividida por filetes.
-- **Configurações:** logo no topo, números de plano, equipe e dólar; menu em linhas com ícone; cada assunto num bloco com ícone; em Identidade, a prévia do link de pagamento (marcada como exemplo) e a equipe à direita, a partir de 1280 px.
+- **Configurações:** logo no topo, números de plano, equipe e dólar; menu em linhas com ícone; cada assunto num bloco, só com título e texto, sem ícone (09/12/2026, a pedido do dono: os quadrados com ícone pareciam feitos por IA); em Identidade, a prévia do link de pagamento (marcada como exemplo) e a equipe à direita, a partir de 1280 px.
 
 ### Proibido
 
