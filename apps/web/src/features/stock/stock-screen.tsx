@@ -158,7 +158,7 @@ function Stock({ data, base }: { data: LeftoverListDto; base: CurrencyCode }) {
           {shown.length === 0 ? (
             <EmptyState>Nenhum produto com esses filtros.</EmptyState>
           ) : (
-            <table className="rows w-full text-left">
+            <table className="rows cards w-full text-left">
               <caption className="sr-only">Produtos em estoque</caption>
               {/* O rótulo vai junto de cada número: o cabeçalho fica só para o leitor de tela. */}
               <thead className="sr-only">

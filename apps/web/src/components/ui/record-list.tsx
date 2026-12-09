@@ -30,7 +30,7 @@ export function RecordList<Row extends { id: string }>({
 }) {
   return (
     <div>
-      <ul aria-label={label} className="row-list md:hidden">
+      <ul aria-label={label} className="row-list cards md:hidden">
         {rows.map((row) => {
           const { title, value, meta, visual } = summary(row);
           return (
@@ -53,7 +53,7 @@ export function RecordList<Row extends { id: string }>({
           );
         })}
       </ul>
-      <table className="rows hidden w-full table-fixed text-left md:table">
+      <table className="rows cards hidden w-full table-fixed text-left md:table">
         <caption className="sr-only">{label}</caption>
         {/* O nome de cada número vai embaixo dele: o cabeçalho fica para o leitor de tela. */}
         <thead className="sr-only">

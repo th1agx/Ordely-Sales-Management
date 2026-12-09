@@ -94,11 +94,8 @@ export function CyclesScreen() {
             const group = cycles.data.filter((cycle) => cycle.status === status);
             if (group.length === 0) return null;
             const title = status === 'open' ? 'Em andamento' : 'Concluídas';
-            return (
-              <Panel plain key={status} title={title} count={group.length} className="scroll-mt-6">
-                <span id={`listas-${status}`} className="sr-only">
-                  {title}
-                </span>
+            const list = (
+              <>
                 <RecordList
                   label={`Listas de compras ${title.toLowerCase()}`}
                   rows={group}
@@ -120,6 +117,33 @@ export function CyclesScreen() {
                     meta: `${dayOf(cycle.startsOn)} · ${status === 'open' ? `${boughtOf(cycle)} de ${units(cycle.neededUnits)} compradas` : 'fechada'}`,
                   })}
                 />
+              </>
+            );
+            if (status === 'closed') {
+              return (
+                <details key={status} id={`listas-${status}`} className="group scroll-mt-6">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[14px] font-semibold [&::-webkit-details-marker]:hidden">
+                    <span
+                      aria-hidden
+                      className="inline-block text-text-muted transition-transform group-open:rotate-90"
+                    >
+                      ›
+                    </span>
+                    {title}
+                    <span className="font-mono text-[13px] font-normal text-text-muted">
+                      {group.length}
+                    </span>
+                  </summary>
+                  <div className="pb-2">{list}</div>
+                </details>
+              );
+            }
+            return (
+              <Panel plain key={status} title={title} count={group.length} className="scroll-mt-6">
+                <span id={`listas-${status}`} className="sr-only">
+                  {title}
+                </span>
+                {list}
               </Panel>
             );
           })}

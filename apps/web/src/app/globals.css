@@ -1054,48 +1054,76 @@ a {
 }
 
 /*
- * Listas (DESIGN §6): uma linha por item, uma abaixo da outra, com um respiro entre elas. Nas
- * tabelas, cada linha é desenhada pelas células.
+ * Listas (DESIGN §6). Dentro de uma ficha (itens, pagamentos, histórico), a lista é plana: uma linha
+ * por item, separadas por um filete. Nas telas de lista (classe `cards`), cada linha ganha borda,
+ * cantos de 6 px e 8 px de respiro. Nas tabelas, cada linha é desenhada pelas células.
  */
 @layer components {
   table.rows {
-    border-collapse: separate;
-    border-spacing: 0 8px;
+    border-collapse: collapse;
   }
 
   table.rows > tbody > tr > * {
-    background: var(--surface);
-    border-block: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
   }
 
-  table.rows > tbody > tr > :first-child {
-    border-left: 1px solid var(--border);
-    border-radius: 6px 0 0 6px;
-    padding-left: 1rem;
-  }
-
-  table.rows > tbody > tr > :last-child {
-    border-right: 1px solid var(--border);
-    border-radius: 0 6px 6px 0;
-    padding-right: 1rem;
-  }
-
-  table.rows > tbody > tr:hover > * {
-    background: var(--surface-subtle);
+  table.rows > tbody > tr:last-child > * {
+    border-bottom-width: 0;
   }
 
   table.rows > tbody > tr[data-active] > * {
     background: var(--accent-subtle);
-    border-color: var(--accent);
   }
 
   .row-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
   }
 
   .row-list > li {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .row-list > li:last-child {
+    border-bottom-width: 0;
+  }
+
+  table.rows.cards {
+    border-collapse: separate;
+    border-spacing: 0 8px;
+  }
+
+  table.rows.cards > tbody > tr > * {
+    background: var(--surface);
+    border-block: 1px solid var(--border);
+  }
+
+  table.rows.cards > tbody > tr > :first-child {
+    border-left: 1px solid var(--border);
+    border-radius: 6px 0 0 6px;
+    padding-left: 1rem;
+  }
+
+  table.rows.cards > tbody > tr > :last-child {
+    border-right: 1px solid var(--border);
+    border-radius: 0 6px 6px 0;
+    padding-right: 1rem;
+  }
+
+  table.rows.cards > tbody > tr:hover > * {
+    background: var(--surface-subtle);
+  }
+
+  table.rows.cards > tbody > tr[data-active] > * {
+    background: var(--accent-subtle);
+    border-color: var(--accent);
+  }
+
+  .row-list.cards {
+    gap: 8px;
+  }
+
+  .row-list.cards > li {
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: 6px;

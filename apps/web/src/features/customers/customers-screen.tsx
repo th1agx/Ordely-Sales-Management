@@ -264,7 +264,7 @@ function List({
     >
       {(items) => (
         <>
-          <ul aria-label={messages.nav.customers} className="row-list mt-3">
+          <ul aria-label={messages.nav.customers} className="row-list cards mt-3">
             {items.map((customer) => (
               <li key={customer.id} className="flex items-center gap-3">
                 <Row customer={customer} amount={amount} onOpen={() => onOpen(customer)} />

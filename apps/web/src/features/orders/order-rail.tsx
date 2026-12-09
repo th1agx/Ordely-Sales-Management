@@ -6,7 +6,7 @@ import { X } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Actions } from '@/components/ui/actions';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClass } from '@/components/ui/button';
 import { FinancialIndicator, FulfillmentIndicator } from '@/components/ui/status-indicator';
 import { ProductPhoto } from '@/components/ui/product-photo';
 import { ListSkeleton } from '@/components/ui/record-list';
@@ -111,6 +111,12 @@ function Rail({ order, onClose }: { order: OrderDto; onClose: () => void }) {
         <FinancialIndicator status={order.financialStatus} />
       </p>
       <Actions actions={actions} />
+      <Link
+        href={`/pedidos/${order.number}`}
+        className={buttonClass('ghost', 'md', 'mt-2 w-full border border-border')}
+      >
+        Abrir pedido completo
+      </Link>
 
       {cancelled ? null : (
         <div className="mt-5">

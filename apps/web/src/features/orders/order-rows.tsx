@@ -1,4 +1,5 @@
 import type { OrderSummaryDto } from '@ordely/contracts';
+import Link from 'next/link';
 import { buttonClass } from '@/components/ui/button';
 import { PhotoStack } from '@/components/ui/product-photo';
 import { formatShortDate } from '@/lib/format';
@@ -90,7 +91,7 @@ export function OrderRows({
 
   return (
     <div className="@container mt-1">
-      <ul aria-label="Pedidos" className="row-list md:hidden">
+      <ul aria-label="Pedidos" className="row-list cards md:hidden">
         {rows.map(({ order, step, total, owed, due, active }) => (
           <li key={order.id}>
             <button
@@ -126,13 +127,13 @@ export function OrderRows({
         ))}
       </ul>
 
-      <table className="rows hidden w-full table-fixed text-left text-[13px] md:table">
+      <table className="rows cards hidden w-full table-fixed text-left text-[13px] md:table">
         <caption className="sr-only">Pedidos</caption>
         <colgroup>
           <col />
           <col className="w-56" />
           <col className="w-36" />
-          <col className="hidden w-40 @3xl:table-column" />
+          <col className="w-24" />
         </colgroup>
         {/* Cada célula se explica sozinha: o cabeçalho fica só para o leitor de tela. */}
         <thead className="sr-only">
@@ -140,9 +141,7 @@ export function OrderRows({
             <th scope="col">Cliente e itens</th>
             <th scope="col">Situação</th>
             <th scope="col">Total</th>
-            <th scope="col" className="hidden @3xl:table-cell">
-              Próximo passo
-            </th>
+            <th scope="col">Abrir</th>
           </tr>
         </thead>
         <tbody>
@@ -193,10 +192,15 @@ export function OrderRows({
                     {due ? `falta ${owed}` : owed}
                   </span>
                 </td>
-                <td className="hidden py-3 pl-3 text-right @3xl:table-cell">
-                  <span className={buttonClass('secondary', 'sm', 'w-full justify-center')}>
-                    {step.title}
-                  </span>
+                <td className="py-3 pl-3 text-right">
+                  <Link
+                    href={`/pedidos/${order.number}`}
+                    onClick={(event) => event.stopPropagation()}
+                    className={buttonClass('secondary', 'sm')}
+                  >
+                    Abrir
+                    <span className="sr-only"> pedido {order.number}</span>
+                  </Link>
                 </td>
               </tr>
             );

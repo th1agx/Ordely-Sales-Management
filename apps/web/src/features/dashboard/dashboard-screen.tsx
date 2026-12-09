@@ -128,7 +128,7 @@ function Analysis({
   onRetry: () => void;
   amount: (minor: string) => string;
 }) {
-  const block = 'min-w-0 rounded-lg border border-border bg-surface p-4 md:p-5';
+  const block = 'h-full min-w-0 rounded-lg border border-border bg-surface p-4 md:p-5';
   return (
     <div className="flex flex-col gap-5">
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
@@ -153,7 +153,7 @@ function Analysis({
         </div>
       </div>
       {insights ? (
-        <div className="grid items-start gap-3.5 lg:grid-cols-2 2xl:grid-cols-4">
+        <div className="grid items-stretch gap-5 lg:grid-cols-2 2xl:grid-cols-4">
           <div className={block}>
             <Categories insights={insights} amount={amount} />
           </div>
@@ -178,22 +178,19 @@ function Analysis({
 function Weeks({ data, amount }: { data: DashboardDto; amount: (minor: string) => string }) {
   const sold = data.weeks.reduce((sum, week) => sum + BigInt(week.salesMinor), 0n);
   return (
-    <Panel
-      plain
-      title="Vendido e recebido por semana"
-      action={
-        <Key
-          items={[
-            { label: 'Vendido', color: 'var(--chart-sold)' },
-            { label: 'Recebido', color: 'var(--chart-received)' },
-          ]}
-        />
-      }
-    >
+    <Panel plain title="Vendido e recebido por semana">
       {data.weeks.length === 0 || sold === 0n ? (
         <p className="py-3 text-text-muted">Nada vendido neste mês.</p>
       ) : (
         <>
+          <div className="mb-3">
+            <Key
+              items={[
+                { label: 'Vendido', color: 'var(--chart-sold)' },
+                { label: 'Recebido', color: 'var(--chart-received)' },
+              ]}
+            />
+          </div>
           <WeekBars
             weeks={data.weeks.map((week) => ({
               label: `${week.fromDay}–${week.toDay}`,

@@ -68,7 +68,7 @@ O dono do projeto achou o visual só de filetes "quase um Excel" e, antes, repro
 Aprovado em maquete pelo dono do projeto, depois de duas rodadas (a primeira reprovada por ter "cara de painel de avião" e ícones demais; a segunda, pelas fontes que "todo site feito por IA usa"):
 
 - **Uma família só, Instrument Sans**, para texto, títulos e números (§3).
-- **Menu lateral escuro e largo (232 px)**, com ícone e nome, em grupos: Operação (Painel, Pedidos, Compras, Estoque), Dinheiro (Financeiro) e Cadastros (Clientes, Produtos). A marca no alto, "Novo pedido" logo abaixo; Configurações e a conta no rodapé. Recolhe numa faixa só com os ícones, pelo símbolo da marca: a largura anima em 200 ms os nomes esmaecem no lugar e os títulos dos grupos fecham, deixando os ícones numa coluna só, sem espaços entre os grupos (nenhuma animação com movimento reduzido).
+- **Menu lateral escuro e largo (232 px)**, com ícone e nome, em grupos: Operação (Painel, Pedidos, Compras, Estoque), Dinheiro (Financeiro) e Cadastros (Clientes, Produtos). A marca no alto; Configurações e a conta no rodapé. Recolhe numa faixa só com os ícones, pelo símbolo da marca: a largura anima em 200 ms os nomes esmaecem no lugar e os títulos dos grupos fecham, deixando os ícones numa coluna só, sem espaços entre os grupos (nenhuma animação com movimento reduzido).
 - **O conteúdo num painel sobre a mesma cor do menu lateral** (`--ink`), nos dois temas (06/12/2026), com 8 px de margem e borda fina, no desktop.
 - **Tudo o que é clicável mostra a mãozinha** (botões, links, abas, opções, caixas de marcar); desabilitado mostra o cursor de bloqueado. A regra é global, em `globals.css`.
 - **Ícones só no menu e nos controles que precisam deles** (buscar, fechar, abrir e recolher, remover). Botões, títulos, abas e listas ficam só com texto.
@@ -93,7 +93,7 @@ O dono do projeto pediu para tirar a cara de planilha e de documento sem cair em
 
 - **Topo roxo em toda tela** (`.band`): um gradiente radial de `#7A55EE` a `#1F1650`, de borda a borda do painel, igual nos dois temas, com título de 32 px; a ação principal é branca. É o único gradiente do app. Substitui a faixa clara das fichas.
 - **Números em blocos** (`KeyFigures`): borda fina, cantos de 8 px, sem sombra, metade sobre o roxo; o primeiro é maior. Só números que o sistema tem. No Painel levam a linha dos seis meses.
-- **Toda listagem é uma lista**, um item abaixo do outro, cada linha com borda, cantos de 6 px e 8 px de respiro (`table.rows` e `.row-list`). Nunca uma grade de cartões. Nas listas de Pedidos e na ficha do cliente o cabeçalho das colunas fica só para o leitor de tela.
+- **Toda listagem é uma lista**, um item abaixo do outro (`table.rows` e `.row-list`). Nas telas de lista (Pedidos, Clientes, Produtos, Estoque, Compras, movimentos do Financeiro), cada linha tem borda, cantos de 6 px e 8 px de respiro (classe `cards`). Dentro de uma ficha (itens do pedido, pagamentos, histórico, listas das configurações) a lista é plana: sem borda, fundo nem cantos, só um filete entre as linhas (ajuste de 09/12/2026, a pedido do dono: nem tudo vira cartão). Nunca uma grade de cartões. Nas listas de Pedidos e na ficha do cliente o cabeçalho das colunas fica só para o leitor de tela.
 - **Pedido na linha:** foto, cliente e itens; quatro trechos (pedido, compra, entrega, pagamento) sobre a situação em texto; valor e o que falta; o próximo passo. O trilho lateral só abre ao escolher um pedido.
 - **Iniciais num círculo colorido** (`Initials`) para pessoas e, no Painel, para produtos.
 - **Blocos** só para números, gráfico, formulário e resumo.
@@ -308,7 +308,7 @@ Seguem os tokens acima, em `apps/web/src/components/`. Componentes novos só qua
 ## 9. Navegação e telas principais
 
 ### Navegação
-- **Desktop (03/12/2026):** menu lateral escuro de 232 px, com ícone e nome em cada destino (os ícones saíram e voltaram no mesmo dia, a pedido do dono do projeto). No alto, a marca Ordely; o símbolo é também o botão de recolher, que aparece no lugar dele ao passar o mouse ou focar; depois "Novo pedido" para quem vende, o único atalho para ele no desktop; os grupos Operação (Painel, Pedidos, Compras, Estoque), Dinheiro (Financeiro) e Cadastros (Clientes, Produtos); no rodapé, o interruptor de modo escuro, Configurações e, logo abaixo, a conta (logo, loja e pessoa; abre trocar de organização, nova organização e sair). Recolhido, o menu vira uma faixa de 56 px só com os ícones (o nome vira a dica), "+" para o pedido novo e Configurações no rodapé; a escolha fica guardada no navegador.
+- **Desktop (03/12/2026):** menu lateral escuro de 232 px, com ícone e nome em cada destino (os ícones saíram e voltaram no mesmo dia, a pedido do dono do projeto). No alto, a marca Ordely; o símbolo é também o botão de recolher, que aparece no lugar dele ao passar o mouse ou focar; depois os grupos Operação (Painel, Pedidos, Compras, Estoque), Dinheiro (Financeiro) e Cadastros (Clientes, Produtos); no rodapé, o interruptor de modo escuro, Configurações e, logo abaixo, a conta (logo, loja e pessoa; abre trocar de organização, nova organização e sair). Recolhido, o menu vira uma faixa de 56 px só com os ícones (o nome vira a dica), "+" para o pedido novo e Configurações no rodapé; a escolha fica guardada no navegador.
 - **Mobile:** barra inferior com Painel, Pedidos, **+** (novo pedido), Compras e Mais (Estoque, Financeiro, Clientes, Produtos, Configurações, o interruptor de modo escuro e a conta).
 
 ### Lista de compras — a tela mais importante
@@ -442,3 +442,5 @@ Disponível em `/prototipo`, com dados fictícios em memória e as regras de `pa
 Várias skills de design já estão instaladas no ambiente (por exemplo `impeccable`, `taste-skill`, `design-system`). Usar muitas ao mesmo tempo produz direções conflitantes.
 
 **Regra:** **este documento é a fonte de verdade.** Uma skill de crítica e auditoria (recomendação: `impeccable`, nos modos de crítica e auditoria) pode ser usada para revisar telas *contra* este documento, nunca para escolher uma direção nova. Skills de domínio ERP não são usadas, para não puxar o produto nessa direção.
+
+- (09/12/2026) "Novo pedido" saiu do menu lateral: no desktop é o botão principal no topo da tela Pedidos; no celular continua no "+" da barra inferior.

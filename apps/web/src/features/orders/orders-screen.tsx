@@ -186,7 +186,13 @@ export function OrdersScreen() {
       <PageHeader
         title={messages.nav.orders}
         description={counts ? `${inProgress} em andamento` : undefined}
-        // "Novo pedido" fica no menu lateral e, no celular, no "+" da barra inferior.
+        actions={
+          selling ? (
+            <Link href="/pedidos/novo" className={buttonClass('primary')}>
+              Novo pedido
+            </Link>
+          ) : undefined
+        }
       >
         {counts ? (
           <KeyFigures
