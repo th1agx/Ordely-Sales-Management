@@ -251,7 +251,6 @@ a {
 .font-display {
   letter-spacing: -0.025em;
 }
-
 :focus-visible {
   outline: 2px solid var(--accent-text);
   outline-offset: 2px;
@@ -996,14 +995,22 @@ a {
 /*
  * Topo das telas (DESIGN §6): o roxo vai de borda a borda atrás do título. Quem está no cabeçalho
  * lê os mesmos tokens, trocados aqui por versões que contrastam com ele. Os números da tela
- * (`.figures`) sobem metade para dentro do roxo.
+ * (`.figures`) ficam dentro do roxo, sem caixa, separados por filetes verticais finos.
  */
 .band {
+  --band-bg: radial-gradient(
+    1100px 440px at calc(50% + 420px) 0,
+    #7a55ee 0%,
+    #5532c8 38%,
+    #2f1d6e 74%,
+    #1f1650 100%
+  );
   position: relative;
   isolation: isolate;
 }
 
-.band > header {
+.band > header,
+.band > .figures {
   --bg: rgb(255 255 255 / 0.08);
   --surface: rgb(255 255 255 / 0.1);
   --surface-subtle: rgb(255 255 255 / 0.18);
@@ -1030,13 +1037,7 @@ a {
   position: absolute;
   inset: 0;
   margin-inline: calc(50% - 100vw);
-  background: radial-gradient(
-    1100px 440px at calc(50% + 420px) 0,
-    #7a55ee 0%,
-    #5532c8 38%,
-    #2f1d6e 74%,
-    #1f1650 100%
-  );
+  background: var(--band-bg);
   z-index: -1;
 }
 
@@ -1045,12 +1046,42 @@ a {
   top: -1.5rem;
 }
 
+/*
+ * Com números, o roxo cobre a faixa toda (título e números): o fundo sai do cabeçalho e passa para
+ * a própria faixa.
+ */
 .band:has(> .figures) > header {
-  padding-bottom: 1.75rem;
+  padding-bottom: 1.5rem;
 }
 
 .band:has(> .figures) > header::before {
-  bottom: -3rem;
+  display: none;
+}
+
+.band:has(> .figures)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin-inline: calc(50% - 100vw);
+  background: var(--band-bg);
+  z-index: -1;
+}
+
+.band:first-child:has(> .figures)::before {
+  top: -1.5rem;
+}
+
+/* O respiro do fim fica na faixa; entre os números e o que vem depois (etapas), na metade. */
+.band:has(> .figures) {
+  padding-bottom: 1.75rem;
+}
+
+.band > .figures {
+  padding-bottom: 0;
+}
+
+.band > .figures:not(:last-child) {
+  padding-bottom: 1.5rem;
 }
 
 /*
@@ -1198,13 +1229,15 @@ a {
 }
 
 @media print {
-  .band > header {
+  .band > header,
+  .band > .figures {
     --text: #11151b;
     --text-muted: #5e687c;
     --border: #d8d5df;
   }
 
-  .band > header::before {
+  .band > header::before,
+  .band::before {
     display: none;
   }
 }

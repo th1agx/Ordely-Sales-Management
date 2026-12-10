@@ -11,8 +11,8 @@ export interface KeyFigure {
 }
 
 /**
- * Os números de uma tela, um bloco cada, sobre o roxo do cabeçalho. O primeiro é o que mais
- * importa e é maior.
+ * Os números de uma tela, sem caixa: uma faixa só, dividida por filetes verticais finos, com o
+ * primeiro, o que mais importa, um pouco maior. No cabeçalho ficam dentro do roxo.
  */
 export function KeyFigures({
   figures,
@@ -24,19 +24,19 @@ export function KeyFigures({
 }) {
   return (
     <dl
-      className={`grid grid-cols-2 gap-2 md:gap-3.5 lg:flex lg:flex-wrap ${standalone ? 'mb-5' : 'figures relative'}`}
+      className={`grid grid-cols-2 gap-x-5 gap-y-4 md:gap-x-8 lg:flex lg:items-stretch lg:gap-x-0 ${standalone ? 'mb-6' : 'figures relative'}`}
     >
       {figures.map((figure, index) => (
         <div
           key={index}
-          className={`min-w-0 rounded-lg border border-border bg-surface px-4 py-3 md:px-5 md:py-4 max-lg:[&:last-child:nth-child(odd)]:col-span-2 lg:min-w-fit lg:flex-1 lg:first:flex-[1.4] ${
+          className={`min-w-0 max-lg:[&:last-child:nth-child(odd)]:col-span-2 lg:flex lg:min-w-fit lg:flex-1 lg:flex-col lg:border-l lg:border-border lg:px-7 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0 ${
             figure.wide ? 'max-md:hidden' : ''
           }`}
         >
           <dt className="truncate text-[13px] text-text-muted first-letter:uppercase lg:w-0 lg:min-w-full">
             {figure.label}
           </dt>
-          <dd className="font-display whitespace-nowrap text-[19px] font-semibold md:text-[26px] md:leading-9 md:[div:first-child>&]:text-[30px]">
+          <dd className="font-display mt-0.5 whitespace-nowrap text-[18px] font-semibold leading-7 md:text-[22px] [div:first-child>&]:text-[22px] md:[div:first-child>&]:text-[30px] md:[div:first-child>&]:leading-9">
             {figure.value}
           </dd>
           {figure.note ? (
@@ -45,7 +45,9 @@ export function KeyFigures({
               {figure.note}
             </dd>
           ) : null}
-          {figure.chart ? <dd className="mt-2 max-md:hidden">{figure.chart}</dd> : null}
+          {figure.chart ? (
+            <dd className="mt-2 max-md:hidden lg:mt-auto lg:pt-2">{figure.chart}</dd>
+          ) : null}
         </div>
       ))}
     </dl>

@@ -59,11 +59,6 @@ export function DashboardScreen() {
       <PageHeader
         fullActions
         title={`${greeting}, ${me.user.name.split(' ')[0]}`}
-        description={`${now.toLocaleDateString('pt-BR', {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-        })} · ${organization.name}`}
         actions={
           finance && started ? (
             <Select

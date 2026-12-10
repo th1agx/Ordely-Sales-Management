@@ -62,7 +62,7 @@ export function PageHeader({
         {/* O equilíbrio de linhas dos títulos (globals.css) vence `truncate` sem o `!`. */}
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
           <h1
-            className={`font-display max-w-full truncate text-[22px] font-semibold leading-7 md:text-[32px] md:leading-10 ${
+            className={`font-display max-w-full truncate pr-1 text-[22px] font-semibold italic leading-7 md:text-[32px] md:leading-10 ${
               oneLine ? 'max-md:truncate!' : ''
             }`}
           >
