@@ -48,7 +48,11 @@ export function receivableFigure(
         ) : (
           `${data.ordersWithBalance} pedidos com saldo`
         ),
-      chart: aging ? <ShareBar parts={parts(aging)} /> : null,
+      // Com uma idade só, a barra sai inteira de uma cor e não conta nada: fica a nota.
+      chart:
+        aging && aging.filter((age) => age.balanceMinor !== '0').length > 1 ? (
+          <ShareBar parts={parts(aging)} />
+        ) : null,
     },
   ];
 }

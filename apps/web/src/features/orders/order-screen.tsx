@@ -157,7 +157,8 @@ function OrderView({ order }: { order: OrderDto }) {
                 : []),
             ]}
           />
-          <DollarRate currency={order.currency} className="mt-2 text-[13px] text-text-muted" />
+          {/* Logo abaixo dos números: o vão de baixo deles é o espaço antes das etapas. */}
+          <DollarRate currency={order.currency} className="-mt-3 text-[13px] text-text-muted" />
           <OrderStages order={order} amount={(minor) => withUsd(amount(minor), usd(minor))} />
         </PageHeader>
         <UnappliedPayments order={order} amount={amount} editable={selling} onResolved={apply} />

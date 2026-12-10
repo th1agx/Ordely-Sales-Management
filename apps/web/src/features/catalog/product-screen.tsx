@@ -225,10 +225,16 @@ function figuresOf(
   }
   if (data?.stock) {
     const { surplus, toDeliver, pending } = data.stock;
+    // Só as partes que existem: com as três, a nota não cabia e saía cortada.
+    const parts = [
+      surplus ? `${surplus} de sobra` : null,
+      toDeliver ? `${toDeliver} para entregar` : null,
+      pending ? `${pending} a comprar` : null,
+    ].filter(Boolean);
     figures.push({
       label: 'Em mãos',
       value: surplus + toDeliver,
-      note: `${surplus} de sobra · ${toDeliver} para entregar${pending ? ` · ${pending} a comprar` : ''}`,
+      note: parts.length > 0 ? parts.join(' · ') : 'nada parado nem pedido',
     });
   }
   figures.push({

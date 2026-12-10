@@ -1009,8 +1009,9 @@ a {
   isolation: isolate;
 }
 
+/* Com números, tudo o que está na faixa fica no roxo (etapas, taxa do dólar) e lê os mesmos tokens. */
 .band > header,
-.band > .figures {
+.band:has(> .figures) > * {
   --bg: rgb(255 255 255 / 0.08);
   --surface: rgb(255 255 255 / 0.1);
   --surface-subtle: rgb(255 255 255 / 0.18);
@@ -1027,9 +1028,13 @@ a {
   --success: #8cebb8;
   --warning: #ffd486;
   --danger: #ffbab3;
+  color: var(--text);
+}
+
+.band > header,
+.band > .figures {
   position: relative;
   padding-bottom: 1.25rem;
-  color: var(--text);
 }
 
 .band > header::before {
@@ -1230,7 +1235,7 @@ a {
 
 @media print {
   .band > header,
-  .band > .figures {
+  .band:has(> .figures) > * {
     --text: #11151b;
     --text-muted: #5e687c;
     --border: #d8d5df;
