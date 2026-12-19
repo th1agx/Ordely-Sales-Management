@@ -1,13 +1,9 @@
 import Image from 'next/image';
 import styles from './login-workshop.module.css';
 
+/** O palco: uma luz roxa atrás do gato e outra, mais fraca, atrás da folha de vidro. */
 export function WorkshopBackdrop() {
-  return (
-    <div className={styles.backdrop} aria-hidden="true">
-      <div className={styles.wall} />
-      <div className={styles.wallGlow} />
-    </div>
-  );
+  return <div className={styles.backdrop} aria-hidden="true"></div>;
 }
 
 export function LoginWorkshop() {
@@ -19,7 +15,8 @@ export function LoginWorkshop() {
           alt=""
           width={1024}
           height={1024}
-          sizes="(min-width: 1024px) 52vw, 1px"
+          priority
+          sizes="(min-width: 1024px) 60vw, 100vw"
         />
         <svg viewBox="0 0 100 100" className={styles.effects}>
           <circle className={styles.tray} cx="51" cy="39" r="9" fill="#e9ff68" />

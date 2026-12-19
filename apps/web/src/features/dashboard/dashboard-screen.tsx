@@ -3,7 +3,7 @@
 import { type DashboardDto, type InsightsDto } from '@ordely/contracts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { HandCoins, PackageCheck, Plus, ReceiptText } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { PageHeader, Panel } from '@/components/page-header';
 import { buttonClass } from '@/components/ui/button';
@@ -215,15 +215,13 @@ function counts(data: DashboardDto): KeyFigure[] {
     </Link>
   );
   return [
-    { label: 'Pedidos do mês', icon: ReceiptText, value: link(data.periodOrders, '/pedidos') },
+    { label: 'Pedidos do mês', value: link(data.periodOrders, '/pedidos') },
     {
       label: plural(data.ordersReady, 'Pronto para entrega', 'Prontos para entrega'),
-      icon: PackageCheck,
       value: link(data.ordersReady, '/pedidos?filtro=prontos'),
     },
     {
       label: plural(data.ordersWithBalance, 'Pedido com saldo', 'Pedidos com saldo'),
-      icon: HandCoins,
       value: link(data.ordersWithBalance, '/pedidos?filtro=saldo'),
     },
   ];

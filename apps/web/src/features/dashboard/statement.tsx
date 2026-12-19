@@ -1,5 +1,4 @@
 import type { InsightsDto } from '@ordely/contracts';
-import { Banknote, ReceiptText, Tag, TrendingUp } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Figure } from '@/components/ui/figure';
 import type { KeyFigure } from '@/components/ui/key-figures';
@@ -49,7 +48,6 @@ export function monthFigures(trend: Month[], amount: (minor: string) => string):
     {
       label: 'Recebido',
       value: amount(current.receivedMinor),
-      icon: Banknote,
       note: note((month) => month.receivedMinor),
     },
     ...(current.realizedProfitMinor === null
@@ -58,15 +56,13 @@ export function monthFigures(trend: Month[], amount: (minor: string) => string):
           {
             label: 'Lucro realizado',
             value: amount(profit(current)),
-            icon: TrendingUp,
             note: note(profit),
           },
         ]),
-    { label: 'Ticket médio', value: amount(ticket(current)), icon: Tag, note: note(ticket) },
+    { label: 'Ticket médio', value: amount(ticket(current)), note: note(ticket) },
     {
       label: 'Pedidos',
       value: orders(current),
-      icon: ReceiptText,
       note: note(orders, (count) => count),
     },
   ];

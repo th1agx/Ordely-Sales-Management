@@ -8,9 +8,9 @@ import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { Field, Input } from '@/components/ui/field';
 import { auth, authErrorMessage } from './api';
 import { AuthShell, FormError } from './auth-shell';
+import { PasswordField } from './password-field';
 
 const schema = z.object({
   password: z
@@ -58,19 +58,14 @@ export function ResetPasswordForm() {
         className="flex flex-col gap-4"
         onSubmit={form.handleSubmit((values) => reset.mutate(values))}
       >
-        <Field
+        <PasswordField
           label="Nova senha"
-          required
-          error={error}
           hint={`Pelo menos ${PASSWORD_MIN_LENGTH} caracteres.`}
-        >
-          <Input
-            type="password"
-            autoComplete="new-password"
-            aria-invalid={Boolean(error)}
-            {...form.register('password')}
-          />
-        </Field>
+          error={error}
+          autoComplete="new-password"
+          aria-invalid={Boolean(error)}
+          {...form.register('password')}
+        />
         <FormError message={reset.error ? authErrorMessage(reset.error) : null} />
         <Button type="submit" variant="primary" disabled={reset.isPending}>
           {reset.isPending ? 'Salvando…' : 'Salvar nova senha'}

@@ -1,115 +1,134 @@
-.shell.shell {
-  background: #100e18;
-  --accent: #762bea;
-  --accent-hover: #6a25d4;
-  --text-muted: #c5bdce;
+.shell {
+  --sheet: clamp(440px, 41vw, 640px);
+
+  position: relative;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  overflow-x: clip;
+  background: var(--canvas);
 }
 
 .backdrop {
   position: fixed;
   inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(70vw 46vh at 50% 12%, #7a4bf0a6, transparent 72%),
+    radial-gradient(90vw 50vh at 90% 100%, #7048e64d, transparent 70%), var(--canvas);
+}
+
+/* No celular o gato aparece inteiro, e só a ponta do recibo passa por trás da folha. */
+.workshop {
+  --art: clamp(230px, 38dvh, 360px);
+
+  position: relative;
+  height: calc(var(--art) * 0.87);
   overflow: hidden;
   pointer-events: none;
-  background: #100e18;
-}
-
-.wall {
-  position: absolute;
-  inset: 0;
-  mask-image: radial-gradient(ellipse at 39% 52%, #000 10%, #000a 54%, transparent 91%);
-}
-
-.wall::before,
-.wall::after {
-  position: absolute;
-  inset: -4%;
-  background:
-    radial-gradient(circle at 15% 24%, #ff8fd37d 0 1px, transparent 2.5px),
-    radial-gradient(circle at 19% 67%, #b392ff70 0 1.4px, transparent 3px),
-    radial-gradient(circle at 27% 16%, #ddafff8c 0 1.2px, transparent 3px),
-    radial-gradient(circle at 36% 34%, #a687ff63 0 1.2px, transparent 2.5px),
-    radial-gradient(circle at 41% 74%, #ff8fd366 0 1.4px, transparent 3px),
-    radial-gradient(circle at 46% 55%, #e0afffa1 0 1.4px, transparent 3.2px),
-    radial-gradient(circle at 50% 22%, #f7adf07a 0 1.3px, transparent 2.8px),
-    radial-gradient(circle at 53% 86%, #cfa6ff73 0 1.1px, transparent 2.5px),
-    radial-gradient(circle at 59% 37%, #a687ff70 0 1px, transparent 2.3px),
-    radial-gradient(circle at 66% 68%, #d99dff66 0 1.4px, transparent 3px),
-    radial-gradient(circle at 81% 79%, #b392ff60 0 1.3px, transparent 2.7px);
-  animation: driftDust 14s ease-in-out infinite alternate;
-  content: '';
-}
-
-.wall::after {
-  background:
-    radial-gradient(circle at 22% 47%, #e1baff40 0 2px, transparent 7px),
-    radial-gradient(circle at 32% 72%, #ea71c74d 0 2px, transparent 8px),
-    radial-gradient(circle at 34% 30%, #b18bff50 0 1.5px, transparent 6px),
-    radial-gradient(circle at 44% 63%, #d9afff5c 0 2px, transparent 7px),
-    radial-gradient(circle at 52% 43%, #d49bff4f 0 1.7px, transparent 7px),
-    radial-gradient(circle at 60% 83%, #ba7cff42 0 2px, transparent 8px),
-    radial-gradient(circle at 73% 25%, #da9dff3f 0 2px, transparent 8px);
-  animation-duration: 21s;
-  animation-direction: alternate-reverse;
-}
-
-.wallGlow {
-  position: absolute;
-  inset: -12%;
-  background:
-    radial-gradient(ellipse at 16% 72%, #64208e60, transparent 49%),
-    radial-gradient(ellipse at 46% 34%, #59239d65, transparent 45%),
-    radial-gradient(ellipse at 34% 89%, #9a265b36, transparent 41%);
-  animation: wallGlow 16s ease-in-out infinite alternate;
-}
-
-.workshop {
-  display: none;
-  pointer-events: none;
-}
-
-@media (min-width: 1024px) {
-  .workshop {
-    position: sticky;
-    top: 0;
-    display: grid;
-    flex: 0 0 52%;
-    height: 100dvh;
-    min-width: 0;
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-    place-items: end center;
-    overflow: clip;
-    isolation: isolate;
-  }
-
-  .workshop::before {
-    position: absolute;
-    inset: 0;
-    content: '';
-    background:
-      linear-gradient(0deg, #100e181a, transparent 32%),
-      url('/auth-workshop-room.webp') 50% 86% / cover no-repeat;
-    mask-image: linear-gradient(90deg, #000e 56%, #000a 77%, transparent 100%);
-  }
-
-  .workshop::after {
-    position: absolute;
-    right: 4%;
-    bottom: 0;
-    left: 0;
-    height: 23%;
-    content: '';
-    background:
-      radial-gradient(ellipse at 50% 67%, #080510c2, transparent 64%),
-      radial-gradient(ellipse at 39% 83%, #9639dd46, transparent 68%);
-  }
 }
 
 .scene {
-  position: relative;
-  z-index: 1;
-  width: min(131%, 112dvh);
+  position: absolute;
+  top: calc(var(--art) * -0.06);
+  left: 50%;
+  width: var(--art);
   aspect-ratio: 1;
-  transform: translateY(6%);
+  translate: -50% 0;
+}
+
+/* A folha do formulário: vidro que desfoca o palco e a ilustração que passam por trás. */
+.shell > .sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: -18px;
+  padding: 24px 24px max(16px, env(safe-area-inset-bottom));
+  border-radius: 30px 30px 0 0;
+  background: linear-gradient(160deg, #5a42ad4d, #1d16369c 48%, #1a1433a8);
+  backdrop-filter: blur(30px) saturate(1.7);
+}
+
+/* Marca, formulário e links numa coluna só. */
+.sheet > * {
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+}
+
+/* Sem borda nem o fio de luz dos outros vidros: a folha se define só pela cor. */
+.shell > .sheet {
+  border: 0;
+}
+
+.shell > .sheet::after {
+  display: none;
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.content :global(.control) {
+  height: 48px;
+  border-radius: 14px;
+  background: #c8bcff12;
+  font-size: 16px;
+}
+
+.content form button[type='submit'] {
+  height: 48px;
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+/* No computador não há folha: o gato à esquerda e o formulário à direita, direto sobre o fundo. */
+@media (min-width: 1024px) {
+  .shell {
+    display: grid;
+    grid-template-columns: min(1200px, 100vw - 80px);
+    place-content: center;
+    padding-block: 24px;
+  }
+
+  .shell > .workshop,
+  .shell > .sheet {
+    grid-area: 1 / 1;
+  }
+
+  .backdrop {
+    background:
+      radial-gradient(52vw 78vh at 31% 50%, #7a4bf08c, #5a35c04d 45%, transparent 100%),
+      radial-gradient(60vw 60vh at 100% 100%, #7048e633, transparent 100%), var(--canvas);
+  }
+
+  .workshop {
+    z-index: 1;
+    width: 56%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .scene {
+    top: 50%;
+    left: 47%;
+    width: min(112%, 100dvh - 24px);
+    translate: -50% -50%;
+  }
+
+  .shell > .sheet {
+    min-height: min(680px, 100dvh - 48px);
+    margin-top: 0;
+    padding: 24px 24px 16px calc(56% + 40px);
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
 }
 
 .scene img {
@@ -156,7 +175,7 @@
   justify-items: center;
   grid-template-columns: minmax(0, 1fr);
   padding: 24px;
-  background: radial-gradient(ellipse at 43% 44%, #311341, transparent 39%), #100e18;
+  background: var(--canvas);
   color: #fff8ff;
   font-size: clamp(22px, 4vw, 30px);
   font-weight: 700;
@@ -196,24 +215,6 @@
 
 .loading[data-delivered='true'] .handoff {
   opacity: 1;
-}
-
-@keyframes driftDust {
-  from {
-    transform: translate(-12px, 10px);
-  }
-  to {
-    transform: translate(15px, -22px);
-  }
-}
-
-@keyframes wallGlow {
-  from {
-    transform: translate(-9%, 7%) scale(1.03);
-  }
-  to {
-    transform: translate(10%, -7%) scale(1.12);
-  }
 }
 
 @keyframes pulse {
@@ -314,9 +315,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wall::before,
-  .wall::after,
-  .wallGlow,
   .tray,
   .order,
   .receipt,

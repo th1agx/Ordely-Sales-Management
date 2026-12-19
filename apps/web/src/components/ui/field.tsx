@@ -24,9 +24,12 @@ export function Field({
   hint,
   error,
   required = false,
+  extra,
   children,
 }: {
   label: string;
+  /** Controles sobre o campo (mostrar a senha, um atalho no rótulo), fora do nome dele. */
+  extra?: ReactNode;
   /** Sem ele não dá para salvar: o rótulo ganha um asterisco (DESIGN §6). */
   required?: boolean;
   hint?: ReactNode;
@@ -64,10 +67,13 @@ export function Field({
   // duas vezes, no nome e na descrição.
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label className="flex min-w-0 flex-col gap-1.5">
-        <FieldLabel required={required}>{label}</FieldLabel>
-        {control}
-      </label>
+      <div className="relative">
+        <label className="flex min-w-0 flex-col gap-1.5">
+          <FieldLabel required={required}>{label}</FieldLabel>
+          {control}
+        </label>
+        {extra}
+      </div>
       {note}
     </div>
   );

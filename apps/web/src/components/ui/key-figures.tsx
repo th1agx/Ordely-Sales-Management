@@ -1,4 +1,3 @@
-import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Figure } from './figure';
 
@@ -6,7 +5,6 @@ export interface KeyFigure {
   label: ReactNode;
   value: ReactNode;
   note?: ReactNode;
-  icon?: LucideIcon;
   /** Só em telas largas: no celular, o cabeçalho precisa ser curto. */
   wide?: boolean;
 }
@@ -50,15 +48,12 @@ export function KeyFigures({ figures }: { figures: KeyFigure[] }) {
 export function FigureTiles({ figures }: { figures: KeyFigure[] }) {
   return (
     <dl className="grid flex-1 auto-rows-fr grid-cols-2 gap-4">
-      {figures.map(({ label, value, note, icon: Icon }, index) => (
+      {figures.map(({ label, value, note }, index) => (
         <div
           key={index}
           className="glass lift pane flex min-w-0 flex-col [&:last-child:nth-child(odd)]:col-span-2"
         >
-          <dt className="flex min-h-6 items-center justify-between gap-2 text-[13px]">
-            <span className="truncate">{label}</span>
-            {Icon ? <Icon size={16} aria-hidden className="shrink-0 text-text-muted" /> : null}
-          </dt>
+          <dt className="truncate text-[13px] leading-6">{label}</dt>
           <dd className="font-display mt-auto pt-2 whitespace-nowrap text-[20px] font-medium leading-8 md:text-[26px]">
             {typeof value === 'string' || typeof value === 'number' ? (
               <Figure text={String(value)} />

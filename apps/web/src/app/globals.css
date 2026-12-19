@@ -51,7 +51,6 @@
   /* A etiqueta do gráfico: o contrário do tema, para saltar do painel. */
   --tip: rgb(210 198 255 / 0.16);
   /* Menus, folhas e diálogos cobrem texto: o mesmo vidro, mais cheio. */
-  --wallet-veil: 200 182 255;
   --raised-dense: rgb(36 31 52 / 0.72);
   /* O fio de luz de 1 px na borda: forte onde a luz bate, quase nada no resto. */
   --edge: linear-gradient(
@@ -105,7 +104,6 @@
   --chart-5: #7f63c9;
   --chart-rest: #a3a3ad;
   --tip: rgb(255 255 255 / 0.42);
-  --wallet-veil: 255 255 255;
   --raised-dense: rgb(240 239 244 / 0.7);
   --edge: linear-gradient(
     135deg,
@@ -1064,18 +1062,6 @@ body::before {
     opacity 150ms;
 }
 
-/* Um cartão da pilha de quem mais deve. */
-.wallet-card {
-  /* O pé some aos poucos: por baixo do vidro do próximo cartão não se vê a borda deste. */
-  background: linear-gradient(
-    rgb(var(--wallet-veil) / var(--veil)) calc(100% - 18px),
-    rgb(var(--wallet-veil) / 0)
-  );
-  -webkit-backdrop-filter: blur(14px) saturate(1.5);
-  backdrop-filter: blur(14px) saturate(1.5);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
-}
-
 /* A etiqueta do gráfico. */
 .chart-tip {
   background: var(--tip);
@@ -1332,21 +1318,8 @@ body::before {
  * que leva a algum lugar se move; o que é só leitura clareia. Fora de camada, para valer sobre as
  * transições dos utilitários.
  */
-.wallet {
-  /* Os cartões se afastam sem passar do pé do painel. */
-  clip-path: inset(-16px -16px 0);
-}
-
-.wallet-card {
-  position: relative;
-  transition:
-    translate 220ms var(--ease-out),
-    filter 220ms ease;
-}
-
 .avatar,
 .lift,
-.lift dt svg,
 .nudge > svg,
 a > svg,
 button > svg,
@@ -1361,21 +1334,6 @@ button > svg,
 }
 
 @media (hover: hover) and (pointer: fine) {
-  /* Quem mais deve: a pilha se abre no cartão apontado. */
-  .wallet > li:hover > .wallet-card {
-    translate: 0 -6px;
-    filter: brightness(1.04);
-  }
-
-  .wallet > li:hover ~ li > .wallet-card {
-    translate: 0 6px;
-  }
-
-  .wallet > li:has(~ li:hover) > .wallet-card {
-    translate: 0 -3px;
-    filter: brightness(0.93);
-  }
-
   /* Listas: a foto ou as iniciais da linha crescem um pouco. */
   .row-list > li:hover .avatar,
   table.rows > tbody > tr:hover .avatar {
@@ -1386,11 +1344,6 @@ button > svg,
   .lift:hover {
     translate: 0 -3px;
     border-color: var(--border-strong);
-  }
-
-  .lift:hover dt svg {
-    color: var(--accent-text);
-    scale: 1.15;
   }
 
   .nudge:hover > svg {
@@ -1426,10 +1379,8 @@ button > svg,
 
 /* Com movimento reduzido, só as cores respondem. */
 @media (prefers-reduced-motion: reduce) {
-  .wallet-card,
   .avatar,
   .lift,
-  .lift dt svg,
   .nudge > svg,
   a > svg,
   button > svg {

@@ -1,13 +1,9 @@
 import type { DashboardDto, InsightsDto } from '@ordely/contracts';
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
 import { buttonClass } from '@/components/ui/button';
 import { Figure } from '@/components/ui/figure';
 import { formatShortDate } from '@/lib/format';
 import { ShareBar } from './charts';
-
-/** A força do véu de cada cartão da pilha, do fundo para a frente: cada vez mais claro. */
-const VEILS = [0.08, 0.12, 0.16, 0.21, 0.27];
 
 const AGES = {
   week: { label: 'Até 7 dias', color: 'var(--chart-2)' },
@@ -27,7 +23,7 @@ const parts = (aging: Aging) =>
 
 /**
  * O segundo painel de destaque: quanto falta receber, as ações, há quanto tempo está em aberto e
- * quem mais deve, numa pilha de cartões do maior saldo para o menor.
+ * quem mais deve.
  */
 export function Receivable({
   data,
@@ -92,35 +88,26 @@ export function Receivable({
   );
 }
 
-/** Do fundo da pilha para a frente: cada cartão cobre o pé do anterior, e todos ficam legíveis. */
+/** Do maior saldo para o menor; cada linha abre os pedidos em aberto do cliente. */
 function Debtors({ data, amount }: { data: DashboardDto; amount: (minor: string) => string }) {
   return (
-    <div className="mt-auto pt-4">
-      <h3 className="pb-2 text-[13px] font-medium">Quem mais deve</h3>
+    <div className="mt-auto pt-5">
+      <h3 className="pb-1 text-[13px] font-medium">Quem mais deve</h3>
       {data.debtors.length === 0 ? (
         <p className="pb-2 text-text-muted">Ninguém está devendo.</p>
       ) : (
-        <ul className="wallet -mb-3.5 md:-mb-4">
-          {data.debtors.map((debtor, i) => (
-            <li
-              key={debtor.customerId}
-              className={i > 0 ? '-mt-3' : ''}
-              style={{ paddingInline: (data.debtors.length - 1 - i) * 4 }}
-            >
+        <ul className="row-list">
+          {data.debtors.map((debtor) => (
+            <li key={debtor.customerId}>
               <Link
                 href={`/pedidos?cliente=${debtor.customerId}&filtro=saldo`}
-                className="wallet-card flex min-h-13 items-center justify-between gap-3 rounded-t-xl px-4 pt-1.5 pb-4"
-                style={
-                  {
-                    '--veil': VEILS[VEILS.length - data.debtors.length + i] ?? VEILS[0],
-                  } as CSSProperties
-                }
+                className="flex min-h-12 items-center justify-between gap-3 py-1.5 hover:text-accent-text"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-[13px] font-semibold">
                     {debtor.customerName}
                   </span>
-                  <span className="block text-[11.5px]">
+                  <span className="block text-xs text-text-muted">
                     desde {formatShortDate(new Date(`${debtor.since}T12:00:00Z`))}
                   </span>
                 </span>

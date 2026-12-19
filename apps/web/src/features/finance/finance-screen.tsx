@@ -2,7 +2,6 @@
 
 import { type FinanceDto } from '@ordely/contracts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowDownLeft, ArrowUpRight, HandCoins, Scale } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { PageHeader, Panel } from '@/components/page-header';
@@ -106,10 +105,10 @@ function Totals({ data }: { data: FinanceDto }) {
   return (
     <KeyFigures
       figures={[
-        { label: 'A receber', icon: HandCoins, value: amount(data.receivableMinor) },
-        { label: 'Entradas no mês', icon: ArrowDownLeft, value: amount(data.inflowMinor) },
-        { label: 'Saídas no mês', icon: ArrowUpRight, value: amount(data.outflowMinor) },
-        { label: 'Entradas menos saídas', icon: Scale, value: amount(data.netMinor) },
+        { label: 'A receber', value: amount(data.receivableMinor) },
+        { label: 'Entradas no mês', value: amount(data.inflowMinor) },
+        { label: 'Saídas no mês', value: amount(data.outflowMinor) },
+        { label: 'Entradas menos saídas', value: amount(data.netMinor) },
       ]}
     />
   );

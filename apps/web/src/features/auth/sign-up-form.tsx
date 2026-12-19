@@ -13,6 +13,7 @@ import { safePath, withReturn } from '@/lib/safe-path';
 import { auth, authErrorMessage } from './api';
 import { AuthShell, FormError } from './auth-shell';
 import { GoogleButton } from './google-button';
+import { PasswordField } from './password-field';
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Informe seu nome.').max(80, 'Use no máximo 80 caracteres.'),
@@ -72,30 +73,25 @@ export function SignUpForm() {
             {...form.register('email')}
           />
         </Field>
-        <Field
+        <PasswordField
           label="Senha"
-          required
-          error={errors.password?.message}
           hint={`Pelo menos ${PASSWORD_MIN_LENGTH} caracteres.`}
-        >
-          <Input
-            type="password"
-            autoComplete="new-password"
-            aria-invalid={Boolean(errors.password)}
-            {...form.register('password')}
-          />
-        </Field>
+          error={errors.password?.message}
+          autoComplete="new-password"
+          aria-invalid={Boolean(errors.password)}
+          {...form.register('password')}
+        />
         <FormError message={signUp.error ? authErrorMessage(signUp.error) : null} />
         <Button type="submit" variant="primary" disabled={signUp.isPending}>
           {signUp.isPending ? 'Criando…' : 'Criar conta'}
         </Button>
       </form>
       <GoogleButton callbackURL={destination} />
-      <p className="text-[13px] text-text-muted">
+      <p className="text-center text-[14px] text-text-muted">
         Já tem conta?{' '}
         <Link
           href={withReturn('/entrar', destination)}
-          className="inline-block py-2 font-semibold text-accent-text"
+          className="inline-block py-2 font-semibold text-accent-text hover:text-text"
         >
           Entrar
         </Link>

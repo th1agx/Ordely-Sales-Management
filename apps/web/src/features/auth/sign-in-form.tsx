@@ -14,6 +14,7 @@ import { auth, authErrorMessage, needsSecondFactor } from './api';
 import { AuthShell, FormError } from './auth-shell';
 import { GoogleButton } from './google-button';
 import { LoginDelivery } from './login-workshop';
+import { PasswordField } from './password-field';
 
 const schema = z.object({
   email: z.string().trim().pipe(z.email('Informe um e-mail válido.')),
@@ -139,27 +140,32 @@ export function SignInForm() {
               {...form.register('email')}
             />
           </Field>
-          <Field label="Senha" required error={errors.password?.message}>
-            <Input
-              type="password"
-              autoComplete="current-password"
-              aria-invalid={Boolean(errors.password)}
-              {...form.register('password')}
-            />
-          </Field>
+          <PasswordField
+            label="Senha"
+            error={errors.password?.message}
+            autoComplete="current-password"
+            aria-invalid={Boolean(errors.password)}
+            aside={
+              <Link
+                href="/esqueci-senha"
+                className="inline-block py-2 text-[13px] font-medium text-accent-text hover:text-text"
+              >
+                Esqueci a senha
+              </Link>
+            }
+            {...form.register('password')}
+          />
           <FormError message={signIn.error ? authErrorMessage(signIn.error) : null} />
           <Button ref={submitButton} type="submit" variant="primary" disabled={busy}>
             {signIn.isPending ? 'Entrando…' : 'Entrar'}
           </Button>
         </form>
         <GoogleButton callbackURL={destination} onPendingChange={setGooglePending} />
-        <p className="flex flex-wrap justify-between gap-2 text-[13px]">
-          <Link href="/esqueci-senha" className="py-2 font-semibold text-accent-text">
-            Esqueci a senha
-          </Link>
+        <p className="text-center text-[14px] text-text-muted">
+          Ainda não tem conta?{' '}
           <Link
             href={withReturn('/criar-conta', destination)}
-            className="py-2 font-semibold text-accent-text"
+            className="inline-block py-2 font-semibold text-accent-text hover:text-text"
           >
             Criar conta
           </Link>
