@@ -1,18 +1,18 @@
 import type { DashboardDto, InsightsDto } from '@ordely/contracts';
 import Link from 'next/link';
-import { Panel } from '@/components/page-header';
-import { Initials } from '@/components/ui/initials';
-import type { KeyFigure } from '@/components/ui/key-figures';
+import type { CSSProperties } from 'react';
+import { buttonClass } from '@/components/ui/button';
+import { Figure } from '@/components/ui/figure';
 import { formatShortDate } from '@/lib/format';
 import { ShareBar } from './charts';
 
-const daysSince = (date: string) =>
-  (Date.now() - new Date(`${date}T12:00:00Z`).getTime()) / 86_400_000;
+/** A força do véu de cada cartão da pilha, do fundo para a frente: cada vez mais claro. */
+const VEILS = [0.08, 0.12, 0.16, 0.21, 0.27];
 
 const AGES = {
   week: { label: 'Até 7 dias', color: 'var(--chart-2)' },
-  month: { label: '8 a 30 dias', color: 'var(--chart-4)' },
-  older: { label: 'Mais de 30 dias', color: 'var(--chart-3)' },
+  month: { label: '8 a 30 dias', color: 'var(--chart-1)' },
+  older: { label: 'Mais de 30 dias', color: 'var(--chart-4)' },
 } as const;
 
 type Aging = InsightsDto['aging'];
@@ -25,41 +25,9 @@ const share = (aging: Aging, minor: string) => {
 const parts = (aging: Aging) =>
   aging.map((age) => ({ value: Number(age.balanceMinor), color: AGES[age.range].color }));
 
-/** A receber, junto dos números do mês: o total e a barra por idade. */
-export function receivableFigure(
-  data: DashboardDto,
-  aging: Aging | undefined,
-  amount: (minor: string) => string,
-): KeyFigure[] {
-  if (data.receivableMinor === null) return [];
-  const older = aging?.find((age) => age.range === 'older');
-  return [
-    {
-      label: 'A receber',
-      value: amount(data.receivableMinor),
-      note:
-        aging && older && older.balanceMinor !== '0' ? (
-          <>
-            <span className="text-warning">{share(aging, older.balanceMinor)}%</span> há mais de 30
-            dias
-          </>
-        ) : data.ordersWithBalance === 1 ? (
-          '1 pedido com saldo'
-        ) : (
-          `${data.ordersWithBalance} pedidos com saldo`
-        ),
-      // Com uma idade só, a barra sai inteira de uma cor e não conta nada: fica a nota.
-      chart:
-        aging && aging.filter((age) => age.balanceMinor !== '0').length > 1 ? (
-          <ShareBar parts={parts(aging)} />
-        ) : null,
-    },
-  ];
-}
-
 /**
- * Quanto falta receber e há quanto tempo: a barra repartida por idade e uma linha por parte, com
- * os pedidos, o valor e a parte do total. Âmbar só no saldo com mais de 30 dias (DESIGN §2).
+ * O segundo painel de destaque: quanto falta receber, as ações, há quanto tempo está em aberto e
+ * quem mais deve, numa pilha de cartões do maior saldo para o menor.
  */
 export function Receivable({
   data,
@@ -72,17 +40,30 @@ export function Receivable({
 }) {
   if (data.receivableMinor === null) return null;
   return (
-    <Panel
-      plain
-      title="A receber"
-      action={<span className="text-[12px] text-text-muted">por tempo em aberto</span>}
-    >
+    <section aria-label="A receber" className="glass pane hero flex min-w-0 flex-col">
+      <h2 className="text-[14px] font-medium">A receber</h2>
+      <p className="font-display text-[34px] font-medium leading-11 md:text-[40px] md:leading-12">
+        <Figure text={amount(data.receivableMinor)} />
+      </p>
+      <p className="mt-0.5 text-[13px] text-text-muted">
+        {data.ordersWithBalance === 1
+          ? '1 pedido com saldo'
+          : `${data.ordersWithBalance} pedidos com saldo`}
+      </p>
+      <div className="mt-4 flex gap-2 *:flex-1">
+        <Link href="/pedidos?filtro=saldo" className={buttonClass('primary')}>
+          Receber
+        </Link>
+        <Link href="/financeiro" className={buttonClass('secondary')}>
+          Ver financeiro
+        </Link>
+      </div>
       {aging ? (
-        <>
+        <div className="mt-4">
           <ShareBar parts={parts(aging)} />
-          <ul aria-label="A receber por idade" className="mt-3 flex flex-col gap-2">
+          <ul aria-label="A receber por idade" className="mt-2.5 flex flex-col gap-1.5">
             {aging.map((age) => (
-              <li key={age.range} className="flex items-center gap-2.5 text-[13px]">
+              <li key={age.range} className="flex items-center gap-2 text-[12.5px]">
                 <span
                   aria-hidden
                   className="size-2.5 shrink-0 rounded-[2px]"
@@ -95,54 +76,55 @@ export function Receivable({
                     · {age.orders === 1 ? '1 pedido' : `${age.orders} pedidos`}
                   </span>
                 </span>
-                <span
-                  className={`whitespace-nowrap font-mono font-semibold ${age.range === 'older' && age.balanceMinor !== '0' ? 'text-warning' : ''}`}
-                >
+                <span className="whitespace-nowrap font-mono font-semibold">
                   {amount(age.balanceMinor)}
                 </span>
-                <span className="w-10 text-right font-mono text-text-muted">
+                <span className="w-9 text-right font-mono text-text-muted">
                   {share(aging, age.balanceMinor)}%
                 </span>
               </li>
             ))}
           </ul>
-        </>
+        </div>
       ) : null}
-    </Panel>
+      <Debtors data={data} amount={amount} />
+    </section>
   );
 }
 
-/** Os clientes que mais devem, do maior saldo para o menor. */
-export function Debtors({
-  data,
-  amount,
-}: {
-  data: DashboardDto;
-  amount: (minor: string) => string;
-}) {
-  if (data.receivableMinor === null) return null;
+/** Do fundo da pilha para a frente: cada cartão cobre o pé do anterior, e todos ficam legíveis. */
+function Debtors({ data, amount }: { data: DashboardDto; amount: (minor: string) => string }) {
   return (
-    <Panel plain title="Quem mais deve">
+    <div className="mt-auto pt-4">
+      <h3 className="pb-2 text-[13px] font-medium">Quem mais deve</h3>
       {data.debtors.length === 0 ? (
-        <p className="py-3 text-text-muted">Ninguém está devendo.</p>
+        <p className="pb-2 text-text-muted">Ninguém está devendo.</p>
       ) : (
-        <ul className="row-list">
-          {data.debtors.map((debtor) => (
-            <li key={debtor.customerId}>
+        <ul className="wallet -mb-3.5 md:-mb-4">
+          {data.debtors.map((debtor, i) => (
+            <li
+              key={debtor.customerId}
+              className={i > 0 ? '-mt-3' : ''}
+              style={{ paddingInline: (data.debtors.length - 1 - i) * 4 }}
+            >
               <Link
                 href={`/pedidos?cliente=${debtor.customerId}&filtro=saldo`}
-                className="flex min-h-16 items-center gap-3 py-2 hover:text-accent-text"
+                className="wallet-card flex min-h-13 items-center justify-between gap-3 rounded-t-xl px-4 pt-1.5 pb-4"
+                style={
+                  {
+                    '--veil': VEILS[VEILS.length - data.debtors.length + i] ?? VEILS[0],
+                  } as CSSProperties
+                }
               >
-                <Initials name={debtor.customerName} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">{debtor.customerName}</span>
-                  <span
-                    className={`block text-xs ${daysSince(debtor.since) > 30 ? 'text-warning' : 'text-text-muted'}`}
-                  >
+                <span className="min-w-0">
+                  <span className="block truncate text-[13px] font-semibold">
+                    {debtor.customerName}
+                  </span>
+                  <span className="block text-[11.5px]">
                     desde {formatShortDate(new Date(`${debtor.since}T12:00:00Z`))}
                   </span>
                 </span>
-                <span className="whitespace-nowrap font-semibold">
+                <span className="whitespace-nowrap text-[14px] font-semibold">
                   {amount(debtor.balanceMinor)}
                 </span>
               </Link>
@@ -150,6 +132,6 @@ export function Debtors({
           ))}
         </ul>
       )}
-    </Panel>
+    </div>
   );
 }

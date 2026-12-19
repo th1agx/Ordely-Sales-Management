@@ -44,37 +44,34 @@ function useAccount() {
   return { ...useSession(), change, signOut };
 }
 
-/** No menu lateral: um botão que abre a troca de loja e a saída. */
+/** No topo: um botão que abre a troca de loja e a saída. */
 export function AccountButton() {
   const { me, organization, change, signOut } = useAccount();
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger className="flex w-full items-center gap-2.5 rounded-md px-1.5 py-1.5 text-left hover:bg-surface data-[state=open]:bg-surface">
+      <DropdownMenu.Trigger className="flex h-[42px] items-center gap-2 rounded-full p-1 text-left hover:bg-surface data-[state=open]:bg-surface xl:pr-3">
         <StoreLogo
           organization={organization}
-          className="h-8 w-8 shrink-0"
+          className="h-8 w-8 shrink-0 overflow-hidden rounded-full"
           fallback={
             <span
               aria-hidden
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-surface-subtle text-[12px] font-bold text-text"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-subtle text-[12px] font-bold text-text"
             >
               {initials(organization.name)}
             </span>
           }
         />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13.5px] font-semibold">{organization.name}</span>
-          <span className="block truncate text-[12px] text-text-muted">
-            {me.user.name}
-            <span className="sr-only">: conta e loja</span>
-          </span>
+        <span className="max-w-36 truncate text-[13px] font-medium max-xl:sr-only">
+          {organization.name}
         </span>
-        <ChevronsUpDown size={15} aria-hidden className="shrink-0 text-text-muted" />
+        <span className="sr-only">{me.user.name}: conta e loja</span>
+        <ChevronsUpDown size={14} aria-hidden className="shrink-0 text-text-muted max-xl:hidden" />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
-          side="top"
-          align="start"
+          side="bottom"
+          align="end"
           sideOffset={8}
           collisionPadding={12}
           className="menu z-50 w-64 p-1.5"

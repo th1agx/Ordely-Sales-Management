@@ -137,7 +137,7 @@ function NewKey({
       }
     >
       <form id="new-api-key" noValidate className="flex flex-col gap-4" onSubmit={submit}>
-        <Field label="Nome" hint="Para reconhecer de onde ela vem, como “Loja virtual”.">
+        <Field label="Nome" required hint="Para reconhecer de onde ela vem, como “Loja virtual”.">
           <Input
             maxLength={60}
             autoComplete="off"

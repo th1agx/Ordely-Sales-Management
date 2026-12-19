@@ -174,6 +174,7 @@ function Create({ order, provider }: { order: OrderDto; provider: PaymentProvide
           </div>
           <Field
             label="Valor do sinal"
+            required
             hint={`De ${amount(MIN_LINK_AMOUNT_MINOR)} até ${amount(balance)}.`}
           >
             <MoneyInput
@@ -188,6 +189,7 @@ function Create({ order, provider }: { order: OrderDto; provider: PaymentProvide
       {ton ? (
         <Field
           label="Link do Ton"
+          required
           hint={`Crie no app do Ton um link de ${amount(value)} e cole aqui.`}
         >
           <Input

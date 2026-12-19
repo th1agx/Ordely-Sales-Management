@@ -35,7 +35,7 @@ export default function ForgotPasswordPage() {
           className="flex flex-col gap-4"
           onSubmit={form.handleSubmit((values) => request.mutate(values))}
         >
-          <Field label="E-mail" error={error}>
+          <Field required label="E-mail" error={error}>
             <Input
               type="email"
               autoComplete="email"

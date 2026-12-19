@@ -8,6 +8,8 @@ const SIZES = {
   md: 'h-11 w-11 rounded-lg text-[15px]',
   lg: 'h-16 w-16 rounded-lg text-[20px]',
   xl: 'h-28 w-28 rounded-xl text-[32px]',
+  /** Ocupa a largura do cartão. */
+  cover: 'aspect-[16/10] w-full rounded-md text-[44px]',
 } as const;
 
 type Size = keyof typeof SIZES;
@@ -25,7 +27,7 @@ export function ProductPhoto({
   size?: Size;
   className?: string;
 }) {
-  const box = `${SIZES[size]} shrink-0 overflow-hidden ${className}`;
+  const box = `${size === 'cover' ? '' : 'avatar'} ${SIZES[size]} shrink-0 overflow-hidden ${className}`;
   if (product.photoVersion) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -69,7 +71,7 @@ export function PhotoStack({
           key={`${product.productId}-${index}`}
           product={product}
           size={size}
-          className={`ring-2 ring-bg ${index > 0 ? (size === 'sm' ? '-ml-3' : '-ml-6') : ''}`}
+          className={`${shown.length > 1 ? 'ring-2 ring-canvas' : ''} ${index > 0 ? (size === 'sm' ? '-ml-3' : '-ml-6') : ''}`}
         />
       ))}
     </span>

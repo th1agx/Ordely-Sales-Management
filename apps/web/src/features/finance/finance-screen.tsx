@@ -1,11 +1,13 @@
 'use client';
 
-import { type FinanceDto, financeSchema } from '@ordely/contracts';
+import { type FinanceDto } from '@ordely/contracts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { ArrowDownLeft, ArrowUpRight, HandCoins, Scale } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { PageHeader, Panel } from '@/components/page-header';
 import { Button, buttonClass } from '@/components/ui/button';
+import { TabPanel } from '@/components/ui/tab-panel';
 import { Initials } from '@/components/ui/initials';
 import { KeyFigures } from '@/components/ui/key-figures';
 import { FilterTabs } from '@/components/ui/filter-tabs';
@@ -16,10 +18,10 @@ import { currentMonth, monthName, recentMonths } from '@/features/dashboard/mont
 import { amountIn } from '@/features/orders/labels';
 import { useSession } from '@/features/session/session-gate';
 import { QueryState } from '@/features/settings/section';
-import { api } from '@/lib/api';
 import { downloadCsv } from '@/lib/csv';
 import { formatShortDate } from '@/lib/format';
 import { messages } from '@/messages/pt-BR';
+import { financeOf } from './queries';
 import { movementsCsv, receivablesCsv } from './csv';
 import { ENTRY_LABELS, FILTERS, type FinanceFilter, entryDetail } from './labels';
 
@@ -31,17 +33,15 @@ const RECEIVABLES_PAGE = 8;
 export function FinanceScreen() {
   const [month, setMonth] = useState(() => currentMonth());
   const finance = useQuery({
-    // Começa por "purchasing" para ser relido quando compras e pedidos mudam.
-    queryKey: ['purchasing', 'finance', month],
-    queryFn: () => api.get(`/finance?month=${month}`, financeSchema),
+    ...financeOf(month),
     placeholderData: keepPreviousData,
-    staleTime: 0,
   });
 
   return (
     <>
       <PageHeader
         title={messages.nav.finance}
+        fullActions
         actions={
           <>
             <Link href="/compras/despesas" className={buttonClass()}>
@@ -49,11 +49,14 @@ export function FinanceScreen() {
             </Link>
             <Select
               label="Mês do financeiro"
-              className="w-52!"
+              className="w-52! rounded-full!"
               value={month}
               options={recentMonths(MONTHS).map((value) => ({ value, label: monthName(value) }))}
               onChange={setMonth}
             />
+            {finance.data && finance.data.entries.length > 0 ? (
+              <ExportMonth data={finance.data} />
+            ) : null}
           </>
         }
       >
@@ -73,15 +76,40 @@ export function FinanceScreen() {
   );
 }
 
+/** Baixa os movimentos do mês; ao apontar ou focar, o botão diz de que mês se trata. */
+function ExportMonth({ data }: { data: FinanceDto }) {
+  const base = useSession().organization.baseCurrency;
+  return (
+    <Button
+      variant="primary"
+      className="group"
+      onClick={() => downloadCsv(`movimentos ${data.month}`, movementsCsv(data, base))}
+    >
+      {/* Os dois textos ocupam o mesmo lugar: a largura não muda na troca. */}
+      <span className="grid *:col-start-1 *:row-start-1 *:transition-opacity">
+        <span className="group-hover:opacity-0 group-focus-visible:opacity-0">
+          Exportar movimentos
+        </span>
+        <span
+          aria-hidden
+          className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+        >
+          Exportar {monthName(data.month).split(' ')[0]}
+        </span>
+      </span>
+    </Button>
+  );
+}
+
 function Totals({ data }: { data: FinanceDto }) {
   const amount = amountIn(useSession().organization.baseCurrency);
   return (
     <KeyFigures
       figures={[
-        { label: 'A receber', value: amount(data.receivableMinor) },
-        { label: 'Entradas no mês', value: amount(data.inflowMinor) },
-        { label: 'Saídas no mês', value: amount(data.outflowMinor) },
-        { label: 'Entradas menos saídas', value: amount(data.netMinor) },
+        { label: 'A receber', icon: HandCoins, value: amount(data.receivableMinor) },
+        { label: 'Entradas no mês', icon: ArrowDownLeft, value: amount(data.inflowMinor) },
+        { label: 'Saídas no mês', icon: ArrowUpRight, value: amount(data.outflowMinor) },
+        { label: 'Entradas menos saídas', icon: Scale, value: amount(data.netMinor) },
       ]}
     />
   );
@@ -94,15 +122,15 @@ function Finance({ data }: { data: FinanceDto }) {
 
   return (
     <>
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="order-2 min-w-0 xl:order-1 xl:row-span-2">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px] xl:grid-rows-[auto_1fr]">
+        <div className="order-2 min-w-0 xl:order-1">
           <Movements data={data} base={base} />
         </div>
-        <div className="order-1 min-w-0 xl:order-2">
+        <div className="order-1 min-w-0 xl:order-2 xl:row-span-2">
           <Receivables data={data} base={base} />
         </div>
         <div className="order-3 min-w-0">
-          <Panel plain title="No mês" label="Composição do mês">
+          <Panel title="No mês" label="Composição do mês">
             <dl className="divide-y divide-border">
               {(
                 [
@@ -135,20 +163,7 @@ function Movements({ data, base }: { data: FinanceDto; base: string }) {
   const { visible, pagination } = useClientPages(entries, MOVEMENTS_PAGE, filter);
 
   return (
-    <Panel
-      plain
-      title="Movimentos do mês"
-      action={
-        data.entries.length > 0 ? (
-          <Button
-            size="sm"
-            onClick={() => downloadCsv(`movimentos ${data.month}`, movementsCsv(data, base))}
-          >
-            Exportar movimentos
-          </Button>
-        ) : null
-      }
-    >
+    <Panel title="Movimentos do mês">
       {data.entries.length === 0 ? (
         <p className="py-4 text-text-muted">Nenhum dinheiro entrou ou saiu neste mês.</p>
       ) : (
@@ -169,55 +184,59 @@ function Movements({ data, base }: { data: FinanceDto; base: string }) {
               count: data.entries.filter(FILTERS[value]).length,
             }))}
           />
-          <ul aria-label="Movimentos" className="row-list mt-3">
-            {visible.map((entry) => {
-              const content = (
-                <>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{entry.title}</span>
-                    <span className="block truncate text-xs text-text-muted">
-                      {formatShortDate(new Date(`${entry.date}T12:00:00Z`))} ·{' '}
-                      {ENTRY_LABELS[entry.kind]} · {entryDetail(entry)}
-                    </span>
-                    {entry.transactionId ? (
-                      <span className="block truncate font-mono text-xs text-text-muted">
-                        Transação {entry.transactionId}
+          <TabPanel index={['all', 'in', 'out'].indexOf(filter)}>
+            <ul aria-label="Movimentos" className="row-list mt-3">
+              {visible.map((entry) => {
+                const content = (
+                  <>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{entry.title}</span>
+                      <span className="block truncate text-xs text-text-muted">
+                        {formatShortDate(new Date(`${entry.date}T12:00:00Z`))} ·{' '}
+                        {ENTRY_LABELS[entry.kind]} · {entryDetail(entry)}
                       </span>
-                    ) : null}
-                  </span>
-                  <span className="shrink-0 text-right font-mono text-[13px]">
-                    <span className={entry.amountMinor.startsWith('-') ? '' : 'text-success'}>
-                      {entry.amountMinor.startsWith('-') ? '' : '+'}
-                      {amount(entry.amountMinor)}
+                      {entry.transactionId ? (
+                        <span className="block truncate font-mono text-xs text-text-muted">
+                          Transação {entry.transactionId}
+                        </span>
+                      ) : null}
                     </span>
-                    {entry.foreign ? (
-                      <span className="block text-xs text-text-muted">
-                        {amountIn(entry.foreign.currency)(entry.foreign.amountMinor)}
+                    <span className="shrink-0 text-right font-mono text-[13px]">
+                      <span className={entry.amountMinor.startsWith('-') ? '' : 'text-success'}>
+                        {entry.amountMinor.startsWith('-') ? '' : '+'}
+                        {amount(entry.amountMinor)}
                       </span>
-                    ) : null}
-                  </span>
-                </>
-              );
-              const href = entry.orderId
-                ? `/pedidos/${entry.orderNumber}`
-                : entry.cycleId
-                  ? `/compras/${entry.cycleId}`
-                  : null;
-              const row = 'flex min-h-14 items-center gap-3 py-2';
-              return (
-                <li key={entry.id}>
-                  {href ? (
-                    <Link href={href} className={`${row} hover:bg-surface-subtle`}>
-                      {content}
-                    </Link>
-                  ) : (
-                    <div className={row}>{content}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          {entries.length === 0 ? <p className="py-4 text-text-muted">Nada neste filtro.</p> : null}
+                      {entry.foreign ? (
+                        <span className="block text-xs text-text-muted">
+                          {amountIn(entry.foreign.currency)(entry.foreign.amountMinor)}
+                        </span>
+                      ) : null}
+                    </span>
+                  </>
+                );
+                const href = entry.orderId
+                  ? `/pedidos/${entry.orderNumber}`
+                  : entry.cycleId
+                    ? `/compras/${entry.cycleId}`
+                    : null;
+                const row = 'flex min-h-14 items-center gap-3 py-2';
+                return (
+                  <li key={entry.id}>
+                    {href ? (
+                      <Link href={href} className={row}>
+                        {content}
+                      </Link>
+                    ) : (
+                      <div className={row}>{content}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            {entries.length === 0 ? (
+              <p className="py-4 text-text-muted">Nada neste filtro.</p>
+            ) : null}
+          </TabPanel>
           <Pagination label="movimentos" {...pagination} />
         </>
       )}
@@ -231,7 +250,6 @@ function Receivables({ data, base }: { data: FinanceDto; base: string }) {
 
   return (
     <Panel
-      plain
       title="A receber por cliente"
       action={
         data.receivables.length > 0 ? (

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { CheckRow } from '@/components/ui/checkbox';
 import { DateField } from '@/components/ui/date-field';
 import { Disclosure } from '@/components/ui/disclosure';
-import { Field, Input } from '@/components/ui/field';
+import { Field, Input, RequiredNote } from '@/components/ui/field';
 import { PageSkeleton } from '@/components/ui/loading';
 import { useToast } from '@/components/ui/toast';
 import { FormError } from '@/features/auth/auth-shell';
@@ -91,11 +91,12 @@ function NewCycleForm({ proposal }: { proposal: ProposalDto }) {
         description={`${units} ${units === 1 ? 'unidade' : 'unidades'} a comprar`}
       />
       <div className="flex flex-col gap-4">
+        <RequiredNote />
         <div className="grid grid-cols-[1fr_170px] gap-3">
-          <Field label="Nome da lista">
+          <Field label="Nome da lista" required>
             <Input maxLength={80} value={name} onChange={(event) => setName(event.target.value)} />
           </Field>
-          <DateField label="Data" value={date} onChange={setDate} />
+          <DateField label="Data" required value={date} onChange={setDate} />
         </div>
 
         {proposal.orders.length === 0 ? (

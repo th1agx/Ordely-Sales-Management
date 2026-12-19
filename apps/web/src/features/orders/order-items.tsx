@@ -44,7 +44,7 @@ export function OrderItems({
   const showCost = costs?.applies === true;
 
   return (
-    <Panel plain title="Itens">
+    <Panel title="Itens">
       <table className="rows w-full text-right text-[13px]">
         <caption className="sr-only">Itens do pedido</caption>
         <thead>

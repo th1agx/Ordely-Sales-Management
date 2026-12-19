@@ -73,7 +73,7 @@ export function TwoFactorSection({ enabled }: { enabled: boolean }) {
   }
 
   const passwordField = (
-    <Field label="Sua senha">
+    <Field label="Sua senha" required>
       <Input
         type="password"
         autoComplete="current-password"
@@ -103,7 +103,7 @@ export function TwoFactorSection({ enabled }: { enabled: boolean }) {
               ou outro), leia o QR code ou digite a chave. Depois informe o código que aparecer.
             </p>
             <SetupKey uri={setup.totpURI} />
-            <Field label="Código do aplicativo">
+            <Field label="Código do aplicativo" required>
               <Input
                 autoComplete="one-time-code"
                 inputMode="numeric"

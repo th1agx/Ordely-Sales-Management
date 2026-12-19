@@ -30,7 +30,7 @@ export function RecordList<Row extends { id: string }>({
 }) {
   return (
     <div>
-      <ul aria-label={label} className="row-list cards md:hidden">
+      <ul aria-label={label} className="glass row-list cards md:hidden">
         {rows.map((row) => {
           const { title, value, meta, visual } = summary(row);
           return (
@@ -38,7 +38,7 @@ export function RecordList<Row extends { id: string }>({
               <button
                 type="button"
                 onClick={() => onOpen(row)}
-                className="flex min-h-18 w-full items-center gap-3 px-2 py-3 text-left transition-colors hover:bg-surface-subtle active:bg-surface-subtle"
+                className="flex min-h-18 w-full items-center gap-3 px-2 py-3 text-left"
               >
                 {visual}
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -53,7 +53,7 @@ export function RecordList<Row extends { id: string }>({
           );
         })}
       </ul>
-      <table className="rows cards hidden w-full table-fixed text-left md:table">
+      <table className="glass rows cards hidden w-full table-fixed text-left md:table">
         <caption className="sr-only">{label}</caption>
         {/* O nome de cada número vai embaixo dele: o cabeçalho fica para o leitor de tela. */}
         <thead className="sr-only">
@@ -73,11 +73,7 @@ export function RecordList<Row extends { id: string }>({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr
-              key={row.id}
-              onClick={() => onOpen(row)}
-              className="cursor-pointer transition-colors hover:bg-surface-subtle focus-within:bg-surface-subtle"
-            >
+            <tr key={row.id} onClick={() => onOpen(row)} className="cursor-pointer">
               {columns.map((column, index) => (
                 <td
                   key={column.header}
@@ -129,7 +125,7 @@ export function ListSkeleton() {
     <div
       role="status"
       aria-label="Carregando"
-      className="skeleton divide-y divide-border border-y border-border"
+      className="glass pane skeleton divide-y divide-border"
     >
       {[60, 45, 70, 50, 65].map((width) => (
         <div key={width} className="flex h-16 items-center gap-4 md:h-12">

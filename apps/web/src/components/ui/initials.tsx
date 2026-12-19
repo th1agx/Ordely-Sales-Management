@@ -1,5 +1,5 @@
-// Cores com contraste suficiente para a letra branca.
-const COLORS = ['#6d4fd0', '#0a7268', '#8f5a17', '#2a63bd', '#b03a6f', '#545d6b'];
+// Tons de roxo com contraste suficiente para a letra branca.
+const COLORS = ['#6a3fe0', '#5531b8', '#7a52d6', '#4a2a9c', '#8450d6', '#5d4a86'];
 
 /** As iniciais de uma pessoa, sempre na mesma cor para o mesmo nome. */
 export function Initials({ name }: { name: string }) {
@@ -13,7 +13,7 @@ export function Initials({ name }: { name: string }) {
   return (
     <span
       aria-hidden
-      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[14px] font-bold text-white"
+      className="avatar inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[14px] font-bold text-white"
       style={{ backgroundColor: color }}
     >
       {letters}

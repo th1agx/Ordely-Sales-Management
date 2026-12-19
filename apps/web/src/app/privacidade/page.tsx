@@ -87,10 +87,7 @@ export default function Page() {
       </LegalSection>
 
       <LegalSection title="Cookies">
-        <p>
-          Apenas o necessário para manter o acesso e, se você trocar o tema, guardar essa escolha.
-          Sem rastreadores de publicidade.
-        </p>
+        <p>Apenas o necessário para manter o acesso. Sem rastreadores de publicidade.</p>
       </LegalSection>
     </LegalPage>
   );

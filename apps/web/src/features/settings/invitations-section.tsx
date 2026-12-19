@@ -116,7 +116,7 @@ export function InvitationsSection() {
         onSubmit={form.handleSubmit((values) => invite.mutate(values))}
       >
         <div className="flex-1">
-          <Field label="E-mail da pessoa" error={error}>
+          <Field label="E-mail da pessoa" required error={error}>
             <Input
               type="email"
               autoComplete="off"
@@ -134,6 +134,7 @@ export function InvitationsSection() {
               <Select
                 showLabel
                 label="Perfil"
+                required
                 value={field.value}
                 options={options}
                 onChange={field.onChange}

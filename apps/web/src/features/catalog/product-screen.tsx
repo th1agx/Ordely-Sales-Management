@@ -124,16 +124,16 @@ function ProductView({ product }: { product: ProductDto }) {
         <KeyFigures figures={figuresOf(product, data, amount, can('profit.read'))} />
       </PageHeader>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
           {data ? (
             <Orders orders={data.orders} amount={amount} />
           ) : (
             <QueryState error={activity.error} onRetry={() => activity.refetch()} />
           )}
+          {data?.purchases ? <Purchases purchases={data.purchases} amount={amount} /> : null}
         </div>
         <div className="flex min-w-0 flex-col gap-4">
-          {data?.purchases ? <Purchases purchases={data.purchases} amount={amount} /> : null}
           <Panel title="Foto">
             <PhotoField product={product} editable={can('products.manage')} />
           </Panel>

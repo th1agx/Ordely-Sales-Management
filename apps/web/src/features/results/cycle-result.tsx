@@ -34,9 +34,9 @@ export function CycleResultSection({
 
   return (
     <>
-      <Panel title="Resultado da lista" className="mt-4">
+      <Panel title="Resultado da lista">
         {data ? (
-          <div className="grid gap-x-8 lg:grid-cols-2">
+          <div className="flex flex-col gap-3">
             <div className="py-1">
               <dl className="space-y-1 text-[13px]">
                 {(
@@ -51,14 +51,14 @@ export function CycleResultSection({
                   value === null ? null : (
                     <div key={label} className="flex justify-between gap-3">
                       <dt className="text-text-muted">{label}</dt>
-                      <dd className="font-mono text-xs">{amount(value)}</dd>
+                      <dd className="text-[13px]">{amount(value)}</dd>
                     </div>
                   ),
                 )}
                 {data.marginMinor === null ? null : (
-                  <div className="flex justify-between gap-3 border-t border-border pt-1 font-semibold">
+                  <div className="flex justify-between gap-3 pt-1 font-semibold">
                     <dt>Margem</dt>
-                    <dd className="font-mono text-xs">{amount(data.marginMinor)}</dd>
+                    <dd className="text-[13px]">{amount(data.marginMinor)}</dd>
                   </div>
                 )}
               </dl>
@@ -68,7 +68,7 @@ export function CycleResultSection({
                 </p>
               )}
             </div>
-            <div className="border-t border-border pt-2 lg:border-0 lg:pt-1">
+            <div className="pt-2">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-semibold">Despesas</h3>
                 {open ? (

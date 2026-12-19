@@ -21,7 +21,7 @@ export function AppLoader({ label = 'Carregando' }: { label?: string }) {
   return (
     <div
       role="status"
-      className="loader-in flex min-h-dvh flex-col items-center justify-center gap-5 bg-surface px-4"
+      className="loader-in flex min-h-dvh flex-col items-center justify-center gap-5 bg-canvas px-4"
     >
       <BrandMark size={56} animated />
       <div className="flex flex-col items-center gap-2">
@@ -48,24 +48,26 @@ export function SectionSkeleton() {
 /** A ficha de um registro (pedido, cliente, produto, lista) enquanto carrega. */
 export function PageSkeleton() {
   return (
-    <div role="status" aria-label="Carregando" className="skeleton flex flex-col gap-6">
+    <div role="status" aria-label="Carregando" className="skeleton flex flex-col gap-4">
       <div className="flex flex-col gap-2.5">
         <Shimmer className="h-2.5" width="5rem" />
         <Shimmer className="h-7" width="min(16rem, 70%)" />
         <Shimmer className="h-3" width="9rem" />
       </div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {[0, 1, 2, 3].map((tile) => (
-          <div
-            key={tile}
-            className="flex flex-col gap-2.5 rounded-md border border-border bg-surface p-4"
-          >
-            <Shimmer className="h-2.5" width="45%" />
-            <Shimmer className="h-5" width="70%" />
+      {/* O painel de destaque da ficha: um número grande e os outros ao lado (key-figures.tsx). */}
+      <div className="glass hero pane flex items-start justify-between gap-6">
+        <div className="flex flex-1 flex-col gap-2.5">
+          <Shimmer className="h-2.5" width="5rem" />
+          <Shimmer className="h-7" width="10rem" />
+        </div>
+        {[0, 1, 2].map((figure) => (
+          <div key={figure} className="hidden w-24 flex-col gap-2.5 md:flex">
+            <Shimmer className="h-2.5" width="60%" />
+            <Shimmer className="h-4" width="90%" />
           </div>
         ))}
       </div>
-      <div className="rounded-md border border-border bg-surface">
+      <div className="glass">
         <div className="border-b border-border p-4">
           <Shimmer className="h-3.5" width="6rem" />
         </div>

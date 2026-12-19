@@ -256,10 +256,18 @@ function EditSubscription({ store, onClose }: { store: AdminStoreDto; onClose: (
       }
     >
       <form id="admin-subscription" noValidate className="flex flex-col gap-4" onSubmit={submit}>
-        <Select showLabel label="Plano" value={plan} options={planOptions} onChange={setPlan} />
+        <Select
+          showLabel
+          label="Plano"
+          required
+          value={plan}
+          options={planOptions}
+          onChange={setPlan}
+        />
         <Select
           showLabel
           label="Situação"
+          required
           value={status}
           options={statusOptions}
           onChange={setStatus}

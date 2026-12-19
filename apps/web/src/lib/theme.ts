@@ -2,16 +2,12 @@ export type Theme = 'light' | 'dark';
 
 export const THEME_COOKIE = 'ordely-theme';
 
-/** A escolha guardada; sem ela, o tema segue o sistema (DESIGN §2). */
-export function parseTheme(value: string | undefined): Theme | undefined {
-  return value === 'light' || value === 'dark' ? value : undefined;
+/** A escolha guardada; sem ela, o app é escuro (DESIGN §2). */
+export function parseTheme(value: string | undefined): Theme {
+  return value === 'light' ? 'light' : 'dark';
 }
 
-/** O contrário do que está na tela: a escolha da pessoa ou, sem ela, o tema do sistema. */
-export function oppositeTheme(chosen: string | undefined, systemDark: boolean): Theme {
-  const current = parseTheme(chosen) ?? (systemDark ? 'dark' : 'light');
-  return current === 'dark' ? 'light' : 'dark';
-}
+export const oppositeTheme = (theme: Theme): Theme => (theme === 'dark' ? 'light' : 'dark');
 
 /**
  * Aplica o tema na hora e o guarda por um ano, para o servidor já desenhar a próxima página. Com um
@@ -19,10 +15,7 @@ export function oppositeTheme(chosen: string | undefined, systemDark: boolean): 
  */
 export function toggleTheme(origin?: { x: number; y: number }) {
   const root = document.documentElement;
-  const next = oppositeTheme(
-    root.dataset['theme'],
-    window.matchMedia('(prefers-color-scheme: dark)').matches,
-  );
+  const next = oppositeTheme(parseTheme(root.dataset['theme']));
   const apply = () => {
     root.dataset['theme'] = next;
     document.cookie = `${THEME_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;

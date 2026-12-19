@@ -60,6 +60,7 @@ export function ResetPasswordForm() {
       >
         <Field
           label="Nova senha"
+          required
           error={error}
           hint={`Pelo menos ${PASSWORD_MIN_LENGTH} caracteres.`}
         >

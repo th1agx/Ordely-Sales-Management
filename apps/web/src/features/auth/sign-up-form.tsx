@@ -56,14 +56,14 @@ export function SignUpForm() {
         className="flex flex-col gap-4"
         onSubmit={form.handleSubmit((values) => signUp.mutate(values))}
       >
-        <Field label="Seu nome" error={errors.name?.message}>
+        <Field label="Seu nome" required error={errors.name?.message}>
           <Input
             autoComplete="name"
             aria-invalid={Boolean(errors.name)}
             {...form.register('name')}
           />
         </Field>
-        <Field label="E-mail" error={errors.email?.message}>
+        <Field label="E-mail" required error={errors.email?.message}>
           <Input
             type="email"
             autoComplete="email"
@@ -74,6 +74,7 @@ export function SignUpForm() {
         </Field>
         <Field
           label="Senha"
+          required
           error={errors.password?.message}
           hint={`Pelo menos ${PASSWORD_MIN_LENGTH} caracteres.`}
         >

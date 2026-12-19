@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { EmptyState, PageHeader, Panel } from '@/components/page-header';
 import { buttonClass } from '@/components/ui/button';
 import { ListSkeleton, RecordList } from '@/components/ui/record-list';
+import { ordersOverview } from '@/features/orders/queries';
 import { amountIn } from '@/features/orders/labels';
 import { useSession } from '@/features/session/session-gate';
 import { QueryState } from '@/features/settings/section';
@@ -44,6 +45,12 @@ export function CyclesScreen() {
   const amount = amountIn(organization.baseCurrency);
   const cycles = useQuery({ queryKey: CYCLES_KEY, queryFn: purchasingApi.cycles });
   const open = cycles.data?.filter((cycle) => cycle.status === 'open') ?? [];
+  // Sem lista aberta, a tela diz se há pedidos à espera de uma.
+  const overview = useQuery({
+    ...ordersOverview(),
+    enabled: cycles.data !== undefined && open.length === 0,
+  });
+  const waiting = overview.data?.counts.awaiting ?? 0;
   const missing = open.reduce((sum, cycle) => sum + cycle.missingUnits, 0);
 
   return (
@@ -52,7 +59,7 @@ export function CyclesScreen() {
         title={messages.nav.purchasing}
         fullActions
         description={
-          cycles.data
+          open.length > 0
             ? `${missing} ${
                 missing === 1
                   ? 'unidade falta nas listas abertas'
@@ -89,7 +96,24 @@ export function CyclesScreen() {
           {messages.empty.purchasing}
         </EmptyState>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-4">
+          {open.length === 0 ? (
+            <section className="glass pane hero flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="text-[17px] font-semibold">Nenhuma lista em andamento</h2>
+                <p className="text-[13px] text-text-muted">
+                  {waiting > 0
+                    ? `${waiting} ${waiting === 1 ? 'pedido espera' : 'pedidos esperam'} compra. Junte tudo numa lista.`
+                    : 'Quando um pedido precisar de produto, monte a próxima aqui.'}
+                </p>
+              </div>
+              {waiting > 0 ? (
+                <Link href="/compras/nova" className={buttonClass('primary')}>
+                  Montar a lista
+                </Link>
+              ) : null}
+            </section>
+          ) : null}
           {(['open', 'closed'] as const).map((status) => {
             const group = cycles.data.filter((cycle) => cycle.status === status);
             if (group.length === 0) return null;
@@ -119,27 +143,8 @@ export function CyclesScreen() {
                 />
               </>
             );
-            if (status === 'closed') {
-              return (
-                <details key={status} id={`listas-${status}`} className="group scroll-mt-6">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[14px] font-semibold [&::-webkit-details-marker]:hidden">
-                    <span
-                      aria-hidden
-                      className="inline-block text-text-muted transition-transform group-open:rotate-90"
-                    >
-                      ›
-                    </span>
-                    {title}
-                    <span className="font-mono text-[13px] font-normal text-text-muted">
-                      {group.length}
-                    </span>
-                  </summary>
-                  <div className="pb-2">{list}</div>
-                </details>
-              );
-            }
             return (
-              <Panel plain key={status} title={title} count={group.length} className="scroll-mt-6">
+              <Panel key={status} title={title} count={group.length} className="scroll-mt-6">
                 <span id={`listas-${status}`} className="sr-only">
                   {title}
                 </span>

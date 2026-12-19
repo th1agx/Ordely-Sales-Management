@@ -1,6 +1,7 @@
 'use client';
 
 import { RadioGroup } from 'radix-ui';
+import { FieldLabel } from './field';
 
 /** Poucas opções à vista, escolhidas com um toque. */
 export function ChoiceGroup<T extends string>({
@@ -9,6 +10,7 @@ export function ChoiceGroup<T extends string>({
   options,
   onChange,
   stacked = false,
+  required = false,
 }: {
   label: string;
   value: T | null;
@@ -16,14 +18,16 @@ export function ChoiceGroup<T extends string>({
   onChange: (value: T) => void;
   /** Uma por linha, para frases. */
   stacked?: boolean;
+  required?: boolean;
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span aria-hidden className="text-[13px] font-medium text-text">
+      <FieldLabel hidden required={required}>
         {label}
-      </span>
+      </FieldLabel>
       <RadioGroup.Root
         aria-label={label}
+        aria-required={required || undefined}
         value={value ?? ''}
         onValueChange={(next) => onChange(next as T)}
         className={`flex gap-2 ${stacked ? 'flex-col' : 'flex-wrap'}`}

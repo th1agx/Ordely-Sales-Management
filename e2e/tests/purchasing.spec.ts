@@ -125,7 +125,7 @@ test('remaneja, marca indisponível, imprime e fecha a lista', async ({ page }) 
   await sheet.getByRole('button', { name: 'Marcar como indisponível' }).click();
   await page.keyboard.press('Escape');
   await expect(page.getByText('Não falta comprar nada nesta lista.')).toBeVisible();
-  await page.getByRole('button', { name: /^Indisponível/ }).click();
+  await page.getByRole('button', { name: /^Indisponíveis/ }).click();
   await row.click();
   await sheet.getByRole('button', { name: 'Voltou a estar disponível' }).click();
   await page.keyboard.press('Escape');

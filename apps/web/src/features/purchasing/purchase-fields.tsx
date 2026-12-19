@@ -127,7 +127,7 @@ export function PurchaseFields({
   return (
     <>
       <div className="grid grid-cols-[96px_1fr] gap-2">
-        <Field label="Quantidade">
+        <Field label="Quantidade" required>
           <Input
             inputMode="numeric"
             className="text-center"
@@ -139,7 +139,7 @@ export function PurchaseFields({
           />
         </Field>
         {values.costEntry === 'total' ? (
-          <Field label="Total pago">
+          <Field label="Total pago" required>
             <MoneyInput
               label="Total pago"
               currency={values.currency}
@@ -148,7 +148,7 @@ export function PurchaseFields({
             />
           </Field>
         ) : (
-          <Field label="Custo de cada unidade">
+          <Field label="Custo de cada unidade" required>
             <MoneyInput
               label="Custo de cada unidade"
               currency={values.currency}
@@ -176,12 +176,13 @@ export function PurchaseFields({
         <Select
           showLabel
           label="Moeda"
+          required
           value={values.currency}
           options={currencyOptions}
           onChange={(currency) => onChange({ currency })}
         />
         {values.currency === base ? null : (
-          <Field label={`Taxa: 1 ${values.currency} em ${base}`}>
+          <Field label={`Taxa: 1 ${values.currency} em ${base}`} required>
             <Input
               inputMode="decimal"
               value={values.rate}

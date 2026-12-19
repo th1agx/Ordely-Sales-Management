@@ -14,8 +14,8 @@ export const responsible = {
  */
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-surface">
-      <header className="ink-surface px-4 py-4">
+    <div className="relative isolate flex min-h-dvh flex-col">
+      <header className="px-4 py-4">
         <div className="mx-auto flex max-w-[720px] items-center justify-between gap-4">
           <Link href="/conheca" aria-label="Ordely, conhecer">
             <Brand />

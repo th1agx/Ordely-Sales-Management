@@ -12,16 +12,16 @@ function shown(label: string) {
 }
 
 /**
- * O único botão de voltar do sistema: a seta e o nome do destino num botão pequeno
- * (DESIGN §7). `iconOnly` deixa só a seta, para o cabeçalho do celular, ao lado do título.
+ * O único botão de voltar do sistema (DESIGN §7), em cápsula como os outros botões. `iconOnly` é o
+ * do cabeçalho das telas: a seta num círculo, ao lado do título; o destino aparece ao apontar.
  */
 export function BackButton({ iconOnly = false, ...back }: Back & { iconOnly?: boolean }) {
   const name = `Voltar para ${back.label}`;
   const className = iconOnly
-    ? '-ml-2.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-text hover:bg-surface-subtle'
-    : 'inline-flex h-8 max-w-full items-center gap-1.5 rounded-md border border-border bg-surface-subtle pr-3 pl-2 text-[13px] font-medium text-text hover:border-border-strong hover:bg-surface';
+    ? 'inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border rim bg-surface text-text transition-colors hover:border-border-strong hover:bg-surface-subtle'
+    : 'inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-border rim bg-surface pr-3.5 pl-2.5 text-[13px] font-medium text-text hover:border-border-strong hover:bg-surface-subtle';
   const content = iconOnly ? (
-    <ArrowLeft size={22} aria-hidden />
+    <ArrowLeft size={18} aria-hidden />
   ) : (
     <>
       <ArrowLeft size={15} strokeWidth={2.25} aria-hidden className="shrink-0 text-text-muted" />

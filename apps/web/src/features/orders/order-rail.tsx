@@ -32,8 +32,7 @@ export function OrderRail({ id, onClose }: { id: string; onClose: () => void }) 
   return (
     <aside
       aria-label="Pedido selecionado"
-      // Um filete separa o trilho da lista, como as seções das fichas: sem cartão (DESIGN §1).
-      className="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto border-l border-border pl-6"
+      className="sticky top-[88px] max-h-[calc(100dvh-104px)] overflow-y-auto glass pane"
     >
       {order.data ? (
         <Rail key={id} order={order.data} onClose={onClose} />
@@ -124,15 +123,15 @@ function Rail({ order, onClose }: { order: OrderDto; onClose: () => void }) {
         </div>
       )}
 
-      <dl className="mt-4 grid grid-cols-2 border-y border-border">
-        <div className="border-r border-border py-3 pr-3">
+      <dl className="mt-4 grid grid-cols-2 gap-4">
+        <div>
           <dt className="text-xs text-text-muted">Próximo passo</dt>
           <dd className={`mt-0.5 font-semibold ${step.warn ? 'text-warning' : ''}`}>
             {step.title}
           </dd>
           <dd className="text-xs text-text-muted">{step.note}</dd>
         </div>
-        <div className="py-3 pl-4">
+        <div>
           <dt className="text-xs text-text-muted">{draft ? 'No rascunho' : 'Falta receber'}</dt>
           <dd className="mt-0.5 font-semibold tabular-nums">
             {amount(draft ? order.totalMinor : balance)}
@@ -235,7 +234,7 @@ function Rail({ order, onClose }: { order: OrderDto; onClose: () => void }) {
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-4 border-t border-border pt-1">
+    <section className="mt-5">
       <h3 className="flex min-h-10 items-center text-[13px] font-semibold">{title}</h3>
       {children}
     </section>

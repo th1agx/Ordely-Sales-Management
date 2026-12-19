@@ -109,7 +109,7 @@ function CategorySheet({
           if (name.trim()) create.mutate(name.trim());
         }}
       >
-        <Field label="Nome" error={create.error?.message}>
+        <Field label="Nome" required error={create.error?.message}>
           <Input
             autoComplete="off"
             maxLength={60}

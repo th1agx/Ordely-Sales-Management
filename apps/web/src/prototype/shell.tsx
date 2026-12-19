@@ -2,8 +2,8 @@
 
 import { ClipboardList, Home, ShoppingBasket } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { type ReactNode, useState } from 'react';
-import { BottomNav, type NavItem, Sidebar } from '@/components/navigation';
+import type { ReactNode } from 'react';
+import { BottomNav, type NavItem, TopBar } from '@/components/navigation';
 
 const items: NavItem[] = [
   { href: '/prototipo', label: 'Painel', icon: Home },
@@ -13,35 +13,16 @@ const items: NavItem[] = [
 
 const NEW_ORDER = '/prototipo/pedidos/novo';
 
-type Theme = 'system' | 'light' | 'dark';
-const themeLabels: Record<Theme, string> = { system: 'Sistema', light: 'Claro', dark: 'Escuro' };
-const nextTheme: Record<Theme, Theme> = { system: 'light', light: 'dark', dark: 'system' };
-
 export function PrototypeShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [theme, setTheme] = useState<Theme>('system');
   const focused = pathname === NEW_ORDER;
 
-  function cycleTheme() {
-    const next = nextTheme[theme];
-    if (next === 'system') delete document.documentElement.dataset['theme'];
-    else document.documentElement.dataset['theme'] = next;
-    setTheme(next);
-  }
-
   return (
-    <div className="flex min-h-dvh">
-      <Sidebar items={items} newOrderHref={NEW_ORDER} footerItems={[]} themeToggle={false} />
+    <div className="relative isolate flex min-h-dvh flex-col">
+      <TopBar items={items} newOrderHref={NEW_ORDER} footerItems={[]} />
       <div className="min-w-0 flex-1">
         <p className="flex items-center justify-between gap-3 bg-surface-subtle px-4 text-xs text-text-muted">
           <span>Protótipo · dados fictícios</span>
-          <button
-            type="button"
-            onClick={cycleTheme}
-            className="h-8 shrink-0 font-semibold text-text"
-          >
-            Tema: {themeLabels[theme]}
-          </button>
         </p>
         <main
           id="conteudo"

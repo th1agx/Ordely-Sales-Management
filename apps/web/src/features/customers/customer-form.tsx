@@ -192,7 +192,7 @@ export function CustomerForm({
       >
         {/* Quem só consulta vê os mesmos campos, sem poder mudá-los. */}
         <fieldset disabled={!editable} className="contents">
-          <Field label="Nome" error={errors.name?.message}>
+          <Field label="Nome" required={editable} error={errors.name?.message}>
             <Input
               autoComplete="off"
               aria-invalid={Boolean(errors.name)}
@@ -201,6 +201,7 @@ export function CustomerForm({
           </Field>
           <Field
             label="CPF ou CNPJ"
+            required={editable}
             hint="Os dígitos são conferidos ao salvar."
             error={errors.document?.message}
           >

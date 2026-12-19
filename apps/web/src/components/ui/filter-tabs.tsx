@@ -14,12 +14,14 @@ export function FilterTabs<T extends string>({
   value,
   onChange,
   label,
+  soft = false,
   className,
 }: {
   options: FilterOption<T>[];
   value: T;
   onChange: (value: T) => void;
   label: string;
+  soft?: boolean;
   className?: string;
 }) {
   return (
@@ -28,6 +30,7 @@ export function FilterTabs<T extends string>({
       tabs={options}
       value={value}
       onChange={onChange}
+      soft={soft}
       {...(className ? { className } : {})}
     />
   );

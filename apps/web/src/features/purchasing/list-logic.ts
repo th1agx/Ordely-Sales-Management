@@ -12,11 +12,25 @@ export const LIST_FILTERS: Record<
     slug: '',
     match: (row) => !row.unavailable && row.missing > 0,
   },
-  partial: { label: 'Parcial', slug: 'parcial', match: (row) => row.state === 'partially_bought' },
-  bought: { label: 'Comprado', slug: 'comprado', match: (row) => row.state === 'bought' },
-  unavailable: { label: 'Indisponível', slug: 'indisponivel', match: (row) => row.unavailable },
+  partial: {
+    label: 'Comprados em parte',
+    slug: 'parcial',
+    match: (row) => row.state === 'partially_bought',
+  },
+  bought: { label: 'Comprados', slug: 'comprado', match: (row) => row.state === 'bought' },
+  unavailable: { label: 'Indisponíveis', slug: 'indisponivel', match: (row) => row.unavailable },
   all: { label: 'Todos', slug: 'todos', match: () => true },
 };
+
+/** As situações que viram aba: a escolhida, Todos e as que têm algum produto. */
+export const filterTabs = (rows: readonly CycleRowDto[], chosen: ListFilter) =>
+  (Object.keys(LIST_FILTERS) as ListFilter[])
+    .map((value) => ({
+      value,
+      label: LIST_FILTERS[value].label,
+      count: rows.filter(LIST_FILTERS[value].match).length,
+    }))
+    .filter(({ value, count }) => value === chosen || value === 'all' || count > 0);
 
 export const STATE_LABELS: Record<AcquisitionStateDto, string> = {
   not_bought: 'Não comprado',

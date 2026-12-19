@@ -66,10 +66,7 @@ export function PagedList<Item>({
   return (
     <>
       {list.isRefetchError ? (
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 border-y border-border py-3"
-        >
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 py-3">
           <p className="text-[13px] text-danger">
             Não foi possível atualizar {label}. Os dados exibidos podem estar desatualizados.
           </p>

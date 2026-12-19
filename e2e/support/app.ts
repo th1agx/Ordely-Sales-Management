@@ -48,8 +48,10 @@ export async function linkSentTo(email: string, containing: string): Promise<str
 
 /** Acessibilidade WCAG 2.2 AA (inclui contraste) nos dois temas e nenhuma rolagem horizontal. */
 export async function expectAccessible(page: Page, screen: string): Promise<void> {
-  for (const theme of ['dark', 'light'] as const) {
-    await page.emulateMedia({ colorScheme: theme });
+  for (const theme of ['light', 'dark'] as const) {
+    await page.evaluate((value) => {
+      document.documentElement.dataset['theme'] = value;
+    }, theme);
     // A folha entra com uma transição curta, que altera as cores enquanto dura. Uma animação
     // interrompida (o esqueleto que dá lugar à lista) também conta como terminada.
     // A transição de algo escondido (dentro de um bloco recolhido) nunca termina, e o axe não

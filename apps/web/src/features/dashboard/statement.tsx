@@ -1,7 +1,10 @@
 import type { InsightsDto } from '@ordely/contracts';
+import { Banknote, ReceiptText, Tag, TrendingUp } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Figure } from '@/components/ui/figure';
 import type { KeyFigure } from '@/components/ui/key-figures';
 import { change } from './change';
-import { Key, Sparkline, TrendChart } from './charts';
+import { Key, TrendChart } from './charts';
 import { monthName, shortMonthName } from './months';
 
 type Month = InsightsDto['trend'][number];
@@ -14,58 +17,40 @@ function Change({ current, previous }: { current: string; previous: string }) {
   const percent = change(current, previous);
   if (percent === null) return <span className="text-text-muted">–</span>;
   return (
-    <span className={percent < 0 ? 'text-danger' : percent > 0 ? 'text-success' : ''}>
+    <span>
       {percent > 0 ? '+' : ''}
       {percent}%
     </span>
   );
 }
 
-const delta = (current: string, previous: string) => {
+/** "↗ 12%" ou "↘ 8%" sobre o mês anterior; sem mês anterior, nada. */
+const delta = (current: string, previous: string): string | null => {
   const percent = change(current, previous);
-  return percent === null ? null : (
-    <span className={percent < 0 ? 'text-danger' : percent > 0 ? 'text-success' : ''}>
-      {percent > 0 ? '+' : percent < 0 ? '−' : ''}
-      {Math.abs(percent)}%
-    </span>
-  );
+  if (percent === null) return null;
+  return `${percent > 0 ? '↗' : percent < 0 ? '↘' : '='} ${Math.abs(percent)}%`;
 };
 
 /**
- * Os números do mês (DESIGN §9): o vendido em destaque, com o ticket médio, depois recebido e
- * lucro realizado, cada um com a variação sobre o mês anterior e a linha dos seis meses.
+ * Os outros números do mês, cada um no seu espaço (DESIGN §9): recebido, lucro realizado, ticket
+ * médio e pedidos, com a variação sobre o mês anterior. O vendido fica no painel do gráfico.
  */
 export function monthFigures(trend: Month[], amount: (minor: string) => string): KeyFigure[] {
   const current = trend.at(-1)!;
   const previous = trend.at(-2)!;
   const before = shortMonthName(previous.month);
-  const line = (value: (month: Month) => string, color: string) => (
-    <Sparkline values={trend.map((month) => Number(value(month)))} color={color} />
-  );
-  const against = (value: (month: Month) => string) => (
-    <>
-      {delta(value(current), value(previous))} sobre {before}
-    </>
-  );
+  const note = (value: (month: Month) => string, show = amount) => {
+    const percent = delta(value(current), value(previous));
+    return percent ? `${percent} que em ${before}` : `${before}: ${show(value(previous))}`;
+  };
   const profit = (month: Month) => month.realizedProfitMinor ?? '0';
+  const orders = (month: Month) => String(month.orders);
   return [
-    {
-      label: `Vendido em ${monthName(current.month).split(' ')[0]}`,
-      value: amount(current.salesMinor),
-      note: (
-        <>
-          {delta(current.salesMinor, previous.salesMinor)} sobre {before} ·{' '}
-          {current.orders === 1 ? '1 pedido' : `${current.orders} pedidos`} · ticket{' '}
-          {amount(ticket(current))}
-        </>
-      ),
-      chart: line((month) => month.salesMinor, 'var(--chart-sold)'),
-    },
     {
       label: 'Recebido',
       value: amount(current.receivedMinor),
-      note: against((month) => month.receivedMinor),
-      chart: line((month) => month.receivedMinor, 'var(--chart-received)'),
+      icon: Banknote,
+      note: note((month) => month.receivedMinor),
     },
     ...(current.realizedProfitMinor === null
       ? []
@@ -73,31 +58,41 @@ export function monthFigures(trend: Month[], amount: (minor: string) => string):
           {
             label: 'Lucro realizado',
             value: amount(profit(current)),
-            note: against(profit),
-            chart: line(profit, 'var(--chart-profit)'),
+            icon: TrendingUp,
+            note: note(profit),
           },
         ]),
+    { label: 'Ticket médio', value: amount(ticket(current)), icon: Tag, note: note(ticket) },
+    {
+      label: 'Pedidos',
+      value: orders(current),
+      icon: ReceiptText,
+      note: note(orders, (count) => count),
+    },
   ];
 }
 
 /**
- * Os seis meses num gráfico: vendido em barras, recebido e lucro realizado em linhas, o mês
- * escolhido em violeta cheio. A tabela com todos os números fica a um clique, para quem quer
- * comparar linha a linha e para o leitor de tela.
+ * O painel principal: o vendido no mês em destaque e o gráfico dos seis meses. A tabela com todos
+ * os números fica a um clique, para quem quer comparar linha a linha e para o leitor de tela.
  */
 export function Statement({
   trend,
   amount,
   ready,
+  action,
 }: {
   trend: Month[];
   amount: (minor: string) => string;
   /** Pedidos prontos que ainda não contam no lucro. */
   ready: number;
+  /** A escolha do mês. */
+  action?: ReactNode;
 }) {
   const current = trend.at(-1)!;
   const previous = trend.at(-2)!;
   const profit = current.realizedProfitMinor !== null;
+  const growth = delta(current.salesMinor, previous.salesMinor);
 
   const rows = [
     { label: 'Vendas', value: (m: Month) => m.salesMinor },
@@ -110,33 +105,45 @@ export function Statement({
   ];
 
   return (
-    <section aria-label="Resultado dos últimos seis meses" className="min-w-0">
-      <header className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h2 className="text-[14px] font-semibold">
-          {profit ? 'Vendido, recebido e lucro' : 'Vendido e recebido'}
-        </h2>
-        <Key
-          items={[
-            { label: 'Vendido', color: 'var(--chart-sold)' },
-            { label: 'Recebido', color: 'var(--chart-received)', line: true },
-            ...(profit
-              ? [{ label: 'Lucro realizado', color: 'var(--chart-profit)', line: true }]
-              : []),
-          ]}
-        />
+    <section aria-label="Resultado dos últimos seis meses" className="flex h-full min-w-0 flex-col">
+      <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0">
+          <h2 className="text-[14px] font-medium">
+            Vendido em {monthName(current.month).split(' ')[0]}
+          </h2>
+          <p className="font-display text-[34px] font-medium leading-11 md:text-[40px] md:leading-12">
+            <Figure text={amount(current.salesMinor)} />
+          </p>
+          <p className="mt-0.5 text-[13px] text-text-muted">
+            {growth
+              ? `${growth} que em ${shortMonthName(previous.month)}`
+              : `${shortMonthName(previous.month)}: ${amount(previous.salesMinor)}`}
+          </p>
+        </div>
+        <div className="flex flex-col items-end gap-3 max-sm:w-full max-sm:items-start">
+          {action}
+          <Key
+            items={[
+              { label: 'Vendido', color: 'var(--chart-1)', mark: 'bars' },
+              { label: 'Recebido', color: 'var(--chart-2)', mark: 'line' },
+              ...(profit
+                ? [{ label: 'Lucro realizado', color: 'var(--chart-2)', mark: 'dots' as const }]
+                : []),
+            ]}
+          />
+        </div>
       </header>
       <TrendChart
-        points={trend.map((month) => ({
+        points={trend.map((month, i) => ({
           label: shortMonthName(month.month),
           sold: Number(month.salesMinor),
           received: Number(month.receivedMinor),
           profit: month.realizedProfitMinor === null ? null : Number(month.realizedProfitMinor),
+          value: amount(month.salesMinor),
+          when: monthName(month.month),
+          delta: i > 0 ? delta(month.salesMinor, trend[i - 1]!.salesMinor) : null,
           tip: (
             <>
-              <span className="block pb-1 font-semibold">{monthName(month.month)}</span>
-              <span className="flex justify-between">
-                Vendido <span className="font-mono">{amount(month.salesMinor)}</span>
-              </span>
               <span className="flex justify-between">
                 Recebido <span className="font-mono">{amount(month.receivedMinor)}</span>
               </span>

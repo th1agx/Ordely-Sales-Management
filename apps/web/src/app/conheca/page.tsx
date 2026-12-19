@@ -40,9 +40,9 @@ export default function AboutPage() {
         Da demanda à compra, em um só lugar.
       </h1>
       <p className="mt-4 max-w-[560px] text-[16px] leading-relaxed text-text-muted">
-        Para quem vende sob encomenda: traz do Paraguai, dos Estados Unidos ou de outra cidade, vende
-        primeiro e compra depois. A Ordely troca o caderno, a planilha e as conversas perdidas por um
-        caminho só, do pedido ao dinheiro recebido.
+        Para quem vende sob encomenda: traz do Paraguai, dos Estados Unidos ou de outra cidade,
+        vende primeiro e compra depois. A Ordely troca o caderno, a planilha e as conversas perdidas
+        por um caminho só, do pedido ao dinheiro recebido.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link href="/criar-conta" className={buttonClass('primary', 'md')}>
@@ -81,9 +81,9 @@ export default function AboutPage() {
             Para quem é
           </h2>
           <p className="mt-2 text-[14px] leading-relaxed text-text-muted">
-            Revendedores de eletrônicos, roupas, cosméticos e acessórios, sozinhos ou com uma pequena
-            equipe, com dezenas a poucas centenas de pedidos por viagem. Funciona no celular e no
-            computador, e cada pessoa da equipe vê só o que o perfil dela permite.
+            Revendedores de eletrônicos, roupas, cosméticos e acessórios, sozinhos ou com uma
+            pequena equipe, com dezenas a poucas centenas de pedidos por viagem. Funciona no celular
+            e no computador, e cada pessoa da equipe vê só o que o perfil dela permite.
           </p>
         </div>
         <div>

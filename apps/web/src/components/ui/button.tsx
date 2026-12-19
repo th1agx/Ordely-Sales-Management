@@ -4,8 +4,9 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive' | 
 export type ButtonSize = 'md' | 'sm' | 'icon';
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-on-accent font-semibold hover:bg-accent-hover',
-  secondary: 'border border-border-strong bg-bg text-text font-medium hover:bg-surface-subtle',
+  primary: 'rim-accent bg-accent text-on-accent font-semibold hover:bg-accent-hover',
+  secondary:
+    'border border-border-strong rim bg-surface text-text font-medium hover:bg-surface-subtle',
   ghost: 'text-text-muted font-medium hover:bg-surface-subtle hover:text-text',
   destructive: 'bg-danger text-on-danger font-semibold hover:brightness-95',
   /** Ação destrutiva secundária, que ainda pede confirmação. */
@@ -24,7 +25,7 @@ export function buttonClass(
   size: ButtonSize = 'md',
   className = '',
 ) {
-  return `inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm transition-colors disabled:pointer-events-none disabled:opacity-40 ${variants[variant]} ${sizes[size]} ${className}`;
+  return `inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full transition-colors disabled:pointer-events-none disabled:opacity-40 ${variants[variant]} ${sizes[size]} ${className}`;
 }
 
 export function Button({

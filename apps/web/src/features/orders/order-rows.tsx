@@ -1,5 +1,6 @@
 import type { OrderSummaryDto } from '@ordely/contracts';
 import Link from 'next/link';
+import type { MouseEvent } from 'react';
 import { buttonClass } from '@/components/ui/button';
 import { PhotoStack } from '@/components/ui/product-photo';
 import { formatShortDate } from '@/lib/format';
@@ -24,11 +25,18 @@ function stateOf(order: OrderSummaryDto, step: { warn?: boolean }) {
   if (order.lifecycle === 'draft') return { text: 'Rascunho', tone: 'text-text-muted' };
   if (order.allocatedUnits > order.deliveredUnits)
     return { text: 'Pronto para entrega', tone: 'text-accent-text' };
-  if (order.units > order.allocatedUnits)
-    return { text: 'Aguardando compra', tone: 'text-warning' };
+  if (order.units > order.allocatedUnits) return { text: 'Aguardando compra', tone: 'text-text' };
   return step.warn
     ? { text: 'Entregue, sem pagar', tone: 'text-danger' }
-    : { text: 'Concluído', tone: 'text-success' };
+    : { text: 'Concluído', tone: 'text-text-muted' };
+}
+
+/** A situação em texto, sem etiqueta: quem a desenha é o andamento (`Track`) ao lado. */
+export function OrderState({ order, step }: { order: OrderSummaryDto; step: { warn?: boolean } }) {
+  const { text, tone } = stateOf(order, step);
+  return (
+    <span className={`block max-w-full truncate text-[13px] font-medium ${tone}`}>{text}</span>
+  );
 }
 
 /**
@@ -50,7 +58,7 @@ export function Track({ order, className = '' }: { order: OrderSummaryDto; class
   return (
     <span aria-hidden className={`grid grid-cols-4 gap-0.5 ${className}`}>
       {parts.map((done, index) => (
-        <span key={index} className="h-1 bg-border-strong">
+        <span key={index} className="h-1 overflow-hidden rounded-full bg-border-strong">
           <span
             className={`block h-full ${done === 1 ? 'bg-success' : 'bg-accent'}`}
             style={{ width: `${done * 100}%` }}
@@ -90,8 +98,8 @@ export function OrderRows({
   });
 
   return (
-    <div className="@container mt-1">
-      <ul aria-label="Pedidos" className="row-list cards md:hidden">
+    <div className="@container mt-2">
+      <ul aria-label="Pedidos" className="glass row-list cards md:hidden">
         {rows.map(({ order, step, total, owed, due, active }) => (
           <li key={order.id}>
             <button
@@ -127,7 +135,7 @@ export function OrderRows({
         ))}
       </ul>
 
-      <table className="rows cards hidden w-full table-fixed text-left text-[13px] md:table">
+      <table className="glass rows cards hidden w-full table-fixed text-left text-[13px] md:table">
         <caption className="sr-only">Pedidos</caption>
         <colgroup>
           <col />
@@ -146,7 +154,6 @@ export function OrderRows({
         </thead>
         <tbody>
           {rows.map(({ order, step, total, owed, due, active }) => {
-            const state = stateOf(order, step);
             return (
               <tr
                 key={order.id}
@@ -180,7 +187,7 @@ export function OrderRows({
                 </td>
                 <td className="px-3 py-3">
                   <Track order={order} className="mb-1.5 max-w-48" />
-                  <span className={`block truncate font-semibold ${state.tone}`}>{state.text}</span>
+                  <OrderState order={order} step={step} />
                   <span className="block truncate text-xs text-text-muted">{step.note}</span>
                 </td>
                 <td className="whitespace-nowrap px-3 py-3 text-right font-mono">
@@ -195,7 +202,7 @@ export function OrderRows({
                 <td className="py-3 pl-3 text-right">
                   <Link
                     href={`/pedidos/${order.number}`}
-                    onClick={(event) => event.stopPropagation()}
+                    onClick={(event: MouseEvent) => event.stopPropagation()}
                     className={buttonClass('secondary', 'sm')}
                   >
                     Abrir

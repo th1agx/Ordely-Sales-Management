@@ -45,7 +45,7 @@ export function ExpensesScreen() {
       />
       <Select
         label="Mês"
-        className="mb-4 md:w-60!"
+        className="mb-4 rounded-full! md:w-52!"
         value={month}
         options={[
           ...recentMonths(24).map((value) => ({ value, label: monthName(value) })),
@@ -64,7 +64,7 @@ export function ExpensesScreen() {
           Despesas de uma viagem são registradas na própria lista de compras.
         </EmptyState>
       ) : (
-        <div className="border-y border-border">
+        <div className="glass pane">
           <ExpenseList expenses={expenses.data.items} base={base} editable />
         </div>
       )}

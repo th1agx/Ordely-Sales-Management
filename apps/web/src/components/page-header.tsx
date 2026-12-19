@@ -3,18 +3,9 @@ import { BrandMark } from './brand';
 import { type Back, BackButton } from './ui/back-button';
 import { KeyFigures } from './ui/key-figures';
 
-/**
- * No celular, a seta de voltar fica ao lado do título; nas telas de primeiro nível, a marca ocupa
- * o lugar dela. No desktop, o voltar é o nome do destino acima do título.
- */
+/** Antes do título: a seta de voltar ou, no celular, a marca nas telas de primeiro nível. */
 function Lead({ back }: { back: Back | undefined }) {
-  if (back) {
-    return (
-      <span className="flex shrink-0 md:hidden">
-        <BackButton {...back} iconOnly />
-      </span>
-    );
-  }
+  if (back) return <BackButton {...back} iconOnly />;
   return (
     <span className="flex shrink-0 md:hidden">
       <BrandMark size={30} />
@@ -46,7 +37,7 @@ export function PageHeader({
   mark?: ReactNode;
   /** Ao lado do título: a situação do registro. */
   meta?: ReactNode;
-  /** Números e etapas de um registro, dentro da faixa. */
+  /** Números e etapas de um registro, logo abaixo do título. */
   children?: ReactNode;
 }) {
   const header = (
@@ -54,15 +45,11 @@ export function PageHeader({
       <Lead back={back} />
       {mark ? <span className="hidden shrink-0 md:flex">{mark}</span> : null}
       <div className="min-w-0 flex-1">
-        {back ? (
-          <div className="mb-2 hidden md:block">
-            <BackButton {...back} />
-          </div>
-        ) : null}
+        {description ? <p className="truncate text-[13px] text-text-muted">{description}</p> : null}
         {/* O equilíbrio de linhas dos títulos (globals.css) vence `truncate` sem o `!`. */}
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
           <h1
-            className={`font-display max-w-full truncate pr-1 text-[22px] font-semibold italic leading-7 md:text-[32px] md:leading-10 ${
+            className={`font-display max-w-full truncate pr-1 text-[24px] font-medium leading-8 md:text-[34px] md:leading-10 ${
               oneLine ? 'max-md:truncate!' : ''
             }`}
           >
@@ -70,7 +57,6 @@ export function PageHeader({
           </h1>
           {meta}
         </div>
-        {description ? <p className="truncate text-[13px] text-text-muted">{description}</p> : null}
       </div>
       {actions ? (
         <div
@@ -82,7 +68,7 @@ export function PageHeader({
     </header>
   );
   return (
-    <div className="band mb-4 md:mb-6">
+    <div className="mb-4 flex flex-col gap-4">
       {header}
       {children}
     </div>
@@ -98,7 +84,7 @@ export interface Stat {
 
 /**
  * Cabeçalho das telas de um registro (pedido, lista, sobras): o número que importa agora,
- * até três apoios e as ações, entre dois filetes.
+ * até três apoios e as ações.
  */
 export function Summary({
   title,
@@ -142,41 +128,44 @@ export function Summary({
   );
 }
 
-/** Seção com título, a unidade de composição das telas: um filete no alto, sem caixa. */
+/** Seção com título, a unidade de composição das telas: um painel de vidro. */
 export function Panel({
   title,
   label,
   count,
   action,
   className = '',
-  plain = false,
+  fill = false,
+  required = false,
   children,
 }: {
   title: string;
-  /** Sem o filete no alto: dentro de um bloco ou sobre uma lista de linhas. */
-  plain?: boolean;
   /** Nome da região, quando difere do título. */
   label?: string;
   count?: number | undefined;
   action?: ReactNode;
   className?: string;
+  /** O conteúdo ocupa a altura do painel, para alinhar com os vizinhos. */
+  fill?: boolean;
+  /** O painel precisa ser preenchido: asterisco no título. */
+  required?: boolean;
   children: ReactNode;
 }) {
   return (
     <section
       aria-label={label ?? title}
-      className={`min-w-0 ${plain ? '' : 'border-t border-border'} ${className}`}
+      className={`glass pane min-w-0 ${fill ? 'flex flex-col' : ''} ${className}`}
     >
-      <header className="flex min-h-11 items-center justify-between gap-3">
+      <header className="mb-1 flex min-h-9 items-center justify-between gap-3">
         <h2 className="text-[14px] font-semibold">
-          {title}
+          <span className={required ? 'is-required' : undefined}>{title}</span>
           {count === undefined ? null : (
             <span className="ml-2 font-mono text-[13px] font-normal text-text-muted">{count}</span>
           )}
         </h2>
         {action}
       </header>
-      <div className="pb-2">{children}</div>
+      <div className={fill ? 'flex flex-1 flex-col' : undefined}>{children}</div>
     </section>
   );
 }
@@ -195,7 +184,7 @@ export function EmptyState({
   children: ReactNode;
 }) {
   return (
-    <div className="border-y border-border px-6 py-12 text-center text-text-muted md:py-16">
+    <div className="glass px-6 py-12 text-center text-text-muted md:py-16">
       {title ? <h2 className="font-display text-[17px] font-semibold text-text">{title}</h2> : null}
       {title ? (
         <div className="mx-auto mt-2 max-w-[52ch] text-[13px] leading-5">{children}</div>

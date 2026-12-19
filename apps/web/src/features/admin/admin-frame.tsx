@@ -61,11 +61,11 @@ export function AdminFrame({ children }: { children: ReactNode }) {
   const { user, platformAdmin, activeOrganizationId } = me.data;
 
   return (
-    <div className="min-h-dvh bg-bg md:grid md:h-dvh md:grid-cols-[232px_minmax(0,1fr)] md:overflow-hidden md:bg-[var(--ink)]">
+    <div className="relative isolate min-h-dvh md:grid md:h-dvh md:grid-cols-[244px_minmax(0,1fr)] md:overflow-hidden">
       <a href="#conteudo" className="skip-link">
         Pular para o conteúdo
       </a>
-      <aside className="ink-surface flex flex-col gap-3 px-3 py-3 md:min-h-0 md:overflow-y-auto md:[scrollbar-width:none]">
+      <aside className="glass m-3 flex flex-col gap-3 px-3 py-3 md:mr-0 md:min-h-0 md:overflow-y-auto md:[scrollbar-width:none]">
         <span className="flex items-center gap-2 px-2 font-semibold">
           <BrandMark />
           Ordely
@@ -74,12 +74,12 @@ export function AdminFrame({ children }: { children: ReactNode }) {
         {platformAdmin ? <AdminMenu /> : null}
         <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 md:mt-auto">
           <span className="w-full truncate px-2 text-[13px] text-text-muted">{user.email}</span>
-          <ThemeToggle />
           {activeOrganizationId ? (
             <Link href="/" className={buttonClass('ghost', 'sm')}>
               Voltar ao app
             </Link>
           ) : null}
+          <ThemeToggle className="ml-auto" />
           <Button
             size="sm"
             variant="ghost"
@@ -94,7 +94,7 @@ export function AdminFrame({ children }: { children: ReactNode }) {
       <main
         key={pathname}
         id="conteudo"
-        className="min-w-0 overflow-x-clip bg-bg px-4 pb-10 pt-4 md:my-2 md:mr-2 md:min-h-0 md:overflow-y-auto md:rounded-[10px] md:border md:border-border md:px-6 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]"
+        className="min-w-0 overflow-x-clip px-4 pb-10 pt-4 md:min-h-0 md:overflow-y-auto md:px-6 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]"
       >
         {platformAdmin ? (
           <SecondFactorGate enabled={user.twoFactorEnabled} onSignOut={() => signOut.mutate()}>

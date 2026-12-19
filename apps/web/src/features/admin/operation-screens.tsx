@@ -176,6 +176,7 @@ function NewEntry({ onClose }: { onClose: () => void }) {
         <Select
           showLabel
           label="Tipo"
+          required
           value={kind}
           options={[
             { value: 'cost', label: 'Custo' },
@@ -183,17 +184,17 @@ function NewEntry({ onClose }: { onClose: () => void }) {
           ]}
           onChange={setKind}
         />
-        <Field label="Descrição">
+        <Field label="Descrição" required>
           <Input
             value={description}
             maxLength={120}
             onChange={(event) => setDescription(event.target.value)}
           />
         </Field>
-        <Field label="Valor">
+        <Field label="Valor" required>
           <MoneyInput label="Valor" currency="BRL" value={amount} onChange={setAmount} />
         </Field>
-        <Field label="Data">
+        <Field label="Data" required>
           <Input
             type="date"
             value={occurredOn}

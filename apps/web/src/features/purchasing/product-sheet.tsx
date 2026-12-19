@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
+import { FieldLabel } from '@/components/ui/field';
 import { MoneyInput } from '@/components/ui/money-input';
 import { QuantityStepper } from '@/components/ui/quantity-stepper';
 import { Select } from '@/components/ui/select';
@@ -349,6 +350,7 @@ function Move({
       <Select
         showLabel
         label="Passar para"
+        required
         value={target.itemId}
         options={targets.map((demand) => ({
           value: demand.itemId,
@@ -357,7 +359,7 @@ function Move({
         onChange={setTargetId}
       />
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[13px] font-medium">Quantas unidades</span>
+        <FieldLabel required>Quantas unidades</FieldLabel>
         <QuantityStepper
           label="Unidades a mover"
           value={Math.min(quantity, max)}

@@ -130,7 +130,7 @@ export function SignInForm() {
             })(event);
           }}
         >
-          <Field label="E-mail" error={errors.email?.message}>
+          <Field label="E-mail" required error={errors.email?.message}>
             <Input
               type="email"
               autoComplete="email"
@@ -139,7 +139,7 @@ export function SignInForm() {
               {...form.register('email')}
             />
           </Field>
-          <Field label="Senha" error={errors.password?.message}>
+          <Field label="Senha" required error={errors.password?.message}>
             <Input
               type="password"
               autoComplete="current-password"
@@ -195,7 +195,7 @@ function SecondFactor({ onDone, onRestart }: { onDone: () => void; onRestart: ()
       }
     >
       <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
-        <Field label={backup ? 'Código de reserva' : 'Código do aplicativo'}>
+        <Field label={backup ? 'Código de reserva' : 'Código do aplicativo'} required>
           <Input
             // A chave troca o campo ao alternar o tipo de código, limpando o preenchimento.
             key={backup ? 'backup' : 'totp'}

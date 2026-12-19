@@ -266,7 +266,7 @@ function CurrencyFields({
         onChange={onCurrency}
       />
       {currency === base ? null : (
-        <Field label={`Taxa: 1 ${currency} em ${base}`}>
+        <Field label={`Taxa: 1 ${currency} em ${base}`} required>
           <Input
             inputMode="decimal"
             value={rate}

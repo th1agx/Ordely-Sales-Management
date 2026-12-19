@@ -62,6 +62,7 @@ function OrganizationForm({ organization }: { organization: OrganizationDto }) {
       <OrganizationFields form={form} />
       <Field
         label="Prefixo do SKU"
+        required
         error={form.formState.errors.skuPrefix?.message}
         hint="Vale para os produtos novos. Com “P”, os códigos são P01, P02…"
       >

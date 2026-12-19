@@ -15,11 +15,8 @@ import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Initials } from '@/components/ui/initials';
-import { type KeyFigure, KeyFigures } from '@/components/ui/key-figures';
-import { amountIn, usdRateText } from '@/features/orders/labels';
-import { useUsdRate } from '@/features/orders/usd';
-import { useSubscription } from '@/features/plans/use-subscription';
 import { useSession } from '@/features/session/session-gate';
+import { amountIn } from '@/features/orders/labels';
 import { messages } from '@/messages/pt-BR';
 import { settingsApi } from './api';
 import { roleLabels } from '@/features/session/roles';
@@ -42,10 +39,10 @@ const AREAS: { id: SettingsArea; label: string; detail: string; icon: LucideIcon
 ];
 
 const item = (active: boolean) =>
-  `flex min-h-11 shrink-0 items-center gap-3 whitespace-nowrap rounded-md border px-3 text-left text-[13.5px] lg:min-h-15 lg:w-full ${
+  `flex min-h-11 shrink-0 items-center gap-3 whitespace-nowrap rounded-md border nudge px-3 text-left text-[13.5px] lg:min-h-15 lg:w-full ${
     active
       ? 'border-accent bg-accent-subtle font-semibold text-accent-text'
-      : 'border-border bg-surface font-medium hover:bg-surface-subtle'
+      : 'border-border rim bg-surface font-medium hover:bg-surface-subtle'
   }`;
 
 /** O desenho, o nome e, no computador, o que há dentro. */
@@ -63,55 +60,14 @@ function Entry({ icon: Icon, label, detail }: { icon: LucideIcon; label: string;
   );
 }
 
-/** Equipe, plano e dólar: o que a loja já sabe sobre si. */
-function Figures() {
-  const { can, organization } = useSession();
-  const members = useQuery({
-    queryKey: ['members'],
-    queryFn: settingsApi.members,
-    enabled: can('team.manage'),
-  });
-  const subscription = useSubscription().data;
-  const rate = usdRateText(organization.baseCurrency, useUsdRate());
-  const people = members.data?.filter((member) => member.active);
-  const figures: KeyFigure[] = [
-    ...(subscription
-      ? [
-          {
-            label: 'Plano',
-            value: subscription.planName,
-            note: `${subscription.usage.ordersThisMonth}${
-              subscription.limits.ordersPerMonth === null
-                ? ''
-                : ` de ${subscription.limits.ordersPerMonth}`
-            } pedidos neste mês`,
-          },
-        ]
-      : []),
-    ...(people
-      ? [
-          {
-            label: 'Equipe',
-            value: `${people.length} ${people.length === 1 ? 'pessoa' : 'pessoas'}`,
-            note: people.map((member) => member.name.split(' ')[0]).join(', '),
-          },
-        ]
-      : []),
-    ...(rate
-      ? [{ label: 'Dólar de agora', value: rate.split(' = ')[1] ?? rate, note: 'por US$ 1,00' }]
-      : []),
-  ];
-  return figures.length > 0 ? <KeyFigures figures={figures} /> : null;
-}
-
 /** Como a loja aparece para quem paga pelo link: um exemplo, sem ação. */
 function Preview() {
   const { organization } = useSession();
   const amount = amountIn(organization.baseCurrency);
   return (
-    <div aria-hidden className="overflow-hidden rounded-lg border border-border bg-surface">
-      <div className="bg-[#3d2494] px-5 py-3.5 text-white">
-        <p className="text-xs text-[#ddd6fb]">O cliente recebe assim (exemplo)</p>
+    <div aria-hidden className="glass overflow-hidden">
+      <div className="hero px-5 py-3.5">
+        <p className="text-xs text-text-muted">O cliente recebe assim (exemplo)</p>
         <p className="truncate text-[16px] font-semibold">{organization.name}</p>
       </div>
       <div className="px-5 py-4">
@@ -136,7 +92,7 @@ function Team() {
   const people = members.data?.filter((member) => member.active) ?? [];
   if (people.length === 0) return null;
   return (
-    <section aria-label="Quem trabalha na loja">
+    <section aria-label="Quem trabalha na loja" className="glass pane">
       <h2 className="pb-2 text-[14px] font-semibold">Equipe</h2>
       <ul className="row-list">
         {people.map((member) => (
@@ -208,18 +164,16 @@ export function SettingsLayout({
             <Initials name={organization.name} />
           </span>
         }
-      >
-        <Figures />
-      </PageHeader>
+      />
       <div
-        className={`grid items-start gap-5 lg:grid-cols-[250px_minmax(0,1fr)] ${
+        className={`grid items-start gap-4 lg:grid-cols-[250px_minmax(0,1fr)] ${
           preview ? 'xl:grid-cols-[230px_minmax(0,1fr)_270px]' : ''
         }`}
       >
         <nav
           ref={nav}
           aria-label="Configurações"
-          className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:sticky lg:top-6 lg:mx-0 lg:flex-col lg:gap-5 lg:overflow-visible lg:px-0"
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:sticky lg:top-[88px] lg:mx-0 lg:flex-col lg:gap-4 lg:overflow-visible lg:px-0"
         >
           {can('store.manage') ? (
             <div className="flex gap-2 lg:flex-col">
@@ -267,9 +221,9 @@ export function SettingsLayout({
             })}
           </div>
         </nav>
-        <div className="min-w-0 max-w-[960px]">{children}</div>
+        <div className="min-w-0">{children}</div>
         {preview ? (
-          <div className="hidden flex-col gap-5 xl:flex">
+          <div className="hidden flex-col gap-4 xl:flex">
             <Preview />
             <Team />
           </div>

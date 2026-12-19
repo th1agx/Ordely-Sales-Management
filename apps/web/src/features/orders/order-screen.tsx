@@ -157,9 +157,12 @@ function OrderView({ order }: { order: OrderDto }) {
                 : []),
             ]}
           />
-          {/* Logo abaixo dos números: o vão de baixo deles é o espaço antes das etapas. */}
-          <DollarRate currency={order.currency} className="-mt-3 text-[13px] text-text-muted" />
-          <OrderStages order={order} amount={(minor) => withUsd(amount(minor), usd(minor))} />
+          {cancelled ? null : (
+            <div className="glass pane">
+              <OrderStages order={order} amount={(minor) => withUsd(amount(minor), usd(minor))} />
+            </div>
+          )}
+          <DollarRate currency={order.currency} className="text-[12px] text-text-muted" />
         </PageHeader>
         <UnappliedPayments order={order} amount={amount} editable={selling} onResolved={apply} />
         <OrderFromSite order={order} amount={amount} />
@@ -177,7 +180,7 @@ function OrderView({ order }: { order: OrderDto }) {
           </div>
         ) : null}
 
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:grid-rows-[auto_1fr]">
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px] xl:grid-rows-[auto_1fr]">
           <div className="flex min-w-0 flex-col gap-4">
             <OrderItems
               order={order}

@@ -7,24 +7,25 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { EmptyState, PageHeader } from '@/components/page-header';
 import { Button, buttonClass } from '@/components/ui/button';
+import { TabPanel } from '@/components/ui/tab-panel';
 import { Initials } from '@/components/ui/initials';
-import { KeyFigures } from '@/components/ui/key-figures';
 import { SearchField } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
 import { StageTabs, TabTotal } from '@/components/ui/stage-tabs';
 import { PagedList, usePagedList } from '@/features/list/paged-list';
 import { useFilters, useSearchShortcut } from '@/features/list/use-filters';
-import { ordersApi } from '@/features/orders/api';
+import { ordersOverview } from '@/features/orders/queries';
 import { amountIn } from '@/features/orders/labels';
 import { whatsappUrl } from '@/features/orders/share';
 import { useSession } from '@/features/session/session-gate';
 import { formatPhone, formatShortDate } from '@/lib/format';
 import { messages } from '@/messages/pt-BR';
 import { type CustomerStatus, customersApi } from './api';
+import { customerCounts, firstStatus } from './queries';
 import { CustomerForm } from './customer-form';
 
 const TABS: { value: CustomerStatus; slug: string; label: string }[] = [
-  { value: 'owing', slug: 'saldo', label: 'Com saldo' },
+  { value: 'owing', slug: 'saldo', label: 'Devendo' },
   { value: 'active', slug: 'todos', label: 'Todos' },
   { value: 'archived', slug: 'arquivados', label: 'Arquivados' },
 ];
@@ -47,16 +48,7 @@ export function CustomersScreen() {
   const [creating, setCreating] = useState(false);
   const sort: Sort = SORTS.find((option) => option.slug === params.get('ordem'))?.value ?? 'name';
 
-  const counts = useQuery({
-    queryKey: ['customers', 'counts', term],
-    retry: 1,
-    queryFn: async () => {
-      const [owing, active, archived] = await Promise.all(
-        TABS.map((tab) => customersApi.list({ status: tab.value, search: term, limit: 1 })),
-      );
-      return { owing: owing!.total, active: active!.total, archived: archived!.total };
-    },
-  });
+  const counts = useQuery(customerCounts(term));
   // Sem escolha, quem deve vem primeiro; numa busca, todos.
   const chosen = TABS.find((tab) => tab.slug === params.get('situacao'))?.value;
   const status: CustomerStatus | undefined =
@@ -64,17 +56,14 @@ export function CustomersScreen() {
     (term
       ? 'active'
       : counts.data
-        ? counts.data.owing > 0
-          ? 'owing'
-          : 'active'
+        ? firstStatus(counts.data)
         : counts.isError
           ? 'active'
           : undefined);
 
   // O total em aberto da loja é do financeiro.
   const receivable = useQuery({
-    queryKey: ['orders', 'overview', ''],
-    queryFn: () => ordersApi.overview(),
+    ...ordersOverview(),
     enabled: can('finance.read'),
   });
 
@@ -92,34 +81,13 @@ export function CustomersScreen() {
           counts.data
             ? term
               ? `${counts.data.active} encontrados`
-              : `${counts.data.active} ativos · ${counts.data.owing} com saldo`
+              : `${counts.data.active} ativos · ${counts.data.owing} devendo`
             : undefined
         }
         actions={newCustomer}
-      >
-        {counts.data && !term ? (
-          <KeyFigures
-            figures={[
-              ...(receivable.data?.receivableMinor
-                ? [
-                    {
-                      label: 'A receber',
-                      value: amount(receivable.data.receivableMinor),
-                      note: 'de pedidos em aberto',
-                    },
-                  ]
-                : []),
-              { label: 'Com saldo', value: counts.data.owing, note: 'ainda devem' },
-              { label: 'Ativos', value: counts.data.active, note: 'cadastrados' },
-            ]}
-          />
-        ) : null}
-      </PageHeader>
+      />
       {counts.isError ? (
-        <div
-          role="alert"
-          className="mb-4 flex flex-wrap items-center gap-3 border-y border-border py-3 text-[13px]"
-        >
+        <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 text-[13px]">
           <span>Não foi possível atualizar as contagens de clientes.</span>
           <Button size="sm" onClick={() => void counts.refetch()}>
             Tentar novamente
@@ -127,30 +95,27 @@ export function CustomersScreen() {
         </div>
       ) : null}
       <div className="min-w-0">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
-          <div className="min-w-0 sm:w-80">
+        <div className="flex flex-col gap-2 lg:flex-row-reverse lg:items-center lg:justify-between">
+          <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
             <SearchField
-              full
               ref={searchRef}
               label="Buscar por nome ou telefone"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
+            {/* Numa busca, a ordem é a de semelhança. */}
+            {term ? null : (
+              <Select
+                label="Ordenar"
+                className="rounded-full! sm:w-52!"
+                value={sort}
+                options={SORTS.map(({ value, label }) => ({ value, label }))}
+                onChange={(value) =>
+                  set('ordem', SORTS.find((option) => option.value === value)!.slug)
+                }
+              />
+            )}
           </div>
-          {/* Numa busca, a ordem é a de semelhança. */}
-          {term ? null : (
-            <Select
-              label="Ordenar"
-              className="sm:w-56!"
-              value={sort}
-              options={SORTS.map(({ value, label }) => ({ value, label }))}
-              onChange={(value) =>
-                set('ordem', SORTS.find((option) => option.value === value)!.slug)
-              }
-            />
-          )}
-        </div>
-        <div className="mt-2">
           <StageTabs
             label="Situação"
             tabs={TABS.map(({ value, label }) => ({
@@ -162,37 +127,38 @@ export function CustomersScreen() {
             onChange={(value) => set('situacao', TABS.find((tab) => tab.value === value)!.slug)}
           />
         </div>
-        {status && counts.data ? (
-          <div>
-            <TabTotal
-              value={
-                status === 'owing' && !term && receivable.data?.receivableMinor
-                  ? amount(receivable.data.receivableMinor)
-                  : undefined
-              }
-            >
-              {status === 'owing' && !term && receivable.data?.receivableMinor ? (
-                <span>em aberto</span>
-              ) : null}
-              <span>
-                {counts.data[status]} {counts.data[status] === 1 ? 'cliente' : 'clientes'}
-              </span>
-            </TabTotal>
-          </div>
-        ) : null}
-        {status ? (
-          <List
-            key={status}
-            status={status}
-            term={term}
-            sort={sort}
-            selling={editable}
-            onCreate={editable ? () => setCreating(true) : undefined}
-            amount={amount}
-            onClear={() => setSearch('')}
-            onOpen={(customer) => router.push(`/clientes/${customer.number}`)}
-          />
-        ) : null}
+        <TabPanel index={TABS.findIndex((tab) => tab.value === status)}>
+          {status && counts.data ? (
+            <div>
+              <TabTotal
+                value={
+                  status === 'owing' && !term && receivable.data?.receivableMinor
+                    ? amount(receivable.data.receivableMinor)
+                    : undefined
+                }
+              >
+                {status === 'owing' && !term && receivable.data?.receivableMinor ? (
+                  <span>em aberto</span>
+                ) : null}
+                <span>
+                  {counts.data[status]} {counts.data[status] === 1 ? 'cliente' : 'clientes'}
+                </span>
+              </TabTotal>
+            </div>
+          ) : null}
+          {status ? (
+            <List
+              status={status}
+              term={term}
+              sort={sort}
+              selling={editable}
+              onCreate={editable ? () => setCreating(true) : undefined}
+              amount={amount}
+              onClear={() => setSearch('')}
+              onOpen={(customer) => router.push(`/clientes/${customer.number}`)}
+            />
+          ) : null}
+        </TabPanel>
       </div>
       {creating ? <CustomerForm customer={null} onClose={() => setCreating(false)} /> : null}
     </>
@@ -255,8 +221,8 @@ function List({
                   ) : null
                 }
               >
-                Só o nome é obrigatório. Cada cliente reúne pedidos, pagamentos e o que falta
-                receber.
+                Só o nome e o CPF ou CNPJ são obrigatórios. Cada cliente reúne pedidos, pagamentos e
+                o que falta receber.
               </EmptyState>
             ),
           }
@@ -264,7 +230,7 @@ function List({
     >
       {(items) => (
         <>
-          <ul aria-label={messages.nav.customers} className="row-list cards mt-3">
+          <ul aria-label={messages.nav.customers} className="glass row-list cards mt-3">
             {items.map((customer) => (
               <li key={customer.id} className="flex items-center gap-3">
                 <Row customer={customer} amount={amount} onOpen={() => onOpen(customer)} />

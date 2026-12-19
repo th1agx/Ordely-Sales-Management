@@ -3,8 +3,10 @@
 import type { CycleDto, CycleRowDto } from '@ordely/contracts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { EmptyState, Summary } from '@/components/page-header';
+import { EmptyState, PageHeader } from '@/components/page-header';
 import { Actions } from '@/components/ui/actions';
+import { Figure } from '@/components/ui/figure';
+import { TabPanel } from '@/components/ui/tab-panel';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
 import { SearchField } from '@/components/ui/field';
@@ -33,6 +35,7 @@ import { BatchPurchaseSheet } from './batch-sheet';
 import { cycleCsv } from './csv';
 import { CycleOrders, CyclePurchases } from './cycle-tables';
 import {
+  filterTabs,
   LIST_FILTERS,
   type ListFilter,
   STATE_LABELS,
@@ -72,6 +75,9 @@ const VIEWS: Record<View, string> = {
   purchases: 'Compras feitas',
 };
 
+const VIEW_ORDER = Object.keys(VIEWS) as View[];
+const FILTER_ORDER = Object.keys(LIST_FILTERS) as ListFilter[];
+
 export function CycleScreen({ id }: { id: string }) {
   const cycle = useQuery({ queryKey: cycleKey(id), queryFn: () => purchasingApi.cycle(id) });
   useCanonicalAddress(cycle.data ? recordPath('cycle', cycle.data.number) : null);
@@ -99,7 +105,6 @@ function CycleView({ cycle }: { cycle: CycleDto }) {
     queryKey: cycleResultKey(cycle.id),
     queryFn: () => resultsApi.cycle(cycle.id),
   });
-  const ordersTotal = cycle.orders.reduce((sum, order) => sum + BigInt(order.totalMinor), 0n);
   const fix = open
     ? (productId: string, purchaseId: string) => setPanel({ productId, purchaseId })
     : undefined;
@@ -200,167 +205,142 @@ function CycleView({ cycle }: { cycle: CycleDto }) {
   return (
     <>
       <div className="print:hidden">
-        <Summary
+        <PageHeader
           title={cycle.name}
           // No celular, um nome longo não pode empurrar o primeiro produto (DESIGN §4).
           oneLine
           back={{ href: '/compras', label: 'Compras' }}
-          aside={
-            <>
-              {/* No desktop, o que mais há na lista; no celular, pelo menu. */}
-              <StageTabs
-                inline
-                label="Ver"
-                className="max-md:hidden"
-                tabs={(Object.keys(VIEWS) as View[]).map((value) => ({
-                  value,
-                  label: VIEWS[value],
-                }))}
-                value={view}
-                onChange={setView}
-              />
-              {actions}
-            </>
-          }
           description={open ? 'Lista aberta' : 'Lista fechada'}
-          figure={cycle.missingUnits}
-          caption={cycle.missingUnits === 1 ? 'unidade falta' : 'unidades faltam'}
-          stats={[
-            { label: 'Gasto', value: amount(cycle.spentMinor) },
-            { label: 'Falta gastar', value: `≈ ${amount(cycle.remainingEstimateMinor)}` },
-            {
-              label: 'Sem estimativa',
-              value: `${cycle.productsWithoutEstimate} prod.`,
-              // Em zero, não ocupa espaço no celular.
-              wide: cycle.productsWithoutEstimate === 0,
-            },
-            { label: 'Pedidos na lista', value: amount(String(ordersTotal)), wide: true },
-            {
-              label: 'Despesas',
-              value: result.data ? amount(result.data.expensesMinor) : '–',
-              wide: true,
-            },
-          ]}
-        >
-          {cycle.neededUnits > 0 ? (
-            <progress
-              aria-label={`${covered} de ${cycle.neededUnits} unidades compradas`}
-              className="cycle-progress mt-2.5 md:mt-4"
-              max={cycle.neededUnits}
-              value={covered}
+          actions={actions}
+        />
+
+        {/* Os produtos à esquerda; à direita, o andamento e o resultado da lista. */}
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
+          <Progress cycle={cycle} covered={covered} amount={amount} />
+          <section
+            aria-label="Conteúdo da lista"
+            className="glass pane min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+          >
+            {/* No celular, os pedidos e as compras ficam no menu Ações. */}
+            <StageTabs
+              label="Ver"
+              className="mb-3 max-md:hidden"
+              tabs={VIEW_ORDER.map((value) => ({ value, label: VIEWS[value] }))}
+              value={view}
+              onChange={setView}
             />
-          ) : null}
-        </Summary>
+            <TabPanel index={VIEW_ORDER.indexOf(view)}>
+              {view === 'orders' ? <CycleOrders orders={cycle.orders} amount={amount} /> : null}
+              {view === 'purchases' ? (
+                <CyclePurchases cycle={cycle} amount={amount} onFix={fix} />
+              ) : null}
 
-        {view === 'orders' ? <CycleOrders orders={cycle.orders} amount={amount} /> : null}
-        {view === 'purchases' ? <CyclePurchases cycle={cycle} amount={amount} onFix={fix} /> : null}
-
-        <div className={view === 'products' ? '' : 'hidden'}>
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-4">
-              <div className="min-w-0 flex-1">
-                <SearchField
-                  full
-                  ref={searchRef}
-                  label="Produto, SKU ou cliente"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                />
-              </div>
-              <FilterTabs
-                label="Situação"
-                value={filter}
-                onChange={(value) =>
-                  set('filtro', value === fallback ? '' : LIST_FILTERS[value].slug || 'falta')
-                }
-                options={(Object.keys(LIST_FILTERS) as ListFilter[]).map((value) => ({
-                  value,
-                  label: LIST_FILTERS[value].label,
-                  count: inCategory.filter(LIST_FILTERS[value].match).length,
-                }))}
-              />
-            </div>
-            {open && cycle.ordersOutside > 0 ? (
-              // No celular, uma linha só: o primeiro produto precisa aparecer cedo.
-              <div className="flex items-center justify-between gap-2 rounded-md bg-accent-subtle py-1 pr-1 pl-3 md:px-4 md:py-3">
-                <p className="min-w-0 text-[13px] leading-4 md:text-[14px] md:leading-5">
-                  {cycle.ordersOutside === 1
-                    ? '1 pedido esperando fora desta lista.'
-                    : `${cycle.ordersOutside} pedidos esperando fora desta lista.`}
-                </p>
-                <Button size="sm" aria-label="Adicionar pedidos" onClick={() => setPanel('orders')}>
-                  Adicionar<span className="max-md:hidden"> pedidos</span>
-                </Button>
-              </div>
-            ) : null}
-            {categories.length > 1 ? (
-              <StageTabs
-                label="Categoria"
-                tabs={[ALL, ...categories].map((name) => ({ value: name, label: name }))}
-                value={category}
-                onChange={(value) => set('categoria', value === ALL ? '' : value)}
-              />
-            ) : null}
-          </div>
-          {categories.length > 1 && visible.length > 0 ? (
-            // No celular, em "Todas", o cabeçalho já diz quanto falta gastar.
-            <div className={category === ALL ? 'max-md:hidden' : ''}>
-              <TabTotal value={toSpend > 0n ? `≈ ${amount(String(toSpend))}` : undefined}>
-                {toSpend > 0n ? <span>a gastar</span> : null}
-                <span>
-                  {visible.length} {visible.length === 1 ? 'produto' : 'produtos'}
-                </span>
-              </TabTotal>
-            </div>
-          ) : null}
-
-          {visible.length === 0 ? (
-            <EmptyState>
-              {cycle.rows.length === 0 ? (
-                'Esta lista não tem produtos.'
-              ) : filter === 'missing' && !term ? (
-                'Não falta comprar nada nesta lista.'
-              ) : (
-                <>
-                  <p>Nenhum produto com esses filtros.</p>
-                  <Button
-                    className="mt-3"
-                    onClick={() => {
-                      setSearch('');
-                      set('filtro', 'todos');
-                    }}
-                  >
-                    Ver todos
-                  </Button>
-                </>
-              )}
-            </EmptyState>
-          ) : (
-            <>
-              {/* Os valores da linha não têm rótulo próprio: o cabeçalho diz o que é cada um. */}
-              <div
-                aria-hidden
-                className="mt-2 hidden justify-end gap-6 px-3 pb-1.5 text-xs text-text-muted lg:flex"
-              >
-                <span className="w-28 text-right">Falta gastar</span>
-                <span className="hidden w-28 text-right xl:block">Gasto</span>
-              </div>
-              <ul className="row-list mt-1 mb-4 lg:mt-0">
-                {visible.map((row) => (
-                  <li key={row.productId}>
-                    <ProductLine
-                      row={row}
-                      category={categories.length > 1 && category === ALL ? categoryOf(row) : null}
-                      amount={amount}
-                      onOpen={() => setPanel({ productId: row.productId })}
+              <div className={view === 'products' ? '' : 'hidden'}>
+                <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-2 md:flex-row-reverse md:items-center md:justify-between">
+                    <SearchField
+                      ref={searchRef}
+                      label="Produto, SKU ou cliente"
+                      value={search}
+                      onChange={(event) => setSearch(event.target.value)}
                     />
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+                    <FilterTabs
+                      soft
+                      label="Situação"
+                      value={filter}
+                      onChange={(value) =>
+                        set('filtro', value === fallback ? '' : LIST_FILTERS[value].slug || 'falta')
+                      }
+                      options={filterTabs(inCategory, filter)}
+                    />
+                  </div>
+                  {open && cycle.ordersOutside > 0 ? (
+                    // No celular, uma linha só: o primeiro produto precisa aparecer cedo.
+                    <div className="flex items-center justify-between gap-2 rounded-md bg-accent-subtle py-1 pr-1 pl-3 md:px-4 md:py-3">
+                      <p className="min-w-0 text-[13px] leading-4 md:text-[14px] md:leading-5">
+                        {cycle.ordersOutside === 1
+                          ? '1 pedido esperando fora desta lista.'
+                          : `${cycle.ordersOutside} pedidos esperando fora desta lista.`}
+                      </p>
+                      <Button
+                        size="sm"
+                        aria-label="Adicionar pedidos"
+                        onClick={() => setPanel('orders')}
+                      >
+                        Adicionar<span className="max-md:hidden"> pedidos</span>
+                      </Button>
+                    </div>
+                  ) : null}
+                  {categories.length > 1 ? (
+                    <StageTabs
+                      soft
+                      label="Categoria"
+                      tabs={[ALL, ...categories].map((name) => ({ value: name, label: name }))}
+                      value={category}
+                      onChange={(value) => set('categoria', value === ALL ? '' : value)}
+                    />
+                  ) : null}
+                </div>
+                {categories.length > 1 && visible.length > 0 ? (
+                  // No celular, em "Todas", o cabeçalho já diz quanto falta gastar.
+                  <div className={category === ALL ? 'max-md:hidden' : ''}>
+                    <TabTotal value={toSpend > 0n ? `≈ ${amount(String(toSpend))}` : undefined}>
+                      {toSpend > 0n ? <span>a gastar</span> : null}
+                      <span>
+                        {visible.length} {visible.length === 1 ? 'produto' : 'produtos'}
+                      </span>
+                    </TabTotal>
+                  </div>
+                ) : null}
+
+                <TabPanel index={FILTER_ORDER.indexOf(filter)}>
+                  {visible.length === 0 ? (
+                    <EmptyState>
+                      {cycle.rows.length === 0 ? (
+                        'Esta lista não tem produtos.'
+                      ) : filter === 'missing' && !term ? (
+                        'Não falta comprar nada nesta lista.'
+                      ) : (
+                        <>
+                          <p>Nenhum produto com esses filtros.</p>
+                          <Button
+                            className="mt-3"
+                            onClick={() => {
+                              setSearch('');
+                              set('filtro', 'todos');
+                            }}
+                          >
+                            Ver todos
+                          </Button>
+                        </>
+                      )}
+                    </EmptyState>
+                  ) : (
+                    <>
+                      <ul className="row-list mt-2">
+                        {visible.map((row) => (
+                          <li key={row.productId}>
+                            <ProductLine
+                              row={row}
+                              category={
+                                categories.length > 1 && category === ALL ? categoryOf(row) : null
+                              }
+                              amount={amount}
+                              onOpen={() => setPanel({ productId: row.productId })}
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </TabPanel>
+              </div>
+            </TabPanel>
+          </section>
+          <div className="min-w-0 lg:col-start-2">
+            <CycleResultSection cycleId={cycle.id} base={base} open={open} />
+          </div>
         </div>
-        <CycleResultSection cycleId={cycle.id} base={base} open={open} />
       </div>
 
       <PrintList cycle={cycle} />
@@ -422,6 +402,65 @@ function CycleView({ cycle }: { cycle: CycleDto }) {
   );
 }
 
+/** O andamento da lista: o que falta comprar ou, depois de fechada, o que foi gasto. */
+function Progress({
+  cycle,
+  covered,
+  amount,
+}: {
+  cycle: CycleDto;
+  covered: number;
+  amount: (minor: string) => string;
+}) {
+  const open = cycle.status === 'open';
+  const facts: [string, string][] = open
+    ? [
+        ['Falta gastar', `≈ ${amount(cycle.remainingEstimateMinor)}`],
+        ['Gasto', amount(cycle.spentMinor)],
+      ]
+    : [];
+  if (cycle.productsWithoutEstimate > 0) {
+    facts.push(['Sem estimativa', `${cycle.productsWithoutEstimate} prod.`]);
+  }
+  return (
+    <section aria-label="Andamento" className="glass pane hero min-w-0 lg:col-start-2">
+      <p className="text-[13px] text-text-muted">{open ? 'Falta comprar' : 'Gasto na lista'}</p>
+      <p className="font-display text-[30px] font-medium leading-10">
+        <Figure
+          text={
+            open
+              ? `${cycle.missingUnits} ${cycle.missingUnits === 1 ? 'unidade' : 'unidades'}`
+              : amount(cycle.spentMinor)
+          }
+        />
+      </p>
+      {cycle.neededUnits > 0 ? (
+        <>
+          <progress
+            aria-label={`${covered} de ${cycle.neededUnits} unidades compradas`}
+            className="cycle-progress mt-2"
+            max={cycle.neededUnits}
+            value={covered}
+          />
+          <p className="mt-1.5 text-xs text-text-muted">
+            {covered} de {cycle.neededUnits} compradas
+          </p>
+        </>
+      ) : null}
+      {facts.length > 0 ? (
+        <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[13px]">
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-xs text-text-muted">{label}</dt>
+              <dd className="font-semibold">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+    </section>
+  );
+}
+
 function ProductLine({
   row,
   category,
@@ -435,11 +474,12 @@ function ProductLine({
   onOpen: () => void;
 }) {
   const waiting = waitingFor(row);
+  const toSpend = row.missing > 0 && !row.unavailable;
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="-mx-3 flex min-h-16 w-[calc(100%+1.5rem)] items-center gap-3 px-3 py-2.5 text-left -outline-offset-2 hover:bg-surface-subtle"
+      className="flex min-h-14 w-full items-center gap-3 py-2 text-left"
     >
       <Tile
         state={row.unavailable ? 'unavailable' : row.missing === 0 ? 'done' : 'pending'}
@@ -472,22 +512,20 @@ function ProductLine({
         ) : (
           <span className="text-xs text-text-muted">{row.bought} de sobra</span>
         )}
-        <span className="text-right font-mono text-xs lg:w-28">
-          {row.missing > 0 && !row.unavailable ? (
-            <>
-              <span className="sr-only">Falta gastar: </span>
+        <span className="text-right text-[13px] lg:w-32">
+          {toSpend ? (
+            <span className="block font-semibold">
               {row.remainingEstimateMinor === null
                 ? 'sem estimativa'
                 : `≈ ${amount(row.remainingEstimateMinor)}`}
-            </>
+              <span className="ml-1 text-xs font-normal text-text-muted">a gastar</span>
+            </span>
           ) : null}
-        </span>
-        <span className="hidden w-28 text-right font-mono text-xs xl:block">
           {row.spentMinor === '0' ? null : (
-            <>
-              <span className="sr-only">Gasto: </span>
+            <span className={toSpend ? 'block text-xs text-text-muted' : 'block font-semibold'}>
               {amount(row.spentMinor)}
-            </>
+              <span className="ml-1 text-xs font-normal text-text-muted">gasto</span>
+            </span>
           )}
         </span>
       </span>

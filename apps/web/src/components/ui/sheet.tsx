@@ -5,6 +5,7 @@ import { Dialog } from 'radix-ui';
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import { type Back, BackButton } from './back-button';
 import { buttonClass } from './button';
+import { RequiredNote } from './field';
 
 const EXIT_MS = 140;
 
@@ -92,7 +93,7 @@ export function Sheet({
             event.preventDefault();
             opener.current?.focus();
           }}
-          className="sheet fixed inset-x-0 bottom-0 z-40 flex max-h-[92dvh] flex-col rounded-t-lg border border-border bg-surface text-text md:inset-y-3 md:left-auto md:right-3 md:max-h-none md:w-[460px] md:rounded-lg"
+          className="sheet fixed inset-x-0 bottom-0 z-40 flex max-h-[92dvh] flex-col rounded-t-lg border border-border-strong text-text md:inset-y-3 md:left-auto md:right-3 md:max-h-none md:w-[460px] md:rounded-lg"
         >
           <header className="flex items-center gap-3 border-b border-border px-5 py-3.5">
             {back ? <BackButton {...back} iconOnly /> : null}
@@ -110,6 +111,7 @@ export function Sheet({
           </header>
           {/* Rolável pelo teclado mesmo quando todos os campos estão travados. */}
           <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto px-5 py-4 -outline-offset-2">
+            <RequiredNote className="mb-3" />
             {children}
           </div>
           {footer ? (

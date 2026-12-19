@@ -13,6 +13,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Check, Minus } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { TabPanel } from '@/components/ui/tab-panel';
 import { StageTabs } from '@/components/ui/stage-tabs';
 import { StatusDot, type StatusTone } from '@/components/ui/status-indicator';
 import { useToast } from '@/components/ui/toast';
@@ -34,8 +35,6 @@ const dot: Record<Tone, StatusTone> = {
 };
 
 /** Uma folha dividida por filetes, como o painel (DESIGN §9). */
-const sheet = 'grid gap-px overflow-hidden rounded-lg border border-border bg-border';
-
 const annualLabel = (months: number) =>
   months >= 12
     ? 'Anual'
@@ -67,7 +66,6 @@ export function PlanScreen() {
               </div>
               <StageTabs
                 label="Período de cobrança"
-                inline
                 value={period}
                 onChange={setPeriod}
                 tabs={[
@@ -76,12 +74,14 @@ export function PlanScreen() {
                 ]}
               />
             </header>
-            <Comparison
-              data={data}
-              period={period}
-              owner={owner}
-              onChoose={(plan) => setChoice(plan)}
-            />
+            <TabPanel index={period === 'annual' ? 1 : 0}>
+              <Comparison
+                data={data}
+                period={period}
+                owner={owner}
+                onChoose={(plan) => setChoice(plan)}
+              />
+            </TabPanel>
             {owner ? null : (
               <p className="pt-3 text-[13px] text-text-muted">
                 Só o Proprietário da loja assina, troca de plano ou cancela.
@@ -120,11 +120,14 @@ function MyPlan({
   const cancelable =
     owner && (data.status === 'trialing' || data.status === 'active' || data.status === 'past_due');
   return (
-    <section aria-label="Meu plano" className={`${sheet} lg:grid-cols-[minmax(0,1.6fr)_1fr]`}>
-      <div className="flex flex-col gap-3 bg-surface p-5 md:p-6">
+    <section
+      aria-label="Meu plano"
+      className="glass grid gap-6 p-5 md:p-6 lg:grid-cols-[minmax(0,1.6fr)_1fr] lg:gap-10"
+    >
+      <div className="flex flex-col gap-3">
         <p className="text-[13px] text-text-muted">Meu plano</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <h2 className="font-display text-[28px] font-semibold leading-9 tracking-tight">
+          <h2 className="font-display text-[28px] font-semibold leading-9">
             {data.status === 'pilot' ? 'Gratuito' : data.planName}
           </h2>
           <span className="inline-flex items-center gap-1.5 text-[13px] font-medium">
@@ -149,7 +152,7 @@ function MyPlan({
           </div>
         ) : null}
       </div>
-      <dl className="flex flex-col justify-center gap-5 bg-surface p-5 md:p-6">
+      <dl className="grid grid-cols-2 items-start gap-5">
         <Usage
           label="Pessoas"
           used={data.usage.people + data.usage.pendingInvitations}
@@ -190,9 +193,9 @@ function Usage({
         <span className="text-text-muted">{label}</span>
       </dt>
       <dd>
-        <span className="font-mono text-[20px] font-semibold">{used}</span>
+        <span className="mr-2 font-mono text-[20px] font-semibold leading-8">{used}</span>
         <span className="text-[13px] text-text-muted">
-          {max === null ? ' · sem limite' : ` de ${max.toLocaleString('pt-BR')}`}
+          {max === null ? 'sem limite' : `de ${max.toLocaleString('pt-BR')}`}
           {note ? ` · ${note}` : ''}
         </span>
         {max === null ? null : <Meter value={Math.min(used, max)} max={max} color={color} />}
@@ -239,7 +242,8 @@ function Comparison({
 }) {
   const catalog = catalogFromDto(data.catalog);
   return (
-    <div className={`${sheet} md:grid-cols-3`}>
+    // Nome, preço, botão e itens ficam nas mesmas linhas nos três, seja qual for o texto.
+    <div className="grid gap-4 md:grid-cols-3 md:grid-rows-[auto_auto_auto_1fr] md:gap-y-0">
       {PLAN_IDS.map((id) => {
         const plan = catalog.plans[id];
         const action = planAction(data, id);
@@ -249,8 +253,8 @@ function Comparison({
           <article
             key={id}
             aria-label={`Plano ${plan.name}`}
-            className={`relative flex flex-col gap-4 bg-surface p-5 md:p-6 ${
-              current ? 'shadow-[inset_0_3px_0_var(--accent)]' : ''
+            className={`glass lift flex flex-col gap-5 p-5 md:row-span-4 md:grid md:grid-rows-subgrid md:p-6 ${
+              current ? 'border-accent!' : ''
             }`}
           >
             <header>
@@ -264,16 +268,16 @@ function Comparison({
                   </span>
                 ) : null}
               </div>
-              <p className="text-[13px] text-text-muted">{taglines[id]}</p>
+              <p className="mt-1.5 text-[13px] text-text-muted">{taglines[id]}</p>
             </header>
             <div>
-              <p>
-                <span className="font-display text-[32px] font-semibold leading-10 tracking-tight">
+              <p className="flex items-baseline gap-2">
+                <span className="font-display text-[32px] font-semibold leading-10">
                   {reais(monthlyEquivalent(plan, period, catalog.annualMonths))}
                 </span>
-                <span className="text-[13px] text-text-muted"> por mês</span>
+                <span className="text-[13px] text-text-muted">por mês</span>
               </p>
-              <p className="h-5 text-[12px] text-text-muted">
+              <p className="mt-1 text-[12px] text-text-muted">
                 {period === 'annual'
                   ? `${reais(pricePerPeriod(plan, 'annual', catalog.annualMonths))} por ano, em vez de ${reais(plan.priceMonthlyMinor * 12n)}`
                   : 'cobrado todo mês, sem fidelidade'}
@@ -288,7 +292,7 @@ function Comparison({
                 </Button>
               )
             ) : null}
-            <ul className="flex flex-col gap-2 border-t border-border pt-4">
+            <ul className="flex flex-col gap-2.5">
               <Included yes>
                 {plan.people === 1 ? '1 pessoa' : `Até ${plan.people} pessoas`}
               </Included>
@@ -340,13 +344,13 @@ const questions = (trialDays: number): [string, string][] => [
 
 function Billing({ trialDays }: { trialDays: number }) {
   return (
-    <section aria-labelledby="cobranca">
+    <section aria-labelledby="cobranca" className="glass p-5 md:p-6">
       <h2 id="cobranca" className="mb-3 text-[17px] font-semibold">
         Como funciona a cobrança
       </h2>
-      <dl className="grid gap-x-10 border-t border-border md:grid-cols-2">
+      <dl className="grid gap-x-10 gap-y-5 md:grid-cols-2">
         {questions(trialDays).map(([question, answer]) => (
-          <div key={question} className="border-b border-border py-3.5">
+          <div key={question}>
             <dt className="text-[14px] font-semibold">{question}</dt>
             <dd className="pt-1 text-[13px] leading-5 text-text-muted">{answer}</dd>
           </div>
@@ -366,7 +370,7 @@ function Export() {
   return (
     <section
       aria-labelledby="exportar"
-      className="flex flex-wrap items-center justify-between gap-4 border-y border-border py-4"
+      className="glass flex flex-wrap items-center justify-between gap-4 p-5 md:p-6"
     >
       <div className="max-w-[60ch]">
         <h2 id="exportar" className="text-[14px] font-semibold">

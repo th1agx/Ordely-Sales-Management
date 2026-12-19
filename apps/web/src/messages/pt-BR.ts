@@ -12,8 +12,7 @@ export const messages = {
     newOrder: 'Novo pedido',
     more: 'Mais',
     settings: 'Configurações',
-    theme: { label: 'Modo escuro', on: 'ligado', off: 'desligado' },
-    groups: { operation: 'Operação', money: 'Dinheiro', records: 'Cadastros' },
+    theme: { toLight: 'Usar o tema claro', toDark: 'Usar o tema escuro' },
   },
   empty: {
     orders: 'Os pedidos dos seus clientes aparecem aqui.',

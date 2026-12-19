@@ -1,6 +1,6 @@
 'use client';
 
-import type { OrderFilter, OrderOverviewDto, OrderSummaryDto } from '@ordely/contracts';
+import type { OrderFilter, OrderSummaryDto } from '@ordely/contracts';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import Link from 'next/link';
@@ -8,8 +8,8 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { EmptyState, PageHeader } from '@/components/page-header';
 import { Button, buttonClass } from '@/components/ui/button';
+import { TabPanel } from '@/components/ui/tab-panel';
 import { SearchField } from '@/components/ui/field';
-import { KeyFigures } from '@/components/ui/key-figures';
 import { Pagination, pageRange, usePage } from '@/components/ui/pagination';
 import { ListSkeleton } from '@/components/ui/record-list';
 import { StageTabs, TabTotal } from '@/components/ui/stage-tabs';
@@ -19,7 +19,7 @@ import { useSession } from '@/features/session/session-gate';
 import { QueryState } from '@/features/settings/section';
 import { useMedia } from '@/lib/use-media';
 import { messages } from '@/messages/pt-BR';
-import { ordersApi } from './api';
+import { firstStage, ORDERS_PAGE, ordersList, ordersOverview } from './queries';
 import { amountIn } from './labels';
 import { OrderRail } from './order-rail';
 import { OrderRows } from './order-rows';
@@ -48,7 +48,7 @@ const STAGES: Stage[] = [
   stage(
     'ready',
     'prontos',
-    'Entregar',
+    'Para entregar',
     'balanceMinor',
     'a receber na entrega',
     'Nada para entregar agora.',
@@ -56,7 +56,7 @@ const STAGES: Stage[] = [
   stage(
     'awaiting',
     'aguardando',
-    'Comprar',
+    'Para comprar',
     'totalMinor',
     'em pedidos esperando compra',
     'Nada para comprar agora.',
@@ -64,7 +64,7 @@ const STAGES: Stage[] = [
   stage(
     'to_receive',
     'receber',
-    'Receber',
+    'A receber',
     'balanceMinor',
     'em aberto de pedidos entregues',
     'Nenhum pedido entregue com saldo.',
@@ -90,19 +90,13 @@ const STAGES: Stage[] = [
   stage(
     'with_balance',
     'saldo',
-    'Com saldo',
+    'Em aberto',
     'balanceMinor',
     'a receber',
     'Nenhum pedido com saldo.',
   ),
 ];
 
-/** Sem escolha, abre na primeira etapa que tem algo a fazer. */
-function firstStage(counts: OrderOverviewDto['counts']): OrderFilter {
-  return (['ready', 'awaiting', 'to_receive'] as const).find((name) => counts[name] > 0) ?? 'all';
-}
-
-const ORDERS_PAGE = 30;
 const WIDE = '(min-width: 1280px)';
 
 export function OrdersScreen() {
@@ -115,10 +109,7 @@ export function OrdersScreen() {
   const customerId = params.get('cliente') ?? undefined;
   const chosen = STAGES.find((item) => item.slug === params.get('filtro'));
 
-  const overview = useQuery({
-    queryKey: ['orders', 'overview', customerId ?? ''],
-    queryFn: () => ordersApi.overview(customerId),
-  });
+  const overview = useQuery(ordersOverview(customerId));
   const counts = overview.data?.counts;
   // Quem busca um nome ou filtra um cliente procura em todas as etapas.
   const fallback: OrderFilter | undefined =
@@ -132,17 +123,7 @@ export function OrdersScreen() {
     enabled: Boolean(customerId),
   });
   const list = useInfiniteQuery({
-    queryKey: ['orders', 'list', filter, term, customerId ?? ''],
-    queryFn: ({ pageParam }) =>
-      ordersApi.list({
-        filter: filter!,
-        search: term,
-        ...(customerId ? { customerId } : {}),
-        ...(pageParam ? { cursor: pageParam } : {}),
-        limit: ORDERS_PAGE,
-      }),
-    initialPageParam: 0,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    ...ordersList(filter, term, customerId),
     placeholderData: keepPreviousData,
     enabled: filter !== undefined,
   });
@@ -193,34 +174,8 @@ export function OrdersScreen() {
             </Link>
           ) : undefined
         }
-      >
-        {counts ? (
-          <KeyFigures
-            figures={[
-              {
-                label: 'Para comprar',
-                value: counts.awaiting,
-                note: counts.awaiting === 1 ? 'pedido esperando' : 'pedidos esperando',
-              },
-              {
-                label: 'Prontos para entrega',
-                value: counts.ready,
-                note: counts.ready === 1 ? 'pedido' : 'pedidos',
-              },
-              ...(overview.data?.receivableMinor && (can('finance.read') || customerId)
-                ? [
-                    {
-                      label: 'A receber',
-                      value: amount(overview.data.receivableMinor),
-                      note: `${counts.to_receive} ${counts.to_receive === 1 ? 'entregue' : 'entregues'} com saldo`,
-                    },
-                  ]
-                : []),
-            ]}
-          />
-        ) : null}
-      </PageHeader>
-      <div className={selected ? 'grid grid-cols-[minmax(0,1fr)_380px] items-start gap-6' : ''}>
+      />
+      <div className={selected ? 'grid grid-cols-[minmax(0,1fr)_380px] items-start gap-4' : ''}>
         <div className="@container min-w-0">
           <div className="flex flex-col gap-2 @4xl:flex-row-reverse @4xl:items-center @4xl:justify-between">
             <SearchField
@@ -247,81 +202,86 @@ export function OrdersScreen() {
               }
             />
           </div>
-          {current && counts ? (
-            <TabTotal value={sums && sum && !term ? amount(sum) : undefined}>
-              {sums && sum && !term ? (
-                <>
-                  <Usd minor={sum} currency={organization.baseCurrency} className="" />
-                  <span>{current.sum.text}</span>
-                </>
-              ) : null}
-              {total === undefined ? null : (
-                <span>
-                  {total} {total === 1 ? 'pedido' : 'pedidos'}
-                </span>
-              )}
-            </TabTotal>
-          ) : null}
-
-          {!orders ? (
-            list.error || overview.error ? (
-              <QueryState
-                error={list.error ?? overview.error}
-                onRetry={() => {
-                  void overview.refetch();
-                  void list.refetch();
-                }}
-              />
-            ) : (
-              <ListSkeleton />
-            )
-          ) : orders.length === 0 ? (
-            counts?.all === 0 && !filtered ? (
-              <EmptyState
-                title="Nenhum pedido ainda"
-                action={
-                  selling ? (
-                    <Link href="/pedidos/novo" className={buttonClass('primary')}>
-                      Registrar o primeiro pedido
-                    </Link>
-                  ) : null
-                }
-              >
-                {messages.empty.orders}
-              </EmptyState>
-            ) : (
-              <EmptyState>
-                {filtered ? (
+          <TabPanel
+            index={STAGES.findIndex((item) => item.filter === filter)}
+            pending={list.isPlaceholderData}
+          >
+            {current && counts ? (
+              <TabTotal value={sums && sum && !term ? amount(sum) : undefined}>
+                {sums && sum && !term ? (
                   <>
-                    <p>Nenhum pedido com esses filtros.</p>
-                    <Button
-                      className="mt-3"
-                      onClick={() => {
-                        setSearch('');
-                        router.replace('/pedidos', { scroll: false });
-                      }}
-                    >
-                      Limpar filtros
-                    </Button>
+                    <Usd minor={sum} currency={organization.baseCurrency} className="" />
+                    <span>{current.sum.text}</span>
                   </>
-                ) : (
-                  <p>{current?.empty}</p>
+                ) : null}
+                {total === undefined ? null : (
+                  <span>
+                    {total} {total === 1 ? 'pedido' : 'pedidos'}
+                  </span>
                 )}
-              </EmptyState>
-            )
-          ) : (
-            <>
-              <OrderRows orders={orders} selected={selected} onOpen={open} />
-              <Pagination
-                label="pedidos"
-                range={pageRange(page, ORDERS_PAGE, orders.length, total)}
-                total={total}
-                hasNext={page < loaded || Boolean(list.hasNextPage)}
-                busy={list.isFetchingNextPage}
-                onChange={turn}
-              />
-            </>
-          )}
+              </TabTotal>
+            ) : null}
+
+            {!orders ? (
+              list.error || overview.error ? (
+                <QueryState
+                  error={list.error ?? overview.error}
+                  onRetry={() => {
+                    void overview.refetch();
+                    void list.refetch();
+                  }}
+                />
+              ) : (
+                <ListSkeleton />
+              )
+            ) : orders.length === 0 ? (
+              counts?.all === 0 && !filtered ? (
+                <EmptyState
+                  title="Nenhum pedido ainda"
+                  action={
+                    selling ? (
+                      <Link href="/pedidos/novo" className={buttonClass('primary')}>
+                        Registrar o primeiro pedido
+                      </Link>
+                    ) : null
+                  }
+                >
+                  {messages.empty.orders}
+                </EmptyState>
+              ) : (
+                <EmptyState>
+                  {filtered ? (
+                    <>
+                      <p>Nenhum pedido com esses filtros.</p>
+                      <Button
+                        className="mt-3"
+                        onClick={() => {
+                          setSearch('');
+                          router.replace('/pedidos', { scroll: false });
+                        }}
+                      >
+                        Limpar filtros
+                      </Button>
+                    </>
+                  ) : (
+                    <p>{current?.empty}</p>
+                  )}
+                </EmptyState>
+              )
+            ) : (
+              <>
+                <OrderRows orders={orders} selected={selected} onOpen={open} />
+                <Pagination
+                  label="pedidos"
+                  range={pageRange(page, ORDERS_PAGE, orders.length, total)}
+                  total={total}
+                  hasNext={page < loaded || Boolean(list.hasNextPage)}
+                  busy={list.isFetchingNextPage}
+                  onChange={turn}
+                />
+              </>
+            )}
+          </TabPanel>
         </div>
         {selected ? <OrderRail id={selected} onClose={() => setPicked(null)} /> : null}
       </div>

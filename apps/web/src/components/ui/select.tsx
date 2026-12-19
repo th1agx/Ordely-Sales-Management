@@ -2,7 +2,7 @@
 
 import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 import { Select as Primitive } from 'radix-ui';
-import { controlClass } from './field';
+import { controlClass, FieldLabel } from './field';
 
 export interface SelectOption<T extends string> {
   value: T;
@@ -23,11 +23,13 @@ export function Select<T extends string>({
   onChange,
   disabled = false,
   showLabel = false,
+  required = false,
   className = '',
 }: {
   /** Nome falado do controle; com `showLabel`, também o rótulo acima dele. */
   label: string;
   showLabel?: boolean;
+  required?: boolean;
   value: T;
   options: readonly SelectOption<T>[];
   onChange: (value: T) => void;
@@ -42,6 +44,7 @@ export function Select<T extends string>({
     >
       <Primitive.Trigger
         aria-label={label}
+        aria-required={required || undefined}
         className={`${controlClass} flex items-center justify-between gap-2 text-left ${className}`}
       >
         <span className="truncate">
@@ -94,9 +97,9 @@ export function Select<T extends string>({
   if (!showLabel) return control;
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <span aria-hidden className="text-[13px] font-medium text-text">
+      <FieldLabel hidden required={required}>
         {label}
-      </span>
+      </FieldLabel>
       {control}
     </div>
   );

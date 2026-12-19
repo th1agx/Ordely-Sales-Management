@@ -58,7 +58,7 @@ function Name() {
   return (
     <Section title="Seus dados" description="Como você aparece no histórico da loja.">
       <form noValidate className="flex flex-col gap-4 pt-1 pb-4" onSubmit={submit}>
-        <Field label="Seu nome">
+        <Field label="Seu nome" required>
           <Input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
         <Field label="E-mail">
@@ -104,7 +104,7 @@ function Password() {
   return (
     <Section title="Senha" description="Trocar a senha desconecta os outros aparelhos.">
       <form noValidate className="flex flex-col gap-4 pt-1 pb-4" onSubmit={submit}>
-        <Field label="Senha atual">
+        <Field label="Senha atual" required>
           <Input
             type="password"
             autoComplete="current-password"
@@ -112,7 +112,7 @@ function Password() {
             onChange={(event) => setCurrent(event.target.value)}
           />
         </Field>
-        <Field label="Nova senha" hint={`Pelo menos ${PASSWORD_MIN_LENGTH} caracteres.`}>
+        <Field label="Nova senha" required hint={`Pelo menos ${PASSWORD_MIN_LENGTH} caracteres.`}>
           <Input
             type="password"
             autoComplete="new-password"

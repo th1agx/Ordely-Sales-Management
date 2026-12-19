@@ -96,7 +96,7 @@ export function ExpenseSheet({
             ? 'Entra no custo dos pedidos desta lista, na proporção do que foi comprado para cada um.'
             : 'Não entra no custo de nenhum pedido: aparece no resultado do período.'}
         </p>
-        <Field label="Descrição">
+        <Field label="Descrição" required>
           <Input
             maxLength={120}
             value={description}
@@ -107,6 +107,7 @@ export function ExpenseSheet({
           <Select
             showLabel
             label="Moeda"
+            required
             value={currency}
             options={currencyOptions}
             onChange={(next) => {
@@ -114,12 +115,12 @@ export function ExpenseSheet({
               setRate(rates[next]?.replace('.', ',') ?? '');
             }}
           />
-          <Field label="Valor">
+          <Field label="Valor" required>
             <MoneyInput label="Valor" currency={currency} value={value} onChange={setValue} />
           </Field>
         </div>
         {currency === base ? null : (
-          <Field label={`Taxa: 1 ${currency} em ${base}`}>
+          <Field label={`Taxa: 1 ${currency} em ${base}`} required>
             <Input
               inputMode="decimal"
               value={rate}
@@ -131,7 +132,7 @@ export function ExpenseSheet({
         {currency === 'USD' && listRate !== null ? (
           <p className="text-[13px] text-text-muted">Taxa das trocas de câmbio desta lista.</p>
         ) : null}
-        <DateField label="Data" value={date} onChange={setDate} />
+        <DateField label="Data" required value={date} onChange={setDate} />
         <FormError message={problem ?? save.error?.message} />
       </form>
     </Sheet>

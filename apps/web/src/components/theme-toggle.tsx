@@ -1,38 +1,32 @@
 'use client';
 
+import { Moon, Sun } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import { toggleTheme } from '@/lib/theme';
 import { messages } from '@/messages/pt-BR';
 
 /**
- * Interruptor do modo escuro, desenhado como um pedaço de céu: o sol atravessa e vira lua. Quem
- * desenha o estado é o CSS, porque o servidor não sabe o tema do sistema.
+ * Troca entre o tema claro e o escuro (DESIGN §2). Os dois desenhos estão sempre no botão e o CSS
+ * mostra o do tema para onde ele leva: assim o servidor e o navegador desenham o mesmo.
  */
 export function ThemeToggle({ className = '' }: { className?: string }) {
-  const { label, on, off } = messages.nav.theme;
+  const { toLight, toDark } = messages.nav.theme;
   const onClick = ({ currentTarget, detail }: MouseEvent<HTMLButtonElement>) => {
-    const sky = currentTarget.querySelector('.theme-sky')?.getBoundingClientRect();
+    const box = currentTarget.getBoundingClientRect();
     // Pelo teclado (detail 0), a troca é imediata.
-    toggleTheme(
-      detail > 0 && sky ? { x: sky.x + sky.width / 2, y: sky.y + sky.height / 2 } : undefined,
-    );
+    toggleTheme(detail > 0 ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : undefined);
   };
   return (
     <button
       type="button"
       onClick={onClick}
-      title={label}
-      className={`theme-toggle relative flex rounded-full pointer-coarse:before:absolute pointer-coarse:before:-inset-3 ${className}`}
+      className={`flex size-11 shrink-0 items-center justify-center rounded-full text-text-muted hover:text-text ${className}`}
     >
-      <span aria-hidden className="theme-sky">
-        <span className="theme-stars" />
-        <span className="theme-cloud" />
-        <span className="theme-orb" />
-      </span>
-      {/* Sem texto à vista: o nome e o estado ficam para o leitor de tela. */}
+      <Sun size={18} aria-hidden className="light:hidden" />
+      <Moon size={18} aria-hidden className="hidden light:block" />
       <span className="sr-only">
-        {label} <span className="dark:hidden">{off}</span>
-        <span className="hidden dark:inline">{on}</span>
+        <span className="light:hidden">{toLight}</span>
+        <span className="hidden light:inline">{toDark}</span>
       </span>
     </button>
   );

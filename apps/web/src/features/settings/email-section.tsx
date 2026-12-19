@@ -102,7 +102,7 @@ function Connect() {
         Hoje os convites saem pelo e-mail da Ordely, com o nome da sua loja. Se preferir que saiam
         do seu Gmail, conecte-o aqui.
       </p>
-      <Field label="E-mail do Gmail">
+      <Field label="E-mail do Gmail" required>
         <Input
           type="email"
           autoComplete="off"
@@ -111,7 +111,11 @@ function Connect() {
           onChange={(event) => setAddress(event.target.value)}
         />
       </Field>
-      <Field label="Senha de app" hint="16 letras geradas pelo Google. Não é a senha da conta.">
+      <Field
+        label="Senha de app"
+        required
+        hint="16 letras geradas pelo Google. Não é a senha da conta."
+      >
         <Input
           type="password"
           autoComplete="off"

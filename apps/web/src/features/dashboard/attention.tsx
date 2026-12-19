@@ -43,9 +43,9 @@ export function Attention({
   };
 
   return (
-    <Panel plain title={messages.dashboard.attention}>
+    <Panel title={messages.dashboard.attention}>
       {nothing ? <p className="py-3 text-text-muted">{messages.dashboard.attentionEmpty}</p> : null}
-      <div className="flex flex-col gap-2">
+      <div className="divide-y divide-border">
         {toBuy ? (
           <Link
             href={
@@ -55,7 +55,7 @@ export function Attention({
                   ? '/compras/nova'
                   : '/compras'
             }
-            className="flex min-h-16 items-center gap-3 rounded-md border border-border bg-surface px-3 py-2 hover:bg-surface-subtle"
+            className="flex min-h-16 items-center gap-3 py-2 hover:text-accent-text"
           >
             <span aria-hidden className={COUNT}>
               {data.unitsToBuy}
@@ -205,7 +205,7 @@ function Subject({
   children: ReactNode;
 }) {
   return (
-    <details className="group rounded-md border border-border bg-surface px-3">
+    <details className="group">
       <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 py-2 [&::-webkit-details-marker]:hidden">
         <span className={`${COUNT} ${urgent ? 'text-danger!' : ''}`}>{count}</span>
         <span className="min-w-0 flex-1">
@@ -238,7 +238,7 @@ function Item({
     <li>
       <Link
         href={href}
-        className="flex min-h-14 items-center justify-between gap-3 py-2 hover:bg-surface-subtle"
+        className="flex min-h-14 items-center justify-between gap-3 py-2 hover:text-accent-text"
       >
         <span className="min-w-0">
           <span className="block truncate font-semibold">{title}</span>

@@ -59,9 +59,7 @@ export function OrderStages({
     <ol
       aria-label="Etapas do pedido"
       className={
-        compact
-          ? 'grid grid-cols-4 gap-1.5'
-          : 'mt-4 grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-4'
+        compact ? 'grid grid-cols-4 gap-1.5' : 'grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-4'
       }
     >
       {stagesOf(order, amount).map((stage) => {
@@ -84,7 +82,7 @@ export function OrderStages({
                   aria-hidden
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
                     complete
-                      ? 'bg-success text-on-accent'
+                      ? 'bg-success text-on-success'
                       : stage.current
                         ? 'flow-now bg-accent'
                         : 'border-2 border-border-strong'

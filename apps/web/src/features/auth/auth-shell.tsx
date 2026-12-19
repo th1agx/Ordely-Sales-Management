@@ -1,3 +1,4 @@
+import { RequiredNote } from '@/components/ui/field';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Brand } from '@/components/brand';
@@ -39,6 +40,7 @@ export function AuthShell({
           </h1>
           {description ? <p className="mt-2 text-center text-text-muted">{description}</p> : null}
           <div className="mt-8 flex flex-col gap-4">
+            <RequiredNote />
             {children}
             {back ? (
               <Link

@@ -201,7 +201,7 @@ function CustomerView({ customer }: { customer: CustomerDto }) {
         />
       </PageHeader>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
           {orders.data ? (
             <Orders orders={orders.data.items} amount={amount} selling={selling} />
@@ -375,7 +375,7 @@ function Payments({
                 <li key={payment.id}>
                   <Link
                     href={`/pedidos/${payment.orderNumber}`}
-                    className="flex min-h-12 items-center justify-between gap-3 py-2 text-[13px] hover:bg-surface-subtle"
+                    className="flex min-h-12 items-center justify-between gap-3 py-2 text-[13px]"
                   >
                     <span>
                       {formatShortDate(new Date(payment.paidAt))}

@@ -8,8 +8,9 @@ import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
 import { EmptyState, PageHeader, Summary } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
+import { TabPanel } from '@/components/ui/tab-panel';
 import { useConfirm } from '@/components/ui/confirm';
-import { Field, Input, SearchField } from '@/components/ui/field';
+import { Field, FieldLabel, Input, SearchField } from '@/components/ui/field';
 import { FilterTabs } from '@/components/ui/filter-tabs';
 import { Pagination, useClientPages } from '@/components/ui/pagination';
 import { QuantityStepper } from '@/components/ui/quantity-stepper';
@@ -118,8 +119,8 @@ function Stock({ data, base }: { data: LeftoverListDto; base: CurrencyCode }) {
         </EmptyState>
       ) : (
         <>
-          <div className="mb-3 flex flex-col gap-2">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mb-4 flex flex-col gap-2 lg:flex-row-reverse lg:items-center lg:justify-between">
+            <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
               <SearchField
                 label="Buscar produto ou SKU"
                 value={search}
@@ -127,7 +128,7 @@ function Stock({ data, base }: { data: LeftoverListDto; base: CurrencyCode }) {
               />
               <Select
                 label="Ordenar"
-                className="sm:w-52!"
+                className="rounded-full! sm:w-52!"
                 value={sort}
                 options={[
                   { value: 'waiting', label: 'Quem espera primeiro' },
@@ -144,8 +145,8 @@ function Stock({ data, base }: { data: LeftoverListDto; base: CurrencyCode }) {
               onChange={setFilter}
               options={(
                 [
-                  ['all', 'Tudo'],
-                  ['surplus', 'Com sobra'],
+                  ['all', 'Todos'],
+                  ['surplus', 'Disponíveis'],
                   ['delivery', 'Para entregar'],
                 ] as const
               ).map(([value, label]) => ({
@@ -155,56 +156,58 @@ function Stock({ data, base }: { data: LeftoverListDto; base: CurrencyCode }) {
               }))}
             />
           </div>
-          {shown.length === 0 ? (
-            <EmptyState>Nenhum produto com esses filtros.</EmptyState>
-          ) : (
-            <table className="rows w-full text-left">
-              <caption className="sr-only">Produtos em estoque</caption>
-              {/* O rótulo vai junto de cada número: o cabeçalho fica só para o leitor de tela. */}
-              <thead className="sr-only">
-                <tr>
-                  <th scope="col" className="w-full py-2.5 pr-3 font-medium lg:w-1/3">
-                    Produto
-                  </th>
-                  <th
-                    scope="col"
-                    className="w-20 whitespace-nowrap px-3 py-2.5 text-right font-medium"
-                  >
-                    Em mãos
-                  </th>
-                  <th
-                    scope="col"
-                    className="hidden w-20 whitespace-nowrap px-3 py-2.5 text-right font-medium md:table-cell"
-                  >
-                    Sobra
-                  </th>
-                  <th
-                    scope="col"
-                    className="hidden w-24 whitespace-nowrap px-3 py-2.5 text-right font-medium lg:table-cell"
-                  >
-                    Entregar
-                  </th>
-                  <th
-                    scope="col"
-                    className="hidden w-32 whitespace-nowrap px-3 py-2.5 text-right font-medium xl:table-cell"
-                  >
-                    Custo parado
-                  </th>
-                  <th scope="col" className="hidden px-3 py-2.5 font-medium lg:table-cell">
-                    Aguardam entrega
-                  </th>
-                  <th scope="col" className="py-2.5">
-                    <span className="sr-only">Ações</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((row) => (
-                  <Product key={row.productId} row={row} base={base} onWriteOff={setLosing} />
-                ))}
-              </tbody>
-            </table>
-          )}
+          <TabPanel index={['all', 'surplus', 'delivery'].indexOf(filter)}>
+            {shown.length === 0 ? (
+              <EmptyState>Nenhum produto com esses filtros.</EmptyState>
+            ) : (
+              <table className="glass rows cards w-full text-left">
+                <caption className="sr-only">Produtos em estoque</caption>
+                {/* O rótulo vai junto de cada número: o cabeçalho fica só para o leitor de tela. */}
+                <thead className="sr-only">
+                  <tr>
+                    <th scope="col" className="w-full py-2.5 pr-3 font-medium lg:w-1/3">
+                      Produto
+                    </th>
+                    <th
+                      scope="col"
+                      className="w-20 whitespace-nowrap px-3 py-2.5 text-right font-medium"
+                    >
+                      Em mãos
+                    </th>
+                    <th
+                      scope="col"
+                      className="hidden w-20 whitespace-nowrap px-3 py-2.5 text-right font-medium md:table-cell"
+                    >
+                      Sobra
+                    </th>
+                    <th
+                      scope="col"
+                      className="hidden w-24 whitespace-nowrap px-3 py-2.5 text-right font-medium lg:table-cell"
+                    >
+                      Entregar
+                    </th>
+                    <th
+                      scope="col"
+                      className="hidden w-32 whitespace-nowrap px-3 py-2.5 text-right font-medium xl:table-cell"
+                    >
+                      Custo parado
+                    </th>
+                    <th scope="col" className="hidden px-3 py-2.5 font-medium lg:table-cell">
+                      Aguardam entrega
+                    </th>
+                    <th scope="col" className="py-2.5">
+                      <span className="sr-only">Ações</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((row) => (
+                    <Product key={row.productId} row={row} base={base} onWriteOff={setLosing} />
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </TabPanel>
           <Pagination label="produtos em estoque" {...pagination} />
         </>
       )}
@@ -463,7 +466,7 @@ function WriteOff({ item, onClose }: { item: LeftoverDto; onClose: () => void })
       <form id="write-off" noValidate className="flex flex-col gap-4" onSubmit={submit}>
         <p className="text-text-muted">Para unidades perdidas ou estragadas. Reduz a sobra.</p>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[13px] font-medium">Unidades perdidas</span>
+          <FieldLabel required>Unidades perdidas</FieldLabel>
           <QuantityStepper
             label="Unidades perdidas"
             value={quantity}
@@ -471,7 +474,7 @@ function WriteOff({ item, onClose }: { item: LeftoverDto; onClose: () => void })
             onChange={setQuantity}
           />
         </div>
-        <Field label="Motivo">
+        <Field label="Motivo" required>
           <Input
             maxLength={300}
             value={reason}

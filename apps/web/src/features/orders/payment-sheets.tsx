@@ -116,7 +116,11 @@ export function PaymentSheet({ order, onClose, onSaved }: SheetProps) {
         if (value > 0n && !tooMuch) pay.mutate();
       }}
     >
-      <Field label="Valor" hint={`Saldo do pedido: ${withUsd(amount(balance), usd(balance))}`}>
+      <Field
+        label="Valor"
+        required
+        hint={`Saldo do pedido: ${withUsd(amount(balance), usd(balance))}`}
+      >
         <MoneyInput
           label="Valor"
           currency={asCurrency(order.currency)}
@@ -125,8 +129,8 @@ export function PaymentSheet({ order, onClose, onSaved }: SheetProps) {
         />
       </Field>
       <Usd minor={value} currency={order.currency} />
-      <ChoiceGroup label="Forma" value={method} options={methods} onChange={setMethod} />
-      <DateField label="Data" max={today()} value={date} onChange={setDate} />
+      <ChoiceGroup label="Forma" required value={method} options={methods} onChange={setMethod} />
+      <DateField label="Data" required max={today()} value={date} onChange={setDate} />
       <Field
         label="Código da transação"
         hint="Opcional. O ID do Pix (começa com E) ou o NSU do comprovante, para achar o pagamento depois."
@@ -170,6 +174,7 @@ function StockChoice({
   return (
     <ChoiceGroup
       stacked
+      required
       label={`${units === 1 ? 'A unidade' : `As ${units} unidades`} deste pedido`}
       value={value}
       options={[
@@ -278,6 +283,7 @@ export function RefundSheet({
         <>
           <Field
             label="Valor devolvido"
+            required
             hint={`Resta deste pagamento: ${withUsd(amount(rest), usd(rest))}`}
           >
             <MoneyInput
@@ -294,6 +300,7 @@ export function RefundSheet({
         <ChoiceGroup
           stacked
           label="O pedido continua?"
+          required
           value={cancelOrder}
           options={[
             { value: 'no', label: 'Sim, o pedido continua' },
@@ -313,7 +320,7 @@ export function RefundSheet({
       {cancelling && units > 0 ? (
         <StockChoice units={units} value={stock} onChange={setStock} />
       ) : null}
-      <Field label={cancelling && stock === 'writeoff' ? 'Motivo (obrigatório)' : 'Motivo'}>
+      <Field label="Motivo" required={cancelling && stock === 'writeoff'}>
         <Input maxLength={300} value={notes} onChange={(event) => setNotes(event.target.value)} />
       </Field>
     </ActionSheet>
@@ -376,6 +383,7 @@ export function CancelSheet({ order, onClose, onSaved }: SheetProps) {
         <ChoiceGroup
           stacked
           label={`Já foram pagos ${withUsd(amount(paid), usd(paid))}`}
+          required
           value={decision}
           options={[
             {
@@ -399,13 +407,7 @@ export function CancelSheet({ order, onClose, onSaved }: SheetProps) {
         </p>
       ) : null}
       {units > 0 ? <StockChoice units={units} value={stock} onChange={setStock} /> : null}
-      <Field
-        label={
-          decision === 'keep' || (stock === 'writeoff' && units > 0)
-            ? 'Motivo (obrigatório)'
-            : 'Motivo'
-        }
-      >
+      <Field label="Motivo" required={decision === 'keep' || (stock === 'writeoff' && units > 0)}>
         <Input maxLength={300} value={reason} onChange={(event) => setReason(event.target.value)} />
       </Field>
     </ActionSheet>
@@ -524,7 +526,7 @@ export function PartialReturnSheet({ order, onClose, onSaved }: SheetProps) {
         </p>
       ) : null}
       {units > 0 ? <StockChoice units={units} value={stock} onChange={setStock} /> : null}
-      <Field label={stock === 'writeoff' ? 'Motivo (obrigatório)' : 'Motivo'}>
+      <Field label="Motivo" required={stock === 'writeoff'}>
         <Input maxLength={300} value={reason} onChange={(event) => setReason(event.target.value)} />
       </Field>
     </ActionSheet>

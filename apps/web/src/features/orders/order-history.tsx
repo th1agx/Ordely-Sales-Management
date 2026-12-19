@@ -32,7 +32,6 @@ export function OrderHistory({
   });
   return (
     <Panel
-      plain
       title="Histórico"
       {...(className ? { className } : {})}
       action={
@@ -98,7 +97,11 @@ function NoteSheet({ orderId, onClose }: { orderId: string; onClose: () => void 
       }
     >
       <form id="order-note" noValidate className="flex flex-col gap-3" onSubmit={submit}>
-        <Field label="Anotação" hint="Fica no histórico com seu nome e não pode ser apagada.">
+        <Field
+          label="Anotação"
+          required
+          hint="Fica no histórico com seu nome e não pode ser apagada."
+        >
           <Textarea
             maxLength={500}
             value={text}

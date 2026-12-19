@@ -129,7 +129,7 @@ export function Deliveries({
 }) {
   if (deliveries.length === 0) return null;
   return (
-    <Panel plain title="Entregas">
+    <Panel title="Entregas">
       <ul className="row-list">
         {deliveries.map((delivery) => (
           <li

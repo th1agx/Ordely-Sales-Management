@@ -1,141 +1,154 @@
 @import 'tailwindcss';
 
-@custom-variant dark {
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) & {
-      @slot;
-    }
-  }
-  :root[data-theme='dark'] & {
-    @slot;
-  }
+@custom-variant light (:root[data-theme='light'] &);
+
+/*
+ * Neutro, com uma cor só (DESIGN §1 e §2, 20/12/2026). Vidro líquido sobre um fundo liso e neutro, sem
+ * degradê: transparência, reflexo na borda e o desfoque do que passa por trás; o roxo fica no que se clica, no que está escolhido e nos dados. O escuro é o padrão, e
+ * o tema claro só troca estas variáveis: nenhum componente tem cor própria.
+ */
+:root,
+.ink-surface {
+  --canvas: #0f0f11;
+  --bg: #0f0f11;
+  --panel: rgb(180 165 245 / 0.07);
+  /* O painel que responde à pergunta da tela: um degrau acima dos outros. */
+  --panel-lead: rgb(128 96 235 / 0.2);
+  --surface: rgb(200 188 255 / 0.05);
+  --surface-subtle: rgb(200 188 255 / 0.11);
+  /* Navegação, menus, folhas e diálogos. */
+  --raised: rgb(62 54 90 / 0.5);
+  /* Quanto o vidro escurece ou clareia o que passa por trás, para o texto dele ser lido. */
+  --lens-light: 0.4;
+  --border: rgb(190 175 255 / 0.12);
+  --border-strong: rgb(200 188 255 / 0.24);
+  --text: #f4f4f5;
+  --text-muted: #b8b4c6;
+  --text-faint: #7c7c86;
+  --accent: #6a3fe0;
+  --accent-hover: #5c33cc;
+  --accent-subtle: rgb(150 115 255 / 0.18);
+  --on-accent: #ffffff;
+  --accent-text: #c4b2ff;
+  /* Uma cor só: a situação é dita em palavras, e o tom de roxo só acompanha. */
+  --success: #b9a2ff;
+  --on-success: #19191c;
+  --warning: #e4dcff;
+  /* A única exceção: erro e o que não tem volta. */
+  --danger: #ff9a8f;
+  --on-danger: #220a06;
+  --ink: #2a2440;
+  --chart-sold: #8b63f5;
+  --chart-received: #e4dcff;
+  --chart-profit: #8b63f5;
+  /* As partes de um todo, da maior para a menor: do roxo mais vivo ao mais claro (DESIGN §2). */
+  --chart-1: #8b63f5;
+  --chart-2: #c4b2ff;
+  --chart-3: #6a3fe0;
+  --chart-4: #ebe3ff;
+  --chart-5: #a184ff;
+  --chart-rest: #6b6b75;
+  /* A etiqueta do gráfico: o contrário do tema, para saltar do painel. */
+  --tip: rgb(210 198 255 / 0.16);
+  /* Menus, folhas e diálogos cobrem texto: o mesmo vidro, mais cheio. */
+  --wallet-veil: 200 182 255;
+  --raised-dense: rgb(36 31 52 / 0.72);
+  /* O fio de luz de 1 px na borda: forte onde a luz bate, quase nada no resto. */
+  --edge: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.62),
+    rgb(255 255 255 / 0.14) 28%,
+    rgb(255 255 255 / 0.07) 70%,
+    rgb(255 255 255 / 0.36)
+  );
+  --rim:
+    inset 1px 1px 0 -0.5px rgb(255 255 255 / 0.28), inset -1px -1px 0 -0.5px rgb(255 255 255 / 0.12);
+  --rim-accent: inset 0 0.5px 0 rgb(255 255 255 / 0.45);
+  /* O roxo do fundo: duas luzes largas e fracas, nos cantos. */
+  --glow-near: rgb(112 72 230 / 0.34);
+  --glow-mid: rgb(112 72 230 / 0.12);
+  --glow-far: rgb(112 72 230 / 0.26);
+  --shadow-panel: 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  --shadow-float: 0 8px 32px rgb(0 0 0 / 0.35);
+  --scrim: rgb(0 0 0 / 0.6);
+  color-scheme: dark;
 }
 
-/* Marca Ordely (docs/brand) na direção "Operacional". Tokens documentados em docs/DESIGN.md. */
-:root {
-  /* Moldura atrás do painel de conteúdo (DESIGN §2, 03/12/2026). */
-  --canvas: #e5e3e9;
-  --bg: #f3f2f6;
-  --surface: #fcfbfd;
-  --surface-subtle: #eceaf1;
-  --border: #d8d5df;
-  --border-strong: #bcb8c7;
-  --text: #11151b;
-  --text-muted: #5e687c;
-  --text-faint: #8a93a1;
-  --accent: #6a42e0;
-  --accent-hover: #5832c4;
-  --accent-subtle: #eee9ff;
-  --on-accent: #ffffff;
-  --accent-text: #5630c4;
-  --success: #12713c;
-  --warning: #8a5300;
-  --danger: #b42318;
+:root[data-theme='light'] {
+  --canvas: #d6d6d8;
+  --bg: #ececef;
+  --panel: rgb(255 255 255 / 0.19);
+  --panel-lead: rgb(255 255 255 / 0.28);
+  --surface: rgb(255 255 255 / 0.26);
+  --surface-subtle: rgb(24 24 27 / 0.08);
+  --raised: rgb(255 255 255 / 0.34);
+  --lens-light: 1;
+  --border: rgb(24 24 27 / 0.1);
+  --border-strong: rgb(24 24 27 / 0.24);
+  --text: #19191c;
+  --text-muted: #45454e;
+  --text-faint: #7a7a84;
+  --accent-subtle: rgb(106 63 224 / 0.13);
+  --accent-text: #4519b0;
+  --success: #4f26c2;
+  --on-success: #ffffff;
+  --warning: #4a2a9c;
+  --danger: #a51d16;
   --on-danger: #ffffff;
-  --ink: #11151b;
-  --chart-sold: #6a42e0;
-  --chart-received: #0b857a;
-  /* Lucro realizado e as partes de um todo, na ordem das maiores (DESIGN §2). */
-  --chart-profit: #b36a00;
-  --chart-1: #6a42e0;
-  --chart-2: #0b857a;
-  --chart-3: #c98a1c;
-  --chart-4: #2f6fd6;
-  --chart-5: #c2417a;
-  --chart-rest: #aeb5c1;
+  --chart-sold: #6a3fe0;
+  --chart-received: #bca6fa;
+  --chart-profit: #6a3fe0;
+  --chart-1: #6a3fe0;
+  --chart-2: #9a7cf5;
+  --chart-3: #3d1f99;
+  --chart-4: #c9b8fb;
+  --chart-5: #7f63c9;
+  --chart-rest: #a3a3ad;
+  --tip: rgb(255 255 255 / 0.42);
+  --wallet-veil: 255 255 255;
+  --raised-dense: rgb(240 239 244 / 0.7);
+  --edge: linear-gradient(
+    135deg,
+    #ffffff,
+    rgb(255 255 255 / 0.45) 28%,
+    rgb(255 255 255 / 0.3) 70%,
+    rgb(255 255 255 / 0.9)
+  );
+  --rim: inset 1px 1px 0 -0.5px #ffffff, inset -1px -1px 0 -0.5px rgb(255 255 255 / 0.7);
+  --glow-near: rgb(112 72 230 / 0.36);
+  --glow-mid: rgb(112 72 230 / 0.2);
+  --glow-far: rgb(112 72 230 / 0.3);
+  --shadow-panel: 0 0 0 0.5px rgb(24 24 27 / 0.07), 0 12px 32px -14px rgb(50 30 110 / 0.28);
+  --shadow-float: 0 12px 32px rgb(24 24 27 / 0.14);
+  --scrim: rgb(24 24 27 / 0.4);
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --canvas: #0a0c0f;
-    --bg: #101318;
-    --surface: #181d24;
-    --surface-subtle: #1f242c;
-    --border: #2a313b;
-    --border-strong: #3b4452;
-    --text: #e8ebf0;
-    --text-muted: #a0a9b8;
-    --text-faint: #6b7485;
-    --accent: #7350e6;
-    --accent-hover: #6a42e0;
-    --accent-subtle: #271f47;
-    --on-accent: #ffffff;
-    --accent-text: #b6a1ff;
-    --success: #4ccf86;
-    --warning: #f2b04a;
-    --danger: #ff7a6e;
-    --on-danger: #11151b;
-    --ink: #06080a;
-    --chart-sold: #8f72f0;
-    --chart-received: #2bb8a6;
-    --chart-profit: #f2b04a;
-    --chart-1: #8f72f0;
-    --chart-2: #2bb8a6;
-    --chart-3: #e0a040;
-    --chart-4: #5b9bf0;
-    --chart-5: #e070a0;
-    --chart-rest: #4a5363;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme='dark'] {
-  --canvas: #0a0c0f;
-  --bg: #101318;
-  --surface: #181d24;
-  --surface-subtle: #1f242c;
-  --border: #2a313b;
-  --border-strong: #3b4452;
-  --text: #e8ebf0;
-  --text-muted: #a0a9b8;
-  --text-faint: #6b7485;
-  --accent: #7350e6;
-  --accent-hover: #6a42e0;
-  --accent-subtle: #271f47;
-  --on-accent: #ffffff;
-  --accent-text: #b6a1ff;
-  --success: #4ccf86;
-  --warning: #f2b04a;
-  --danger: #ff7a6e;
-  --on-danger: #11151b;
-  --ink: #06080a;
-  --chart-sold: #8f72f0;
-  --chart-received: #2bb8a6;
-  --chart-profit: #f2b04a;
-  --chart-1: #8f72f0;
-  --chart-2: #2bb8a6;
-  --chart-3: #e0a040;
-  --chart-4: #5b9bf0;
-  --chart-5: #e070a0;
-  --chart-rest: #4a5363;
-  color-scheme: dark;
-}
-
-/* Superfície escura nos dois temas: os componentes dentro dela leem os mesmos tokens. */
+/* Sempre escuros, nos dois temas: avisos rápidos e telas de conta. As variáveis vêm de cima. */
 .ink-surface {
-  --surface: rgb(255 255 255 / 0.07);
-  --surface-subtle: rgb(255 255 255 / 0.13);
-  --border: rgb(255 255 255 / 0.14);
-  --border-strong: rgb(255 255 255 / 0.28);
-  --text: #ffffff;
-  --text-muted: #aab3c1;
-  --text-faint: #6b7485;
-  --accent: #7350e6;
-  --accent-hover: #6a42e0;
-  --on-accent: #ffffff;
-  --accent-text: #b6a1ff;
-  --success: #4ccf86;
-  --warning: #f2b04a;
-  --danger: #ff7a6e;
-  --on-danger: #11151b;
   background: var(--ink);
   color: var(--text);
-  color-scheme: dark;
+}
+
+/* O vidro que flutua sobre o conteúdo: deixa passar a cor do que está atrás, desfocada. */
+@utility float {
+  isolation: isolate;
+  border-color: transparent;
+  background: var(--raised);
+  box-shadow: var(--shadow-float);
+}
+
+@utility rim {
+  box-shadow: var(--rim);
+}
+
+@utility rim-accent {
+  box-shadow: var(--rim-accent);
 }
 
 @theme inline {
   --color-canvas: var(--canvas);
+  --color-raised: var(--raised);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-subtle: var(--surface-subtle);
@@ -150,6 +163,7 @@
   --color-accent-subtle: var(--accent-subtle);
   --color-on-accent: var(--on-accent);
   --color-success: var(--success);
+  --color-on-success: var(--on-success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-on-danger: var(--on-danger);
@@ -161,9 +175,9 @@
   --font-mono: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 22px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -226,11 +240,12 @@ a:active {
 }
 
 body {
-  background: var(--bg);
+  background: var(--canvas);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 20px;
+  word-spacing: 0.05em;
   caret-color: var(--accent-text);
   scrollbar-color: var(--border-strong) transparent;
 }
@@ -249,7 +264,9 @@ a {
 
 /* Títulos e valores em destaque: a mesma família, um pouco mais fechada. */
 .font-display {
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
+  /* O espaço desta fonte é estreito: sem isto, "R$" encosta no valor. */
+  word-spacing: 0.09em;
 }
 :focus-visible {
   outline: 2px solid var(--accent-text);
@@ -273,131 +290,6 @@ a {
   .sheet[data-state='closed'],
   .sheet.leaving {
     animation-name: fade-out !important;
-  }
-}
-
-/* Troca de tema: o novo abre em círculo por cima do antigo, sem o esmaecer padrão. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-/* Interruptor do modo escuro (DESIGN §2): céu de dia, e de noite com estrelas e lua. */
-.theme-sky {
-  position: relative;
-  width: 40px;
-  height: 22px;
-  flex-shrink: 0;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #8b6cf0;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
-  transition:
-    background-color 300ms ease,
-    transform 160ms ease-out;
-
-  @variant dark {
-    background: #241d52;
-  }
-}
-
-.theme-toggle:active .theme-sky {
-  transform: scale(0.94);
-}
-
-.theme-orb,
-.theme-stars,
-.theme-cloud {
-  position: absolute;
-  transition:
-    transform 360ms cubic-bezier(0.77, 0, 0.175, 1),
-    translate 200ms ease,
-    opacity 240ms ease;
-}
-
-.theme-orb {
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #ffd35c;
-  box-shadow: 0 0 7px 1px rgb(255 211 92 / 0.65);
-
-  /* A sombra que recorta o sol e o transforma em lua. */
-  &::after {
-    content: '';
-    position: absolute;
-    top: -3px;
-    right: -3px;
-    width: 12px;
-    height: 12px;
-    border-radius: 999px;
-    background: #241d52;
-    transform: translate(10px, -10px);
-    transition: transform 360ms cubic-bezier(0.77, 0, 0.175, 1);
-  }
-
-  @variant dark {
-    transform: translateX(18px) rotate(-18deg);
-    background: #f1eeff;
-    box-shadow: 0 0 6px rgb(214 204 255 / 0.45);
-
-    &::after {
-      transform: none;
-    }
-  }
-}
-
-.theme-stars {
-  top: 5px;
-  left: 7px;
-  width: 2px;
-  height: 2px;
-  border-radius: 999px;
-  background: #ffffff;
-  box-shadow:
-    7px 3px 0 0 #ffffff,
-    2px 10px 0 -0.25px #ffffff;
-  opacity: 0;
-  transform: translateY(-8px);
-
-  @variant dark {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.theme-cloud {
-  right: 5px;
-  bottom: 4px;
-  width: 13px;
-  height: 5px;
-  border-radius: 999px;
-  background: #ffffff;
-
-  &::before {
-    content: '';
-    position: absolute;
-    bottom: 1px;
-    left: 3px;
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: #ffffff;
-  }
-
-  @variant dark {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .theme-toggle:hover .theme-cloud {
-    translate: -2px 0;
   }
 }
 
@@ -489,13 +381,12 @@ a {
 
 /* Listas suspensas, calendários e menus. */
 .menu {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  position: relative;
+  border-radius: 16px;
+  background: var(--raised-dense);
+  backdrop-filter: blur(30px) saturate(1.8);
   color: var(--text);
-  box-shadow:
-    0 12px 32px rgb(0 0 0 / 0.16),
-    0 2px 6px rgb(0 0 0 / 0.08);
+  box-shadow: var(--shadow-float);
   animation: menu-in 120ms ease-out;
 }
 
@@ -505,7 +396,7 @@ a {
   cursor: pointer;
   align-items: center;
   gap: 12px;
-  border-radius: 2px;
+  border-radius: 8px;
   padding: 6px 10px;
   font-size: 14px;
   outline: none;
@@ -528,17 +419,24 @@ a {
 }
 
 .overlay {
-  background: rgb(8 10 14 / 0.5);
+  background: var(--scrim);
+  backdrop-filter: blur(6px);
   animation: fade-in 150ms ease-out;
 }
 
 .dialog {
-  box-shadow: 0 24px 64px rgb(0 0 0 / 0.28);
+  border-color: transparent !important;
+  background: var(--raised-dense);
+  backdrop-filter: blur(30px) saturate(1.8);
+  box-shadow: var(--shadow-float);
   animation: fade-in 150ms ease-out;
 }
 
 .sheet {
-  box-shadow: 0 16px 48px rgb(0 0 0 / 0.22);
+  border-color: transparent !important;
+  background: var(--raised-dense);
+  backdrop-filter: blur(30px) saturate(1.8);
+  box-shadow: var(--shadow-float);
   animation: sheet-in 180ms ease-out;
 }
 
@@ -832,10 +730,10 @@ a {
 .cycle-progress {
   display: block;
   width: 100%;
-  height: 4px;
+  height: 6px;
   appearance: none;
   border: 0;
-  border-radius: 0;
+  border-radius: 999px;
   background: var(--border-strong);
   overflow: hidden;
 }
@@ -925,174 +823,343 @@ a {
 /* Luz pequena para estados: o texto continua a carregar o significado. */
 .status-dot {
   display: inline-block;
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--dot);
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 35% 30%,
-    var(--dot-tip) 0%,
-    var(--dot-core) 48%,
-    var(--dot-edge) 100%
-  );
-  box-shadow:
-    0 0 0 0.5px var(--dot-ring),
-    0 0 3px var(--dot-glow);
+  background: var(--dot-fill, var(--dot));
 }
 
+/* Uma cor só: o que muda é quanto do ponto está cheio. */
 .status-dot[data-tone='warning'],
 .status-dot[data-tone='half'] {
-  --dot-tip: #ffe28a;
-  --dot-core: #ff9a16;
-  --dot-edge: #cf4c04;
-  --dot-ring: #ff9a165c;
-  --dot-glow: #ff8a2680;
+  --dot: var(--warning);
+  --dot-fill: linear-gradient(90deg, var(--dot) 50%, transparent 50%);
 }
 
 .status-dot[data-tone='ready'] {
-  --dot-tip: #bdffe5;
-  --dot-core: #27d5a0;
-  --dot-edge: #087b66;
-  --dot-ring: #27d5a066;
-  --dot-glow: #24c9a273;
+  --dot: var(--warning);
 }
 
 .status-dot[data-tone='success'] {
-  --dot-tip: #c3ffb7;
-  --dot-core: #39d76b;
-  --dot-edge: #13843f;
-  --dot-ring: #39d76b66;
-  --dot-glow: #31d56e73;
+  --dot: var(--chart-1);
 }
 
 .status-dot[data-tone='danger'] {
-  --dot-tip: #ffc0a8;
-  --dot-core: #ff5d48;
-  --dot-edge: #b52030;
-  --dot-ring: #ff5d4866;
-  --dot-glow: #ff534873;
+  --dot: var(--danger);
 }
 
 .status-dot[data-tone='outline'] {
-  --dot-tip: #e8d3ff;
-  --dot-core: #a776ff;
-  --dot-edge: #6737c8;
-  --dot-ring: #a776ff66;
-  --dot-glow: #a776ff70;
+  --dot: var(--accent-text);
+  --dot-fill: transparent;
 }
 
 .status-dot[data-tone='faint'] {
-  --dot-tip: #edf1ff;
-  --dot-core: #a4b1ca;
-  --dot-edge: #626d86;
-  --dot-ring: #a4b1ca59;
-  --dot-glow: #9eadca70;
+  --dot: var(--text-faint);
+  --dot-fill: transparent;
 }
 
 /*
- * Faixa do cabeçalho (DESIGN §4): o que identifica a tela fica num plano claro, de borda a borda
- * do painel, e o trabalho começa abaixo do filete. É um plano, não um cartão: sem raio nem sombra.
+ * O painel de vidro líquido, a única superfície do app: véu claro, reflexo na borda e cantos de 16 px. `pane` é o
+ * respiro de dentro. Painel dentro de painel (ou de folha e diálogo) não se repete: o de dentro
+ * vira só uma seção.
  */
-/*
- * Topo das telas (DESIGN §6): o roxo vai de borda a borda atrás do título. Quem está no cabeçalho
- * lê os mesmos tokens, trocados aqui por versões que contrastam com ele. Os números da tela
- * (`.figures`) ficam dentro do roxo, sem caixa, separados por filetes verticais finos.
- */
-.band {
-  --band-bg: radial-gradient(
-    1100px 440px at calc(50% + 420px) 0,
-    #7a55ee 0%,
-    #5532c8 38%,
-    #2f1d6e 74%,
-    #1f1650 100%
-  );
-  position: relative;
-  isolation: isolate;
+@layer components {
+  .glass {
+    position: relative;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .pane {
+    padding: 0.875rem 1rem;
+  }
+
+  /* O painel que responde à pergunta principal da tela. */
+  .hero {
+    background: var(--panel-lead);
+  }
+
+  /* No escuro ele é um roxo fosco; dentro dele, o que era roxo vira branco para se destacar. */
+  :root:not([data-theme='light']) .hero {
+    --text-muted: #d6cff0;
+    --accent: #ffffff;
+    --accent-hover: #ebe3ff;
+    --on-accent: #2a1266;
+    --accent-text: #ffffff;
+    --accent-subtle: rgb(255 255 255 / 0.16);
+    --surface: rgb(255 255 255 / 0.1);
+    --surface-subtle: rgb(255 255 255 / 0.17);
+    --border: rgb(255 255 255 / 0.15);
+    --border-strong: rgb(255 255 255 / 0.28);
+    --chart-1: #ffffff;
+    --chart-2: #cdbcff;
+    --chart-4: #9a7cf5;
+  }
+
+  :is(.glass, .sheet, .dialog) .glass {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  :is(.glass, .sheet, .dialog) .glass::after {
+    display: none;
+  }
+
+  :is(.glass, .sheet, .dialog) .pane {
+    padding: 0;
+  }
+
+  @media (min-width: 768px) {
+    .pane {
+      padding: 1rem 1.25rem;
+    }
+  }
 }
 
-/* Com números, tudo o que está na faixa fica no roxo (etapas, taxa do dólar) e lê os mesmos tokens. */
-.band > header,
-.band:has(> .figures) > * {
-  --bg: rgb(255 255 255 / 0.08);
-  --surface: rgb(255 255 255 / 0.1);
-  --surface-subtle: rgb(255 255 255 / 0.18);
-  --border: rgb(255 255 255 / 0.22);
-  --border-strong: rgb(255 255 255 / 0.4);
-  --text: #ffffff;
-  --text-muted: #ddd6fb;
-  --text-faint: #b4aade;
-  --accent: #ffffff;
-  --accent-hover: #ebe6ff;
-  --on-accent: #2a1b5e;
-  --accent-text: #e4ddff;
-  --accent-subtle: rgb(255 255 255 / 0.18);
-  --success: #8cebb8;
-  --warning: #ffd486;
-  --danger: #ffbab3;
-  color: var(--text);
+/* Troca de tema: o novo abre em círculo por cima do antigo, sem o esmaecer padrão. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
-.band > header,
-.band > .figures {
-  position: relative;
-  padding-bottom: 1.25rem;
+/* A troca de tela (glass-morph.tsx): quem se move são cópias dos painéis, por trás do conteúdo. */
+[data-morphing] .glass {
+  background: transparent;
+  box-shadow: none;
 }
 
-.band > header::before {
+[data-morphing] .glass::after {
+  opacity: 0;
+}
+
+.glass-ghosts {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Depois da abertura, o esqueleto entra junto com a troca de tela, sem a espera. */
+[data-navigated] .skeleton {
+  animation: none;
+}
+
+/* Números e gráficos se desenham na abertura do app, não a cada troca de tela. */
+[data-navigated] :is(.chart-reveal, .bar-grow, .ring-sweep, .meter-grow, .flow-fill) {
+  animation: none;
+}
+
+.glass-ghosts > div {
+  position: absolute;
+}
+
+/* Ao rolar, o conteúdo some atrás da navegação em vez de se misturar com a marca. */
+.top-fade::before {
   content: '';
   position: absolute;
-  inset: 0;
-  margin-inline: calc(50% - 100vw);
-  background: var(--band-bg);
+  inset: 0 0 -12px;
   z-index: -1;
+  background: color-mix(in srgb, var(--canvas) 60%, transparent);
+  backdrop-filter: blur(6px);
+  mask-image: linear-gradient(#000 72%, transparent);
+  pointer-events: none;
 }
 
-/* Quando abre a tela, o roxo sobe até a borda do painel. */
-.band:first-child > header::before {
-  top: -1.5rem;
+/* No alto da página não há o que esconder: a faixa só aparece ao rolar. */
+@supports (animation-timeline: scroll()) {
+  .top-fade::before {
+    animation: top-fade linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 56px;
+  }
+
+  @keyframes top-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* O vidro atrás das peças que flutuam (lens.tsx); a refração entra por cima deste desfoque. */
+.lens {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  backdrop-filter: blur(12px) saturate(1.8) brightness(var(--lens-light));
+  pointer-events: none;
 }
 
 /*
- * Com números, o roxo cobre a faixa toda (título e números): o fundo sai do cabeçalho e passa para
- * a própria faixa.
+ * O fio de luz na borda do vidro: um degradê recortado em 1 px, que acende nos cantos de onde a luz
+ * vem e some no resto do contorno.
  */
-.band:has(> .figures) > header {
-  padding-bottom: 1.5rem;
+.glass::after,
+.menu::after,
+.sheet::after,
+.dialog::after,
+.lens::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--edge);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 
-.band:has(> .figures) > header::before {
+.menu::after,
+.lens::after {
+  inset: 0;
+}
+
+/* Um painel que rola levaria o fio junto com o conteúdo: nele, a borda é comum. */
+.glass.overflow-y-auto {
+  border-color: var(--border);
+}
+
+.glass.overflow-y-auto::after {
   display: none;
 }
 
-.band:has(> .figures)::before {
+/* O fundo da página: neutro, com o roxo chegando fraco por dois cantos. */
+body::before {
   content: '';
-  position: absolute;
+  position: fixed;
   inset: 0;
-  margin-inline: calc(50% - 100vw);
-  background: var(--band-bg);
   z-index: -1;
+  background:
+    radial-gradient(60vw 70vh at 12% 0%, var(--glow-near), transparent 70%),
+    radial-gradient(45vw 50vh at 58% 45%, var(--glow-mid), transparent 70%),
+    radial-gradient(55vw 65vh at 95% 100%, var(--glow-far), transparent 70%);
+  pointer-events: none;
 }
 
-.band:first-child:has(> .figures)::before {
-  top: -1.5rem;
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --raised: var(--ink);
+  }
+
+  :root[data-theme='light'] {
+    --raised: #f5f5f6;
+  }
 }
 
-/* O respiro do fim fica na faixa; entre os números e o que vem depois (etapas), na metade. */
-.band:has(> .figures) {
-  padding-bottom: 1.75rem;
+/* O fundo da aba escolhida (sliding-pill.tsx). */
+.sliding-pill[data-placed] {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms;
 }
 
-.band > .figures {
-  padding-bottom: 0;
+/* Um cartão da pilha de quem mais deve. */
+.wallet-card {
+  /* O pé some aos poucos: por baixo do vidro do próximo cartão não se vê a borda deste. */
+  background: linear-gradient(
+    rgb(var(--wallet-veil) / var(--veil)) calc(100% - 18px),
+    rgb(var(--wallet-veil) / 0)
+  );
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
 }
 
-.band > .figures:not(:last-child) {
-  padding-bottom: 1.5rem;
+/* A etiqueta do gráfico. */
+.chart-tip {
+  background: var(--tip);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+  color: var(--text);
+  box-shadow:
+    var(--rim),
+    0 12px 32px -8px rgb(0 0 0 / 0.35);
+  transition:
+    left 180ms var(--ease-out),
+    bottom 180ms var(--ease-out);
 }
 
 /*
- * Listas (DESIGN §6). Dentro de uma ficha (itens, pagamentos, histórico), a lista é plana: uma linha
- * por item, separadas por um filete. Nas telas de lista (classe `cards`), cada linha ganha borda,
- * cantos de 6 px e 8 px de respiro. Nas tabelas, cada linha é desenhada pelas células.
+ * Campo obrigatório (DESIGN §6). O asterisco é só visual: o nome do campo não muda, e o leitor de
+ * tela ouve "obrigatório" do próprio controle. A legenda aparece quando há algum asterisco.
+ */
+.is-required::after {
+  content: ' *';
+  content: ' *' / '';
+  color: var(--accent-text);
+}
+
+.required-note {
+  display: none;
+}
+
+:has(> .required-note):has(.is-required) > .required-note {
+  display: block;
+}
+
+/* Um número em destaque: os centavos ficam mais apagados que o valor. */
+
+.cents {
+  opacity: 0.66;
+}
+
+:root[data-theme='light'] .cents {
+  opacity: 0.78;
+}
+
+/* Gráficos que se desenham ao aparecer (DESIGN §8). */
+.chart-reveal {
+  transform-origin: left;
+  animation: grow-x 1100ms cubic-bezier(0.45, 0, 0.15, 1) both;
+}
+
+.bar-grow {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow-y 700ms var(--ease-out) both;
+}
+
+.meter-grow {
+  transform-origin: left;
+  animation: grow-x 800ms var(--ease-out) both;
+}
+
+.ring-sweep {
+  animation: ring-sweep 1000ms cubic-bezier(0.45, 0, 0.15, 1) both;
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes ring-sweep {
+  from {
+    stroke-dashoffset: var(--ring);
+  }
+}
+
+/*
+ * Listas (DESIGN §6): uma linha por item, separadas por um filete. Nas telas de lista (classe
+ * `cards`), a lista inteira é um painel de vidro; dentro de uma ficha, ela já está num.
  */
 @layer components {
   table.rows {
@@ -1105,43 +1172,6 @@ a {
 
   table.rows > tbody > tr:last-child > * {
     border-bottom-width: 0;
-  }
-
-  /*
-   * Destaque da linha sob o mouse, em toda lista plana. A sombra de 8 px estende o fundo para os
-   * lados sem mover o texto. Só onde há mouse de verdade; no toque o destaque ficaria preso.
-   */
-  @media (hover: hover) {
-    table.rows:not(.cards) > tbody > tr > * {
-      transition: background-color 120ms var(--ease-out);
-    }
-
-    table.rows:not(.cards) > tbody > tr:hover > * {
-      background: var(--surface-subtle);
-    }
-
-    table.rows:not(.cards) > tbody > tr:hover > :first-child {
-      box-shadow: -8px 0 0 var(--surface-subtle);
-    }
-
-    table.rows:not(.cards) > tbody > tr:hover > :last-child {
-      box-shadow: 8px 0 0 var(--surface-subtle);
-    }
-
-    .row-list:not(.cards) > li {
-      transition: background-color 120ms var(--ease-out);
-    }
-
-    .row-list:not(.cards) > li:hover {
-      background: var(--surface-subtle);
-      box-shadow:
-        -8px 0 0 var(--surface-subtle),
-        8px 0 0 var(--surface-subtle);
-    }
-  }
-
-  table.rows > tbody > tr[data-active] > * {
-    background: var(--accent-subtle);
   }
 
   .row-list {
@@ -1157,46 +1187,72 @@ a {
     border-bottom-width: 0;
   }
 
-  table.rows.cards {
-    border-collapse: separate;
-    border-spacing: 0 8px;
+  /*
+   * Destaque da linha sob o mouse e da escolhida: um bloco arredondado, solto da borda do painel.
+   * Os filetes de cima e de baixo somem enquanto ele aparece, para os dois não se encostarem. Na
+   * tabela ele sai da primeira célula: na linha, o navegador o contaria como uma coluna a mais.
+   */
+  table.rows > tbody > tr,
+  .row-list > li {
+    position: relative;
+    isolation: isolate;
   }
 
-  table.rows.cards > tbody > tr > * {
-    background: var(--surface);
-    border-block: 1px solid var(--border);
+  table.rows > tbody > tr > :first-child::before,
+  .row-list > li::before {
+    content: '';
+    position: absolute;
+    inset: 3px -10px;
+    z-index: -1;
+    border-radius: var(--radius-md);
+    pointer-events: none;
+    transition: background-color 120ms var(--ease-out);
+  }
+
+  .cards:is(table) > tbody > tr > :first-child::before,
+  .row-list.cards > li::before {
+    inset: 4px 6px;
+  }
+
+  table.rows > tbody > tr[data-active] > :first-child::before {
+    background: var(--accent-subtle);
+  }
+
+  table.rows > tbody > tr:is([data-active], :has(+ tr[data-active])) > * {
+    border-bottom-color: transparent;
+  }
+
+  /* Só onde há mouse de verdade; no toque o destaque ficaria preso. */
+  @media (hover: hover) {
+    table.rows > tbody > tr:not([data-active]):hover > :first-child::before,
+    .row-list > li:hover::before {
+      background: var(--surface);
+    }
+
+    table.rows > tbody > tr:is(:hover, :has(+ tr:hover)) > *,
+    .row-list > li:is(:hover, :has(+ li:hover)) {
+      border-bottom-color: transparent;
+    }
+  }
+
+  table.rows.cards {
+    border-collapse: separate;
+    border-spacing: 0;
   }
 
   table.rows.cards > tbody > tr > :first-child {
-    border-left: 1px solid var(--border);
-    border-radius: 6px 0 0 6px;
-    padding-left: 1rem;
+    padding-left: 1.25rem;
   }
 
   table.rows.cards > tbody > tr > :last-child {
-    border-right: 1px solid var(--border);
-    border-radius: 0 6px 6px 0;
-    padding-right: 1rem;
-  }
-
-  table.rows.cards > tbody > tr:hover > * {
-    background: var(--surface-subtle);
-  }
-
-  table.rows.cards > tbody > tr[data-active] > * {
-    background: var(--accent-subtle);
-    border-color: var(--accent);
+    padding-right: 1.25rem;
   }
 
   .row-list.cards {
-    gap: 8px;
+    overflow: hidden;
   }
 
   .row-list.cards > li {
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--surface);
     padding-inline: 0.75rem;
   }
 }
@@ -1234,27 +1290,151 @@ a {
 }
 
 @media print {
-  .band > header,
-  .band:has(> .figures) > * {
+  :root {
     --text: #11151b;
     --text-muted: #5e687c;
     --border: #d8d5df;
+    color-scheme: light;
   }
 
-  .band > header::before,
-  .band::before {
+  body::before,
+  .glass::after,
+  .glass-ghosts {
     display: none;
+  }
+
+  .glass {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .flow-fill,
-  .rise {
+  .rise,
+  .chart-reveal,
+  .bar-grow,
+  .meter-grow,
+  .ring-sweep,
+  .chart-tip {
     animation: none;
     transition: none;
   }
 
   button:active:not(:disabled) {
     scale: 1;
+  }
+}
+
+/*
+ * Resposta ao mouse (DESIGN §8): curta, só com deslocamento, escala e cor, e só onde há mouse. O
+ * que leva a algum lugar se move; o que é só leitura clareia. Fora de camada, para valer sobre as
+ * transições dos utilitários.
+ */
+.wallet {
+  /* Os cartões se afastam sem passar do pé do painel. */
+  clip-path: inset(-16px -16px 0);
+}
+
+.wallet-card {
+  position: relative;
+  transition:
+    translate 220ms var(--ease-out),
+    filter 220ms ease;
+}
+
+.avatar,
+.lift,
+.lift dt svg,
+.nudge > svg,
+a > svg,
+button > svg,
+.dim-others > * {
+  transition:
+    translate 200ms var(--ease-out),
+    scale 200ms var(--ease-out),
+    rotate 260ms var(--ease-out),
+    opacity 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Quem mais deve: a pilha se abre no cartão apontado. */
+  .wallet > li:hover > .wallet-card {
+    translate: 0 -6px;
+    filter: brightness(1.04);
+  }
+
+  .wallet > li:hover ~ li > .wallet-card {
+    translate: 0 6px;
+  }
+
+  .wallet > li:has(~ li:hover) > .wallet-card {
+    translate: 0 -3px;
+    filter: brightness(0.93);
+  }
+
+  /* Listas: a foto ou as iniciais da linha crescem um pouco. */
+  .row-list > li:hover .avatar,
+  table.rows > tbody > tr:hover .avatar {
+    scale: 1.07;
+  }
+
+  /* Cartões de produto e de número. */
+  .lift:hover {
+    translate: 0 -3px;
+    border-color: var(--border-strong);
+  }
+
+  .lift:hover dt svg {
+    color: var(--accent-text);
+    scale: 1.15;
+  }
+
+  .nudge:hover > svg {
+    translate: 2px 0;
+  }
+
+  /* Os desenhos dos botões dizem o que eles fazem. */
+  :is(a, button):hover > svg.lucide-plus {
+    rotate: 90deg;
+  }
+
+  :is(a, button):hover > svg.lucide-arrow-left {
+    translate: -3px 0;
+  }
+
+  button:hover > svg:is(.lucide-sun, .lucide-moon) {
+    rotate: 40deg;
+  }
+
+  :is(a, button):hover > svg.lucide-settings {
+    rotate: 60deg;
+  }
+
+  :is(a, button):hover > svg.lucide-x {
+    rotate: 90deg;
+  }
+
+  /* Gráficos: a parte apontada fica, as outras recuam. */
+  .dim-others:has(> :is(g, circle):hover) > :is(g, circle):not(:hover) {
+    opacity: 0.35;
+  }
+}
+
+/* Com movimento reduzido, só as cores respondem. */
+@media (prefers-reduced-motion: reduce) {
+  .wallet-card,
+  .avatar,
+  .lift,
+  .lift dt svg,
+  .nudge > svg,
+  a > svg,
+  button > svg {
+    translate: none !important;
+    scale: none !important;
+    rotate: none !important;
   }
 }

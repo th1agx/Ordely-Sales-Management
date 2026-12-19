@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
 import { DateField } from '@/components/ui/date-field';
 import { Disclosure } from '@/components/ui/disclosure';
-import { Field, Input, Textarea } from '@/components/ui/field';
+import { Field, FieldLabel, Input, RequiredNote, Textarea } from '@/components/ui/field';
 import { MoneyInput } from '@/components/ui/money-input';
 import { QuantityStepper } from '@/components/ui/quantity-stepper';
 import { ChoiceGroup } from '@/components/ui/choice';
@@ -311,20 +311,17 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
   const errorAt = (field: OrderField) => (problem?.field === field ? problem.message : undefined);
 
   return (
-    <div className="mx-auto max-w-[680px] pb-44 md:pb-0 lg:max-w-[1060px]">
+    <div className="mx-auto max-w-[680px] pb-44 md:pb-0 lg:max-w-none">
       <PageHeader
         title={order ? `Editar pedido #${order.number}` : 'Novo pedido'}
         back={{ label: order ? `o pedido #${order.number}` : 'Pedidos', onClick: leave }}
       />
 
       {/* No desktop, o preenchimento à esquerda e o resumo, parado, à direita. */}
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-4">
         <div className="flex min-w-0 flex-col gap-4">
-          <Panel
-            plain
-            title="Cliente"
-            className="rounded-lg border border-border bg-surface px-4 pb-2 pt-1"
-          >
+          <RequiredNote className="-mb-2" />
+          <Panel required title="Cliente">
             {customer ? (
               <div className="flex min-h-12 items-center justify-between gap-3">
                 <span className="flex min-w-0 items-center gap-1">
@@ -357,11 +354,7 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
             <FieldProblem id={customerErrorId} message={errorAt('customer')} />
           </Panel>
 
-          <Panel
-            plain
-            title="Produtos"
-            className="rounded-lg border border-border bg-surface px-4 pb-2 pt-1"
-          >
+          <Panel required title="Produtos">
             {items.length > 0 ? (
               <ul className="mb-3 row-list">
                 {items.map((item) => (
@@ -409,9 +402,9 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
                     </div>
                     <div className="flex items-start gap-3">
                       <div className="flex flex-col gap-1.5">
-                        <span aria-hidden className="text-[13px] font-medium">
+                        <FieldLabel hidden required>
                           Quantidade
-                        </span>
+                        </FieldLabel>
                         <QuantityStepper
                           label={`Quantidade de ${item.name}`}
                           value={item.quantity}
@@ -421,12 +414,13 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
                         />
                       </div>
                       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                        <span aria-hidden className="text-[13px] font-medium">
+                        <FieldLabel hidden required>
                           Preço neste pedido
-                        </span>
+                        </FieldLabel>
                         <MoneyInput
                           label={`Preço de ${item.name}`}
                           currency={currency}
+                          aria-required
                           aria-invalid={problem?.itemKey === item.key}
                           aria-describedby={
                             problem?.itemKey === item.key ? `price-error-${item.key}` : undefined
@@ -504,11 +498,7 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
             />
           ) : null}
 
-          <Panel
-            plain
-            title="Detalhes"
-            className="rounded-lg border border-border bg-surface px-4 pb-2 pt-1"
-          >
+          <Panel title="Detalhes">
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-3">
                 <ChoiceGroup
@@ -665,7 +655,7 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
           )}
         </div>
 
-        <div className="order-form-footer fixed inset-x-0 bottom-0 z-10 border-t-2 border-text bg-surface px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:static md:mt-4 md:bg-transparent md:px-0 md:pb-0 lg:sticky lg:top-6 lg:mt-0 lg:flex lg:flex-col lg:rounded-lg lg:border lg:border-border lg:bg-surface lg:p-5">
+        <div className="order-form-footer fixed inset-x-0 bottom-0 z-10 border-t border-border-strong bg-raised px-4 backdrop-blur-xl pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:static md:mt-4 md:bg-transparent md:px-0 md:pb-0 lg:sticky lg:top-6 lg:mt-0 lg:flex lg:flex-col lg:rounded-lg lg:border lg:border-border lg:bg-surface lg:p-5 md:backdrop-blur-none">
           <p role="alert" className="mb-2 text-[13px] text-danger empty:hidden">
             {message}
           </p>
@@ -706,7 +696,7 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
             <p className="mt-0.5 truncate text-[13px] text-text-muted">
               {customer ? customer.name : 'Sem cliente ainda'}
             </p>
-            <dl className="my-4 flex flex-col gap-2 border-y border-border py-3 text-[13px]">
+            <dl className="my-4 flex flex-col gap-2 text-[13px]">
               {(
                 [
                   ['Unidades', String(items.reduce((sum, item) => sum + (item.quantity || 0), 0))],

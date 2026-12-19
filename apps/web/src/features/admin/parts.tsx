@@ -9,20 +9,12 @@ import { QueryState } from '@/features/settings/section';
 
 /** O console é uma folha só, dividida por filetes (DESIGN §9). */
 export function Board({ children }: { children: ReactNode }) {
-  return (
-    <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border">
-      {children}
-    </div>
-  );
+  return <div className="glass grid gap-px overflow-hidden">{children}</div>;
 }
 
 /** A mesma folha em volta de uma lista, que já traz os filetes entre as linhas. */
 export function ListBoard({ children }: { children: ReactNode }) {
-  return (
-    <div className="overflow-hidden rounded-lg border border-border bg-surface [&>div]:border-y-0">
-      {children}
-    </div>
-  );
+  return <div className="glass overflow-hidden [&>div]:border-y-0">{children}</div>;
 }
 
 export function Cell({

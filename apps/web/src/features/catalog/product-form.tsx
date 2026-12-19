@@ -164,7 +164,7 @@ export function ProductForm({
         onSubmit={form.handleSubmit((values) => save.mutate(values))}
       >
         <fieldset disabled={!editable} className="contents">
-          <Field label="Nome" error={errors.name?.message}>
+          <Field label="Nome" required={editable} error={errors.name?.message}>
             <Input
               autoComplete="off"
               aria-invalid={Boolean(errors.name)}

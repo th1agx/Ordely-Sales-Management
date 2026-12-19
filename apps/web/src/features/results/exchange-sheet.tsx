@@ -78,10 +78,10 @@ export function ExchangeSheet({
           Não é despesa. A taxa das trocas passa a valer para as compras e despesas em dólar desta
           lista, inclusive as já registradas.
         </p>
-        <Field label={`Você pagou (${base})`}>
+        <Field label={`Você pagou (${base})`} required>
           <MoneyInput label="Você pagou" currency={base} value={paid} onChange={setPaid} />
         </Field>
-        <Field label="Você recebeu (USD)">
+        <Field label="Você recebeu (USD)" required>
           <MoneyInput label="Você recebeu" currency="USD" value={usd} onChange={setUsd} />
         </Field>
         {rate ? (
@@ -89,7 +89,7 @@ export function ExchangeSheet({
             1 USD saiu por {rate.replace('.', ',')} {base}.
           </p>
         ) : null}
-        <DateField label="Data" value={date} onChange={setDate} />
+        <DateField label="Data" required value={date} onChange={setDate} />
         <FormError message={problem ?? save.error?.message} />
       </form>
     </Sheet>

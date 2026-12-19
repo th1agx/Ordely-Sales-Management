@@ -68,7 +68,7 @@ function Editor({ data }: { data: AdminPlansDto }) {
               aside={`${data.stores[id]} ${data.stores[id] === 1 ? 'loja' : 'lojas'}`}
             >
               <div className="flex flex-col gap-3">
-                <Field label="Preço por mês (R$)">
+                <Field label="Preço por mês (R$)" required>
                   <Input
                     inputMode="decimal"
                     value={draft.plans[id].price}
@@ -119,7 +119,7 @@ function Editor({ data }: { data: AdminPlansDto }) {
                 ['annualMonths', 'Mensalidades no anual', '10 são 2 meses grátis.'],
               ] as const
             ).map(([key, label, hint]) => (
-              <Field key={key} label={label} hint={hint}>
+              <Field required key={key} label={label} hint={hint}>
                 <Input
                   inputMode="numeric"
                   value={draft[key]}

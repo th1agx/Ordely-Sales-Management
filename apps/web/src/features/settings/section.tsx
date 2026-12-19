@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { RequiredNote } from '@/components/ui/field';
 import { SectionSkeleton } from '@/components/ui/loading';
 
 /**
@@ -19,10 +20,7 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section
-      aria-label={title}
-      className="mb-3 min-w-0 rounded-lg border border-border bg-surface p-4 md:p-5"
-    >
+    <section aria-label={title} className="glass pane mb-4 min-w-0">
       <div className="min-w-0">
         <header className="mb-4">
           <h2 className="text-[16px] font-semibold">
@@ -37,6 +35,7 @@ export function Section({
             <p className="text-[13px] leading-5 text-text-muted">{description}</p>
           ) : null}
         </header>
+        <RequiredNote className="mb-3" />
         {children}
       </div>
     </section>

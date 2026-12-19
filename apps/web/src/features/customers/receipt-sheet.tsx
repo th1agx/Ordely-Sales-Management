@@ -144,6 +144,7 @@ export function ReceiptSheet({
       <form id={FORM_ID} noValidate className="flex flex-col gap-3" onSubmit={submit}>
         <Field
           label="Valor recebido"
+          required
           hint={`${customer.name} deve ${amount(owed)} em ${open.length} ${open.length === 1 ? 'pedido' : 'pedidos'}.`}
           error={tooMuch ? `O cliente deve ${amount(owed)} no total.` : undefined}
         >
@@ -201,8 +202,8 @@ export function ReceiptSheet({
           </ul>
         </section>
 
-        <ChoiceGroup label="Forma" value={method} options={methods} onChange={setMethod} />
-        <DateField label="Data" max={today()} value={date} onChange={setDate} />
+        <ChoiceGroup label="Forma" required value={method} options={methods} onChange={setMethod} />
+        <DateField label="Data" required max={today()} value={date} onChange={setDate} />
         <Field label="Observação">
           <Input maxLength={300} value={notes} onChange={(event) => setNotes(event.target.value)} />
         </Field>

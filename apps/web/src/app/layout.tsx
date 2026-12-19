@@ -9,10 +9,8 @@ import { Providers } from './providers';
 import './globals.css';
 
 // Uma família para tudo: texto, títulos e números (DESIGN §3, 03/12/2026).
-// O itálico serve ao título das telas, para não se confundir com os números (DESIGN §3).
 const instrument = Instrument_Sans({
   subsets: ['latin'],
-  style: ['normal', 'italic'],
   variable: '--font-instrument',
 });
 
@@ -47,16 +45,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#11151b' },
-    { media: '(prefers-color-scheme: dark)', color: '#06080a' },
-  ],
+  themeColor: '#0f0f11',
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // Cada página é gerada na requisição, para levar o nonce da política de conteúdo (proxy.ts).
   await connection();
-  // O tema escolhido já vem no HTML, sem piscar; sem escolha, o CSS segue o sistema.
+  // O tema escolhido já vem no HTML, sem piscar.
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
     <html lang="pt-BR" className={instrument.variable} data-theme={theme}>

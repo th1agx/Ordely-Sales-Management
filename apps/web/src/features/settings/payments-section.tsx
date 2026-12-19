@@ -212,7 +212,7 @@ function ConnectInfinitePay({ onConnected }: { onConnected: (view: PaymentProvid
         No app da InfinitePay, ative o checkout integrado em Configurações do Checkout. Depois,
         informe a sua InfiniteTag.
       </p>
-      <Field label="InfiniteTag" hint="Como aparece no app, com ou sem o $.">
+      <Field label="InfiniteTag" required hint="Como aparece no app, com ou sem o $.">
         <Input
           autoComplete="off"
           spellCheck={false}

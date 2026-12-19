@@ -9,7 +9,7 @@ export function OrganizationFields({ form }: { form: UseFormReturn<OrganizationI
   const { errors } = form.formState;
   return (
     <>
-      <Field label="Nome do negócio" error={errors.name?.message}>
+      <Field label="Nome do negócio" required error={errors.name?.message}>
         <Input
           autoComplete="organization"
           aria-invalid={Boolean(errors.name)}
@@ -24,6 +24,7 @@ export function OrganizationFields({ form }: { form: UseFormReturn<OrganizationI
             <Select
               showLabel
               label="Moeda em que você vende"
+              required
               value={field.value ?? 'BRL'}
               options={currencySchema.options.map((code) => ({
                 value: code,

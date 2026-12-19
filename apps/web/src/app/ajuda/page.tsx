@@ -4,7 +4,8 @@ import { ContactEmail, PublicShell } from '@/features/public/public-shell';
 
 export const metadata: Metadata = {
   title: 'Ajuda',
-  description: 'Como usar a Ordely: pedidos, lista de compras, entrega, pagamentos, equipe e dados.',
+  description:
+    'Como usar a Ordely: pedidos, lista de compras, entrega, pagamentos, equipe e dados.',
 };
 
 // As regras vêm do PRODUCT §6; mudar a regra lá é mudar o texto aqui.
@@ -128,11 +129,7 @@ export default function HelpPage() {
       </p>
       <nav aria-label="Assuntos" className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
         {topics.map((topic) => (
-          <a
-            key={topic.id}
-            href={`#${topic.id}`}
-            className="py-1 font-medium text-accent-text"
-          >
+          <a key={topic.id} href={`#${topic.id}`} className="py-1 font-medium text-accent-text">
             {topic.title}
           </a>
         ))}

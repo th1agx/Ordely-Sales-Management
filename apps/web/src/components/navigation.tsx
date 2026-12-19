@@ -8,8 +8,6 @@ import {
   Menu,
   Settings,
   Package,
-  PanelLeftClose,
-  PanelLeftOpen,
   Plus,
   ShoppingBasket,
   Users,
@@ -17,57 +15,52 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { type ReactNode, useState, useSyncExternalStore } from 'react';
+import { type ReactNode, useState } from 'react';
 import { messages } from '@/messages/pt-BR';
 import { BrandMark } from './brand';
-import { ThemeToggle } from './theme-toggle';
+import { buttonClass } from './ui/button';
 import { Sheet } from './ui/sheet';
+import { ThemeToggle } from './theme-toggle';
+import { Lens } from './ui/lens';
+import { SlidingPill } from './ui/sliding-pill';
 
 export interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
-  /** Grupo do menu lateral (DESIGN §5). */
-  group?: string;
 }
 
 export const appItems: NavItem[] = [
-  { href: '/', label: messages.nav.dashboard, icon: Home, group: messages.nav.groups.operation },
+  { href: '/', label: messages.nav.dashboard, icon: Home },
   {
     href: '/pedidos',
     label: messages.nav.orders,
     icon: ClipboardList,
-    group: messages.nav.groups.operation,
   },
   {
     href: '/compras',
     label: messages.nav.purchasing,
     icon: ShoppingBasket,
-    group: messages.nav.groups.operation,
   },
   {
     href: '/estoque',
     label: messages.nav.stock,
     icon: Boxes,
-    group: messages.nav.groups.operation,
   },
   {
     href: '/financeiro',
     label: messages.nav.finance,
     icon: Wallet,
-    group: messages.nav.groups.money,
   },
   {
     href: '/clientes',
     label: messages.nav.customers,
     icon: Users,
-    group: messages.nav.groups.records,
   },
   {
     href: '/produtos',
     label: messages.nav.products,
     icon: Package,
-    group: messages.nav.groups.records,
   },
 ];
 
@@ -76,6 +69,23 @@ export const settingsItem: NavItem = {
   label: messages.nav.settings,
   icon: Settings,
 };
+
+/** O vidro das peças do topo: mais fechado, porque o conteúdo passa por baixo. */
+const CAPSULE = 'relative flex rounded-full border border-border float';
+
+/**
+ * O destino clicado, até a tela trocar: a aba acende no clique, sem esperar o servidor. Cliques que
+ * abrem outra aba do navegador não contam.
+ */
+function useDestination() {
+  const pathname = usePathname();
+  const [going, setGoing] = useState({ from: '', to: '' });
+  const follow = (href: string) => (event: MouseEvent) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    setGoing({ from: pathname, to: href });
+  };
+  return { pathname: going.from === pathname ? going.to : pathname, follow };
+}
 
 const ROOTS = new Set(['/', '/prototipo']);
 
@@ -86,175 +96,93 @@ function isActive(pathname: string, href: string): boolean {
 interface NavigationProps {
   items?: NavItem[];
   newOrderHref?: string;
-  /** Destinos secundários: rodapé do menu lateral no desktop, menu "Mais" no celular. */
+  /** Destinos secundários: à direita no desktop, menu "Mais" no celular. */
   footerItems?: NavItem[];
-  /** Conta e organização ativa: no alto do menu lateral, no "Mais" do celular. */
+  /** Conta e organização ativa: à direita no desktop, no "Mais" do celular. */
   account?: ReactNode;
-  /** O protótipo tem o seletor de tema dele. */
-  themeToggle?: boolean;
-}
-
-const COLLAPSED_KEY = 'ordely.sidebar.collapsed';
-const COLLAPSED_EVENT = 'ordely:sidebar';
-
-function readCollapsed() {
-  try {
-    return localStorage.getItem(COLLAPSED_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function subscribeCollapsed(onChange: () => void) {
-  window.addEventListener(COLLAPSED_EVENT, onChange);
-  window.addEventListener('storage', onChange);
-  return () => {
-    window.removeEventListener(COLLAPSED_EVENT, onChange);
-    window.removeEventListener('storage', onChange);
-  };
 }
 
 /**
- * Menu lateral escuro: a marca no alto, o pedido novo e os destinos em grupos, com ícone e nome; no
- * rodapé, Configurações e a conta (DESIGN §9). A marca é também o botão de recolher: ao passar o
- * mouse ou focar, ela vira o ícone do painel. Recolhido, o menu fica só com os ícones; a escolha
- * fica guardada no navegador.
+ * A navegação do desktop, no alto da tela (DESIGN §9): a marca à esquerda, os destinos numa
+ * cápsula no centro e, à direita, Configurações e a conta. Fica à vista ao rolar.
  */
-export function Sidebar({
+export function TopBar({
   items = appItems,
   newOrderHref,
   footerItems = [settingsItem],
   account,
-  themeToggle = true,
 }: NavigationProps) {
-  const pathname = usePathname();
-  const collapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
-  const toggle = () => {
-    try {
-      localStorage.setItem(COLLAPSED_KEY, collapsed ? '0' : '1');
-    } catch {
-      // Sem armazenamento, o menu não recolhe.
-    }
-    window.dispatchEvent(new Event(COLLAPSED_EVENT));
-  };
-  const home = items[0]?.href ?? '/';
-  const toggleName = collapsed ? 'Abrir o menu' : 'Recolher o menu';
-  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
-
-  const renderLink = ({ href, label, icon: Icon }: NavItem) => {
-    const active = isActive(pathname, href);
-    return (
-      <Link
-        key={href}
-        href={href}
-        aria-current={active ? 'page' : undefined}
-        // Recolhido, o nome vira a dica e o nome acessível.
-        aria-label={collapsed ? label : undefined}
-        title={collapsed ? label : undefined}
-        className={`flex h-9 items-center gap-2.5 overflow-hidden rounded-md px-[11.5px] text-[13.5px] font-medium ${
-          active
-            ? 'bg-surface-subtle text-text'
-            : 'text-text-muted hover:bg-surface hover:text-text'
-        }`}
-      >
-        <Icon size={17} aria-hidden className={`shrink-0 ${active ? 'text-accent-text' : ''}`} />
-        <span className={`whitespace-nowrap ${fade}`}>{label}</span>
-      </Link>
-    );
-  };
-  // Recolher anima a largura; nomes e títulos esmaecem no lugar, sem mudar a altura de nada.
-  const fade = `transition-[opacity,visibility] duration-200 motion-reduce:transition-none ${
-    collapsed ? 'invisible opacity-0' : ''
-  }`;
-  const groups: [string | undefined, NavItem[]][] = [];
-  for (const item of items) {
-    const last = groups.at(-1);
-    if (last && last[0] === item.group) last[1].push(item);
-    else groups.push([item.group, [item]]);
-  }
-
+  const { pathname, follow } = useDestination();
   return (
-    <aside
-      className={`ink-surface sticky top-0 hidden h-dvh shrink-0 flex-col gap-3 overflow-x-hidden overflow-y-auto px-2 py-3 transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex ${
-        collapsed ? 'w-14' : 'w-[232px]'
-      }`}
-    >
-      <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={toggleName}
-          aria-expanded={!collapsed}
-          title={toggleName}
-          className="group relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md hover:bg-surface focus-visible:bg-surface"
-        >
-          <span className="group-hover:opacity-0 group-focus-visible:opacity-0">
-            <BrandMark size={26} />
-          </span>
-          <ToggleIcon
-            size={18}
-            aria-hidden
-            className="absolute text-text-muted opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
-          />
-        </button>
+    <header className="top-fade pointer-events-none sticky top-0 z-20 hidden px-6 pt-4 pb-2 *:pointer-events-auto md:block print:hidden">
+      <div className="mx-auto grid max-w-[1320px] grid-cols-[1fr_auto_1fr] items-center gap-3">
         <Link
-          href={home}
-          tabIndex={collapsed ? -1 : undefined}
-          className={`whitespace-nowrap text-[15px] font-bold tracking-[-0.02em] ${fade}`}
+          href={items[0]?.href ?? '/'}
+          className="flex w-fit items-center gap-2 text-[16px] font-semibold tracking-[-0.02em]"
         >
-          {messages.brand}
+          <BrandMark size={30} />
+          <span className="max-lg:sr-only">{messages.brand}</span>
         </Link>
-      </div>
-      {newOrderHref ? (
-        <Link
-          href={newOrderHref}
-          aria-label={collapsed ? messages.nav.newOrder : undefined}
-          title={collapsed ? messages.nav.newOrder : undefined}
-          className="relative flex h-9 items-center justify-center overflow-hidden rounded-md bg-accent text-[13.5px] font-semibold text-on-accent hover:bg-accent-hover"
-        >
-          {/* O nome e o "+" trocam de lugar esmaecendo, enquanto o botão encolhe. */}
-          <span className={`whitespace-nowrap ${fade}`}>{messages.nav.newOrder}</span>
-          <Plus
-            size={18}
-            aria-hidden
-            className={`absolute transition-opacity duration-200 motion-reduce:transition-none ${collapsed ? 'opacity-100' : 'opacity-0'}`}
-          />
-        </Link>
-      ) : null}
-      <nav aria-label="Principal" className="flex flex-col">
-        {groups.map(([group, links]) => (
-          // Recolhido, os títulos e o espaço entre os grupos fecham, e os ícones ficam juntos.
-          <div
-            key={group ?? links[0]?.href}
-            className={`flex flex-col gap-0.5 transition-[padding] duration-200 ease-out motion-reduce:transition-none ${
-              collapsed ? 'pb-0.5' : 'pb-3'
-            }`}
-          >
-            {group ? (
-              <p
-                aria-hidden={collapsed || undefined}
-                className={`flex items-end overflow-hidden whitespace-nowrap px-2.5 text-[11.5px] font-semibold text-text-muted transition-[height,padding,opacity,visibility] duration-200 ease-out motion-reduce:transition-none ${
-                  collapsed ? 'invisible h-0 pb-0 opacity-0' : 'h-7 pb-1'
+        <nav aria-label="Principal" className={`${CAPSULE} p-1`}>
+          <Lens />
+          <SlidingPill className="inset-y-1 rim-accent bg-accent" />
+          {items.map(({ href, label }) => {
+            const active = isActive(pathname, href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                prefetch
+                onClick={follow(href)}
+                aria-current={active ? 'page' : undefined}
+                className={`relative flex h-9 items-center rounded-full px-2.5 text-[13px] font-medium transition-colors duration-200 lg:px-4 lg:text-[13.5px] ${
+                  active ? 'text-on-accent' : 'text-text-muted hover:text-text'
                 }`}
               >
-                {group}
-              </p>
-            ) : null}
-            {links.map(renderLink)}
-          </div>
-        ))}
-      </nav>
-      {/* O tema, Configurações e a conta ficam juntos, no rodapé. */}
-      <div className="mt-auto flex flex-col gap-1 border-t border-border pt-3">
-        {themeToggle ? <ThemeToggle className="my-2 shrink-0 self-center" /> : null}
-        {footerItems.length > 0 ? (
-          <nav aria-label="Configurações" className="flex flex-col gap-0.5">
-            {footerItems.map(renderLink)}
-          </nav>
-        ) : null}
-        {account ? <div className={`min-w-[216px] ${fade}`}>{account}</div> : null}
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="flex items-center justify-end gap-2">
+          {newOrderHref ? (
+            <Link href={newOrderHref} className={buttonClass('primary')}>
+              {messages.nav.newOrder}
+            </Link>
+          ) : null}
+          {footerItems.map(({ href, label, icon: Icon }) => {
+            const active = isActive(pathname, href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                prefetch
+                onClick={follow(href)}
+                aria-label={label}
+                title={label}
+                aria-current={active ? 'page' : undefined}
+                className={`${CAPSULE} size-11 items-center justify-center ${
+                  active ? 'text-accent-text' : 'text-text-muted hover:text-text'
+                }`}
+              >
+                <Lens />
+                <Icon size={18} aria-hidden />
+              </Link>
+            );
+          })}
+          <span className={CAPSULE}>
+            <Lens />
+            <ThemeToggle className="size-[42px]!" />
+          </span>
+          {account ? (
+            <div className={CAPSULE}>
+              <Lens />
+              {account}
+            </div>
+          ) : null}
+        </div>
       </div>
-    </aside>
+    </header>
   );
 }
 
@@ -264,7 +192,7 @@ export function BottomNav({
   footerItems = [...appItems.slice(3), settingsItem],
   account,
 }: NavigationProps) {
-  const pathname = usePathname();
+  const { pathname, follow } = useDestination();
   const [moreOpen, setMoreOpen] = useState(false);
   const middle = 2;
   const moreActive = footerItems.some((item) => isActive(pathname, item.href));
@@ -278,6 +206,8 @@ export function BottomNav({
       <Link
         key={href}
         href={href}
+        prefetch
+        onClick={follow(href)}
         aria-current={active ? 'page' : undefined}
         className={itemClass(active)}
       >
@@ -301,16 +231,18 @@ export function BottomNav({
               </Link>
             </li>
           ))}
-          <li className="flex h-13 items-center justify-center">
-            <ThemeToggle />
-          </li>
         </ul>
+        <div className="mt-2 flex items-center justify-between pl-3 text-[16px]">
+          Tema
+          <ThemeToggle className="border border-border bg-surface rim" />
+        </div>
         {account ? <div className="mt-4 border-t border-border pt-4">{account}</div> : null}
       </Sheet>
       <nav
         aria-label="Principal"
-        className="ink-surface fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-20 grid auto-cols-fr grid-flow-col rounded-[28px] border border-border-strong float md:hidden"
       >
+        <Lens />
         {items.slice(0, middle).map(renderLink)}
         {newOrderHref ? (
           <Link
@@ -318,7 +250,7 @@ export function BottomNav({
             aria-label={messages.nav.newOrder}
             className="flex h-16 items-center justify-center"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-sm bg-accent text-on-accent">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-on-accent rim-accent">
               <Plus size={24} aria-hidden />
             </span>
           </Link>

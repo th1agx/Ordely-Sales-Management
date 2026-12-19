@@ -94,12 +94,7 @@ export function PaymentPage({ token }: { token: string }) {
   });
 
   return (
-    <div className="relative flex min-h-dvh flex-col bg-surface-subtle">
-      {/* Uma faixa de cor no alto, que some no fundo: a página tem cara de recibo, não de app. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-accent/15 to-transparent"
-      />
+    <div className="relative flex min-h-dvh flex-col bg-canvas">
       <main
         id="conteudo"
         className="relative mx-auto flex w-full max-w-[440px] flex-1 flex-col gap-4 px-4 pt-8 pb-6 md:max-w-[960px] md:px-6 md:pt-12"
@@ -130,13 +125,7 @@ export function PaymentPage({ token }: { token: string }) {
 }
 
 function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return (
-    <section
-      className={`rounded-xl border border-border bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] ${className}`}
-    >
-      {children}
-    </section>
-  );
+  return <section className={`glass ${className}`}>{children}</section>;
 }
 
 /** Um bloco de informação: título discreto e o conteúdo logo abaixo. */

@@ -13,7 +13,7 @@ import {
 
 /** 16 px no mobile evita o zoom automático do iOS ao focar o campo. */
 export const controlClass =
-  'control h-11 w-full min-w-0 rounded-sm border border-border-strong bg-surface px-3.5 text-[16px] text-text placeholder:text-text-muted md:h-10 md:text-[14px]';
+  'control h-11 w-full min-w-0 rounded-sm border border-border-strong rim bg-surface px-3.5 text-[16px] text-text placeholder:text-text-muted md:h-10 md:text-[14px]';
 
 /**
  * Rótulo acima, ajuda abaixo; o erro toma o lugar da ajuda, marca o campo e fica ligado a ele,
@@ -23,9 +23,12 @@ export function Field({
   label,
   hint,
   error,
+  required = false,
   children,
 }: {
   label: string;
+  /** Sem ele não dá para salvar: o rótulo ganha um asterisco (DESIGN §6). */
+  required?: boolean;
   hint?: ReactNode;
   error?: string | null | undefined;
   children: ReactNode;
@@ -41,11 +44,19 @@ export function Field({
     </span>
   ) : null;
   const control =
-    note && isValidElement(children)
+    (note || required) && isValidElement(children)
       ? cloneElement(children as ReactElement<Record<string, unknown>>, {
-          'aria-describedby': [(children.props as Record<string, unknown>)['aria-describedby'], id]
-            .filter(Boolean)
-            .join(' '),
+          ...(required ? { 'aria-required': true } : {}),
+          ...(note
+            ? {
+                'aria-describedby': [
+                  (children.props as Record<string, unknown>)['aria-describedby'],
+                  id,
+                ]
+                  .filter(Boolean)
+                  .join(' '),
+              }
+            : {}),
           ...(error ? { 'aria-invalid': true } : {}),
         })
       : children;
@@ -54,7 +65,7 @@ export function Field({
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <label className="flex min-w-0 flex-col gap-1.5">
-        <FieldLabel>{label}</FieldLabel>
+        <FieldLabel required={required}>{label}</FieldLabel>
         {control}
       </label>
       {note}
@@ -62,8 +73,33 @@ export function Field({
   );
 }
 
-export function FieldLabel({ children }: { children: ReactNode }) {
-  return <span className="text-[13px] font-medium text-text">{children}</span>;
+export function FieldLabel({
+  required = false,
+  hidden = false,
+  children,
+}: {
+  required?: boolean;
+  /** Quando o controle já diz o próprio nome ao leitor de tela. */
+  hidden?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      aria-hidden={hidden || undefined}
+      className={`text-[13px] font-medium text-text ${required ? 'is-required' : ''}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** A legenda do asterisco. Só aparece quando há campo obrigatório ao lado dela (globals.css). */
+export function RequiredNote({ className = '' }: { className?: string }) {
+  return (
+    <p className={`required-note text-xs text-text-muted ${className}`}>
+      <span className="text-accent-text">*</span> Campo obrigatório
+    </p>
+  );
 }
 
 export function Input({ className = '', ...props }: ComponentProps<'input'>) {
@@ -80,7 +116,7 @@ export function SearchField({
   full?: boolean;
 }) {
   return (
-    <label className={`relative flex min-w-0 items-center ${full ? 'w-full' : 'md:w-80'}`}>
+    <label className={`relative flex min-w-0 items-center ${full ? 'w-full' : 'sm:w-72'}`}>
       <Search
         size={16}
         aria-hidden
@@ -92,7 +128,7 @@ export function SearchField({
         placeholder={`${label}…`}
         autoComplete="off"
         spellCheck={false}
-        className="pl-11"
+        className="rounded-full! pl-11"
         {...props}
       />
     </label>

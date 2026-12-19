@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { DayPicker } from 'react-day-picker';
 import { ptBR } from 'react-day-picker/locale';
 import { buttonClass } from './button';
-import { controlClass } from './field';
+import { controlClass, FieldLabel } from './field';
 import 'react-day-picker/style.css';
 
 /** Datas circulam como `AAAA-MM-DD`; o meio-dia evita virar o dia pelo fuso. */
@@ -23,12 +23,14 @@ export function DateField({
   onChange,
   max,
   clearable = false,
+  required = false,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   max?: string;
   clearable?: boolean;
+  required?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const selected = toDate(value);
@@ -41,13 +43,14 @@ export function DateField({
 
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <span aria-hidden className="text-[13px] font-medium text-text">
+      <FieldLabel hidden required={required}>
         {label}
-      </span>
+      </FieldLabel>
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger
           type="button"
           aria-label={`${label}: ${text}`}
+          aria-description={required ? 'Obrigatório' : undefined}
           className={`${controlClass} flex items-center justify-between gap-2 text-left`}
         >
           <span className={`truncate ${selected ? '' : 'text-text-muted'}`}>{text}</span>

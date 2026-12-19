@@ -2,7 +2,7 @@ import type { InsightsDto } from '@ordely/contracts';
 import Link from 'next/link';
 import { Panel } from '@/components/page-header';
 import { Initials } from '@/components/ui/initials';
-import { compact, Donut, REST, SERIES } from './charts';
+import { compact, Donut, Meter, REST, SERIES } from './charts';
 
 type Amount = (minor: string) => string;
 
@@ -20,11 +20,11 @@ export function Categories({ insights, amount }: { insights: InsightsDto; amount
     color: category.others ? REST : (SERIES[i % SERIES.length] ?? REST),
   }));
   return (
-    <Panel plain title="Vendas por categoria">
+    <Panel title="Vendas por categoria" fill>
       {rows.length === 0 ? (
         <p className="py-3 text-text-muted">Nada vendido neste mês.</p>
       ) : (
-        <div className="flex flex-col items-center gap-4 2xl:flex-row">
+        <div className="flex flex-1 flex-col items-center justify-around gap-4">
           <Donut
             parts={rows.map((row) => ({ value: Number(row.salesMinor), color: row.color }))}
             center={compact(total)}
@@ -63,21 +63,27 @@ interface Ranked {
 }
 
 function RankedList({ title, rows, amount }: { title: string; rows: Ranked[]; amount: Amount }) {
+  const max = Math.max(0, ...rows.map((row) => Number(row.salesMinor)));
   return (
-    <Panel plain title={title}>
+    <Panel title={title} fill>
       {rows.length === 0 ? (
         <p className="py-3 text-text-muted">Nada vendido neste mês.</p>
       ) : (
-        <ol className="row-list">
+        <ol className="row-list flex-1 *:flex *:max-h-24 *:flex-1 *:flex-col *:justify-center">
           {rows.map((row) => {
             const line = (
               <>
                 <Initials name={row.label} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">{row.label}</span>
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span className="truncate font-semibold">{row.label}</span>
+                    <span className="whitespace-nowrap font-semibold">
+                      {amount(row.salesMinor)}
+                    </span>
+                  </span>
                   <span className="block text-xs text-text-muted">{row.detail}</span>
+                  <Meter value={Number(row.salesMinor)} max={max} color="var(--chart-1)" />
                 </span>
-                <span className="whitespace-nowrap font-semibold">{amount(row.salesMinor)}</span>
               </>
             );
             const layout = 'flex min-h-16 items-center gap-3 py-2';
