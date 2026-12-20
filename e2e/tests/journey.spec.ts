@@ -4,6 +4,7 @@ import {
   confirmAction,
   createOrganization,
   expectAccessible,
+  recordStatus,
   signUp,
   test,
   uniqueEmail,
@@ -128,7 +129,7 @@ test('do primeiro pedido ao pedido pago, com compra, entrega e cancelamento', as
   // UC9: receber o restante.
   await page.getByRole('button', { name: 'Registrar pagamento' }).click();
   await sheet.getByRole('button', { name: 'Registrar pagamento' }).click();
-  await expect(page.getByText('Pago', { exact: true })).toBeVisible();
+  await expect(recordStatus(page, 'Pago')).toBeVisible();
 
   // UC10: cancelar com adiantamento; a unidade comprada vira sobra.
   await page.goto(pedro);
@@ -142,6 +143,8 @@ test('do primeiro pedido ao pedido pago, com compra, entrega e cancelamento', as
 
   await page.goto('/');
   const result = page.getByRole('region', { name: 'Resultado dos últimos seis meses' });
+  // A tabela fica recolhida debaixo do gráfico.
+  await result.getByText('Ver os números dos seis meses').click();
   await expect(result.getByRole('row', { name: /^Vendas/ })).toContainText(/R\$\s300,00/);
   await expect(result.getByRole('row', { name: /^Lucro realizado/ })).toContainText(/R\$\s120,00/);
   await expectAccessible(page, 'painel com resultado');

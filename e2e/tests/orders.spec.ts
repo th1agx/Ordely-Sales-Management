@@ -140,6 +140,8 @@ test('cria cliente e produtos novos sem sair da tela do pedido', async ({ page }
 });
 
 test('recebe, edita, envia a proposta, estorna e cancela', async ({ page }) => {
+  // Passa por nove telas com exame de acessibilidade: perto do limite padrão na máquina da CI.
+  test.setTimeout(90_000);
   const customer = await post(page, '/customers', { name: 'João Silva', whatsapp: '45999887766' });
   const product = await post(page, '/products', { name: 'Fone', suggestedPriceMinor: '10000' });
   const order = await post(page, '/orders', {

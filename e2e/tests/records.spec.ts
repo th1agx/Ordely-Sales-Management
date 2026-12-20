@@ -81,7 +81,7 @@ test('parte de uma ficha para o próximo passo', async ({ page }, info) => {
   await expect(page.getByLabel('Preço de Fone em BRL')).toHaveValue('100,00');
 
   await page.goto(`/clientes/${customer.id}`);
-  await expect(page.getByRole('link', { name: /^#1 / })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Pedido #1 / })).toBeVisible();
   // O da ficha, que já leva o cliente; o do menu lateral abre um pedido em branco.
   await page
     .getByRole('main')

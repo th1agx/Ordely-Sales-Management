@@ -142,7 +142,7 @@ Servidas pelo próprio app (`next/font`).
 - Raios: botões em cápsula, 8 px em campos, 10 px em quadros e itens do menu, 16 px nos menus, 22 px nos painéis, folhas e diálogos.
 - O vidro tem o fio de luz na borda (`--edge`) e uma sombra curta por baixo.
 - Conteúdo com no máximo 1240 px.
-- Na lista de compras em 390 × 844, o primeiro produto começa antes da metade da tela, mesmo com nome longo, categorias e aviso de pedido fora da lista (conferido nos testes de navegador). Para isso, no celular, o nome da lista ocupa uma linha, cortado no fim, e "Sem estimativa" só aparece quando há algum produto sem ela.
+- Na lista de compras em 390 × 844, o primeiro produto começa antes da metade da tela, mesmo com nome longo, categorias e aviso de pedido fora da lista (conferido nos testes de navegador). Para isso, no celular, o nome da lista ocupa uma linha, cortado no fim, e "Sem estimativa" só aparece quando há algum produto sem ela. O cartão do andamento tem duas linhas (20/12/2026): o que falta comprar ao lado do que falta gastar e, abaixo, a barra com a contagem; o gasto fica em "Resultado da lista".
 
 ---
 

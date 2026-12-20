@@ -221,7 +221,7 @@ function CycleView({ cycle }: { cycle: CycleDto }) {
         />
 
         {/* Os produtos à esquerda; à direita, o andamento e o resultado da lista. */}
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
+        <div className="grid items-start gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
           <Progress cycle={cycle} covered={covered} amount={amount} />
           <section
             aria-label="Conteúdo da lista"
@@ -262,7 +262,7 @@ function CycleView({ cycle }: { cycle: CycleDto }) {
                   </div>
                   {open && cycle.ordersOutside > 0 ? (
                     // No celular, uma linha só: o primeiro produto precisa aparecer cedo.
-                    <div className="flex items-center justify-between gap-2 rounded-md bg-accent-subtle py-1 pr-1 pl-3 md:px-4 md:py-3">
+                    <div className="flex items-center justify-between gap-2 rounded-md bg-accent-subtle pr-1 pl-3 md:px-4 md:py-3">
                       <p className="min-w-0 text-[13px] leading-4 md:text-[14px] md:leading-5">
                         {cycle.ordersOutside === 1
                           ? '1 pedido esperando fora desta lista.'
@@ -323,7 +323,7 @@ function CycleView({ cycle }: { cycle: CycleDto }) {
                     </EmptyState>
                   ) : (
                     <>
-                      <ul className="row-list mt-2">
+                      <ul className="row-list md:mt-2">
                         {visible.map((row) => (
                           <li key={row.productId}>
                             <ProductLine
@@ -429,34 +429,41 @@ function Progress({
     facts.push(['Sem estimativa', `${cycle.productsWithoutEstimate} prod.`]);
   }
   return (
-    <section aria-label="Andamento" className="glass pane hero min-w-0 lg:col-start-2">
-      <p className="text-[13px] text-text-muted">{open ? 'Falta comprar' : 'Gasto na lista'}</p>
-      <p className="font-display text-[30px] font-medium leading-10">
-        <Figure
-          text={
-            open
-              ? `${cycle.missingUnits} ${cycle.missingUnits === 1 ? 'unidade' : 'unidades'}`
-              : amount(cycle.spentMinor)
-          }
-        />
-      </p>
+    // No celular, duas linhas: o primeiro produto precisa começar antes da metade da tela (DESIGN §4).
+    <section
+      aria-label="Andamento"
+      className="glass pane hero flex min-w-0 flex-wrap items-end justify-between gap-x-6 gap-y-2.5 md:flex-col md:flex-nowrap md:items-stretch md:gap-y-0 lg:col-start-2"
+    >
+      <div>
+        <p className="text-[13px] text-text-muted">{open ? 'Falta comprar' : 'Gasto na lista'}</p>
+        <p className="font-display text-[24px] font-medium leading-7 md:text-[30px] md:leading-10">
+          <Figure
+            text={
+              open
+                ? `${cycle.missingUnits} ${cycle.missingUnits === 1 ? 'unidade' : 'unidades'}`
+                : amount(cycle.spentMinor)
+            }
+          />
+        </p>
+      </div>
       {cycle.neededUnits > 0 ? (
-        <>
+        <div className="flex items-center gap-3 max-md:order-last max-md:basis-full md:mt-2 md:block">
           <progress
             aria-label={`${covered} de ${cycle.neededUnits} unidades compradas`}
-            className="cycle-progress mt-2"
+            className="cycle-progress min-w-0"
             max={cycle.neededUnits}
             value={covered}
           />
-          <p className="mt-1.5 text-xs text-text-muted">
+          <p className="shrink-0 text-xs text-text-muted md:mt-1.5">
             {covered} de {cycle.neededUnits} compradas
           </p>
-        </>
+        </div>
       ) : null}
       {facts.length > 0 ? (
-        <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[13px]">
+        <dl className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] md:mt-3">
           {facts.map(([label, value]) => (
-            <div key={label}>
+            // No celular, o gasto fica só em "Resultado da lista", logo abaixo.
+            <div key={label} className={label === 'Gasto' ? 'max-md:hidden' : undefined}>
               <dt className="text-xs text-text-muted">{label}</dt>
               <dd className="font-semibold">{value}</dd>
             </div>

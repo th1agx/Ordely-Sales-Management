@@ -3,6 +3,7 @@ import {
   chooseAction,
   createOrganization,
   expectAccessible,
+  recordStatus,
   post,
   signUp,
   test,
@@ -59,11 +60,11 @@ test('recebe um valor só de um cliente e reparte entre os pedidos', async ({ pa
   await expect(page.getByText(/R\$\s120,00 recebidos em 2 pedidos\./)).toBeVisible();
 
   await page.goto(`/pedidos/${orders[0]!.id}`);
-  await expect(page.getByText('Pago', { exact: true }).first()).toBeVisible();
+  await expect(recordStatus(page, 'Pago')).toBeVisible();
   await page.goto(`/pedidos/${orders[1]!.id}`);
-  await expect(page.getByText('Pendente', { exact: true }).first()).toBeVisible();
+  await expect(recordStatus(page, 'Pendente')).toBeVisible();
   await page.goto(`/pedidos/${orders[2]!.id}`);
-  await expect(page.getByText('Parcialmente pago').first()).toBeVisible();
+  await expect(recordStatus(page, 'Parcialmente pago')).toBeVisible();
 
   // O cliente continua devendo o que sobrou: R$ 80,00 em dois pedidos.
   await page.goto(`/clientes/${customer.id}`);
@@ -107,6 +108,8 @@ test('o pedido novo lista os clientes recentes e deixa adicionar vários produto
   await post(page, '/products', { name: 'Capa', suggestedPriceMinor: '3000' });
 
   await page.goto('/pedidos/novo');
+  // A busca não vem aberta: a pessoa toca na escolha do cliente.
+  await page.getByRole('button', { name: /^Cliente:/ }).click();
   // Quem comprou há pouco vem antes de "Aline", que viria primeiro em ordem alfabética.
   const options = page.getByRole('option');
   await expect(options.first()).toContainText('João');

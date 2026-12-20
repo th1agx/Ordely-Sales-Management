@@ -48,6 +48,8 @@ export async function linkSentTo(email: string, containing: string): Promise<str
 
 /** Acessibilidade WCAG 2.2 AA (inclui contraste) nos dois temas e nenhuma rolagem horizontal. */
 export async function expectAccessible(page: Page, screen: string): Promise<void> {
+  // Na troca de tela, o título da aba chega um instante depois do conteúdo.
+  await expect(page).toHaveTitle(/./);
   for (const theme of ['light', 'dark'] as const) {
     await page.evaluate((value) => {
       document.documentElement.dataset['theme'] = value;
@@ -128,6 +130,13 @@ export async function choose(scope: Page | Locator, label: string, option: strin
   const page = 'page' in scope ? scope.page() : scope;
   await page.getByRole('option', { name: option }).click();
 }
+
+/**
+ * A situação ao lado do título da ficha. A mesma palavra ("Pago") também é o nome de um valor na
+ * ficha e no comprovante, que existem com o pedido pago ou não.
+ */
+export const recordStatus = (page: Page, status: string): Locator =>
+  page.getByRole('heading', { level: 1 }).locator('..').getByText(status, { exact: true });
 
 /** Responde a uma confirmação pelo botão da ação. */
 export async function confirmAction(page: Page, action: string) {

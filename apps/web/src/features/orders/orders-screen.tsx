@@ -169,7 +169,8 @@ export function OrdersScreen() {
         description={counts ? `${inProgress} em andamento` : undefined}
         actions={
           selling ? (
-            <Link href="/pedidos/novo" className={buttonClass('primary')}>
+            // No celular, o pedido novo já está na barra de baixo.
+            <Link href="/pedidos/novo" className={buttonClass('primary', 'md', 'max-md:hidden')}>
               Novo pedido
             </Link>
           ) : undefined
