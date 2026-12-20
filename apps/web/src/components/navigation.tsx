@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { type ReactNode, useState } from 'react';
+import { type MouseEvent, type ReactNode, useState } from 'react';
 import { messages } from '@/messages/pt-BR';
 import { BrandMark } from './brand';
 import { buttonClass } from './ui/button';
