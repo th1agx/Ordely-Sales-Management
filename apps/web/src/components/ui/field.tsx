@@ -99,15 +99,6 @@ export function FieldLabel({
   );
 }
 
-/** A legenda do asterisco. Só aparece quando há campo obrigatório ao lado dela (globals.css). */
-export function RequiredNote({ className = '' }: { className?: string }) {
-  return (
-    <p className={`required-note text-xs text-text-muted ${className}`}>
-      <span className="text-accent-text">*</span> Campo obrigatório
-    </p>
-  );
-}
-
 export function Input({ className = '', ...props }: ComponentProps<'input'>) {
   return <input className={`${controlClass} ${className}`} {...props} />;
 }

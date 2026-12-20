@@ -5,7 +5,6 @@ import { Dialog } from 'radix-ui';
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import { type Back, BackButton } from './back-button';
 import { buttonClass } from './button';
-import { RequiredNote } from './field';
 
 const EXIT_MS = 140;
 
@@ -111,7 +110,6 @@ export function Sheet({
           </header>
           {/* Rolável pelo teclado mesmo quando todos os campos estão travados. */}
           <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto px-5 py-4 -outline-offset-2">
-            <RequiredNote className="mb-3" />
             {children}
           </div>
           {footer ? (

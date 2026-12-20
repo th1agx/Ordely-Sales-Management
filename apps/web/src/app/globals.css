@@ -1078,20 +1078,12 @@ body::before {
 
 /*
  * Campo obrigatório (DESIGN §6). O asterisco é só visual: o nome do campo não muda, e o leitor de
- * tela ouve "obrigatório" do próprio controle. A legenda aparece quando há algum asterisco.
+ * tela ouve "obrigatório" do próprio controle.
  */
 .is-required::after {
   content: ' *';
   content: ' *' / '';
   color: var(--accent-text);
-}
-
-.required-note {
-  display: none;
-}
-
-:has(> .required-note):has(.is-required) > .required-note {
-  display: block;
 }
 
 /* Um número em destaque: os centavos ficam mais apagados que o valor. */

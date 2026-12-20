@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
 import { DateField } from '@/components/ui/date-field';
 import { Disclosure } from '@/components/ui/disclosure';
-import { Field, FieldLabel, Input, RequiredNote, Textarea } from '@/components/ui/field';
+import { Field, FieldLabel, Input, Textarea } from '@/components/ui/field';
 import { MoneyInput } from '@/components/ui/money-input';
 import { QuantityStepper } from '@/components/ui/quantity-stepper';
 import { ChoiceGroup } from '@/components/ui/choice';
@@ -320,7 +320,6 @@ export function OrderForm({ order, start }: { order?: OrderDto; start?: OrderSta
       {/* No desktop, o preenchimento à esquerda e o resumo, parado, à direita. */}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-4">
         <div className="flex min-w-0 flex-col gap-4">
-          <RequiredNote className="-mb-2" />
           <Panel required title="Cliente">
             {customer ? (
               <div className="flex min-h-12 items-center justify-between gap-3">
