@@ -21,7 +21,7 @@ describe('screen actions', () => {
 
   it('groups everything when no action leads', () => {
     const { visible, grouped } = splitActions<{ label: string; primary?: boolean }>([
-      { label: 'Exportar CSV' },
+      { label: 'Exportar planilha' },
       { label: 'Imprimir' },
       { label: 'Compartilhar' },
     ]);

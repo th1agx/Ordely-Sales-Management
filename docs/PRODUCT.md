@@ -116,9 +116,9 @@ Uma funcionalidade só entra se resolver um problema observado no público inici
 | **Produtos** | Catálogo enxuto, criação rápida durante o pedido, ativo/inativo. |
 | **Pedidos** | Criação, itens, preço negociado, desconto, observações, previsão de atendimento, status derivado, edição com regras, cancelamento, histórico. |
 | **Pagamentos** | Pagamentos parciais, adiantamentos e estornos dentro do pedido. Saldo por pedido e por cliente. |
-| **Lista de compras** | Ciclos, consolidação por produto, vínculo com pedidos e clientes, registro de compras parciais, custo estimado e realizado, indisponibilidade, alocação automática com ajuste manual, impressão, CSV e relatório da viagem em planilha. |
+| **Lista de compras** | Ciclos, consolidação por produto, vínculo com pedidos e clientes, registro de compras parciais, custo estimado e realizado, indisponibilidade, alocação automática com ajuste manual, impressão, planilha e relatório da viagem. |
 | **Sobras e estoque leve** | Saldo de unidades não alocadas por produto, reaproveitado por novos pedidos, ao lado das unidades compradas que esperam entrega. |
-| **Financeiro** | A receber por cliente, recebimentos, estornos, compras e despesas do mês, entradas menos saídas, com CSV (E10, seção 6.13). |
+| **Financeiro** | A receber por cliente, recebimentos, estornos, compras e despesas do mês, entradas menos saídas, com planilha (E10, seção 6.13). |
 | **Entrega** | Confirmação dentro do pedido, total ou parcial, com data e responsável. |
 | **Resultado** | Custo e lucro por pedido (estimado e realizado), despesas do ciclo. |
 | **Compartilhar** | Resumo do pedido e do saldo em texto pronto para enviar pelo WhatsApp (sem integração por API). |
@@ -285,7 +285,7 @@ Para cada produto do ciclo, a lista mostra:
 - **[DECIDIDO]** O estado é derivado das quantidades, exceto **Indisponível**, que é uma marcação.
 - **[DECIDIDO]** Custo estimado: usa o valor digitado na lista. Se não houver, usa o custo estimado do produto. Se também não houver, fica sem estimativa, e o total estimado mostra quantos produtos estão sem estimativa.
 - **[DECIDIDO]** Agrupamento por categoria. Agrupamento por fornecedor fica para depois do MVP (fornecedor não é entidade).
-- **[DECIDIDO]** Impressão e exportação em CSV da lista.
+- **[DECIDIDO]** Impressão da lista e exportação em planilha (.xlsx; era CSV até 19/12/2026). Fechada a lista, a impressão mostra o que foi comprado, e a planilha é o relatório da viagem.
 - **[DECIDIDO]** (07/12/2026) **Relatório da viagem.** Ao fechar a lista, o sistema baixa uma planilha (.xlsx) com as abas Resumo, Produtos, Compras (custo unitário, moeda, taxa de câmbio e custo na moeda da loja), Despesas, Câmbio, Pedidos (total, pago e saldo) e Sobras (com as baixas). Numa lista fechada, "Baixar relatório" gera de novo. A planilha não é guardada: sai com os dados do momento, então um pagamento recebido ou uma sobra usada depois aparece na nova. Receita e margem só entram para quem vê lucro. Depois de fechada a lista, entram em Pedidos os que receberam unidades dela.
 
 **Registro de compras**
@@ -351,7 +351,7 @@ A alocação é o ponto em que inconsistências quantitativas surgiriam. Por iss
 ### 6.8 Pagamentos
 
 - **[DECIDIDO]** Um pagamento tem valor, data, forma (Pix, dinheiro, cartão, transferência, outro) e observação.
-- **[DECIDIDO]** (04/12/2026) Para rastrear, um pagamento pode ter o **código da transação**: opcional ao registrar à mão (o ID do Pix, que começa com E, ou o NSU do comprovante) e automático no link de pagamento (o ID do pagamento no Mercado Pago ou o NSU da InfinitePay, que acham a transação no painel do provedor). O código aparece na ficha do pedido, no financeiro e no CSV dele, e na página do link para o cliente. O ID do Pix (E2E) não vem pelo link: a InfinitePay não o devolve, e o retorno do Mercado Pago ainda não foi confirmado.
+- **[DECIDIDO]** (04/12/2026) Para rastrear, um pagamento pode ter o **código da transação**: opcional ao registrar à mão (o ID do Pix, que começa com E, ou o NSU do comprovante) e automático no link de pagamento (o ID do pagamento no Mercado Pago ou o NSU da InfinitePay, que acham a transação no painel do provedor). O código aparece na ficha do pedido, no financeiro e na planilha dele, e na página do link para o cliente. O ID do Pix (E2E) não vem pelo link: a InfinitePay não o devolve, e o retorno do Mercado Pago ainda não foi confirmado.
 - **[DECIDIDO]** Um adiantamento não é uma entidade separada. É um pagamento registrado antes da entrega, e a interface o identifica assim.
 - **[DECIDIDO]** `saldo = total − Σ pagamentos` (estornos entram com sinal negativo).
 - **[DECIDIDO]** Status financeiro derivado:
@@ -405,7 +405,7 @@ A alocação é o ponto em que inconsistências quantitativas surgiriam. Por iss
 - **[DECIDIDO]** No cliente, "Enviar saldo" faz o mesmo com os pedidos em aberto.
 - **[DECIDIDO]** (29/11/2026, E9) A loja pode trocar a saudação das mensagens (`{nome}` é o primeiro nome do cliente) e acrescentar um rodapé, por exemplo a chave Pix.
 - Não há integração com a API do WhatsApp nem envio automático. "WhatsApp", nas fichas, só abre a conversa.
-- **[DECIDIDO]** (30/11/2026) **Imprimir recibo** gera um comprovante com a loja, o cliente, os itens, os pagamentos e o saldo, com o aviso "sem valor fiscal". (03/12/2026) Em A4, sem a data e o endereço do navegador: no alto a logo, o nome e o contato da loja e, à direita, "Recibo · Pedido #n" com as datas do pedido e da emissão; depois o cliente, os itens em tabela, os pagamentos ao lado do total, do pago e do valor a pagar, e o rodapé das mensagens da loja. Nota fiscal continua fora do escopo.
+- **[DECIDIDO]** (30/11/2026) **Imprimir recibo** gera um comprovante com a loja, o cliente, os itens, os pagamentos e o saldo, com o aviso "sem valor fiscal". (03/12/2026) Em A4, sem a data e o endereço do navegador: no alto a logo, o nome e o contato da loja e, à direita, "Recibo do pedido #n" com as datas do pedido e da emissão; depois o cliente, os itens em tabela, os pagamentos ao lado do total, do pago e do valor a pagar, e o rodapé das mensagens da loja. Nota fiscal continua fora do escopo.
 
 **Dados da loja** (E9): nome, telefone, e-mail, endereço, logo (PNG, JPEG ou WebP até 256 KB), prazo de entrega sugerido, que preenche a previsão de um pedido novo. A logo aparece no menu e, com o telefone e o endereço, na lista de compras impressa.
 
@@ -466,7 +466,7 @@ A alocação é o ponto em que inconsistências quantitativas surgiriam. Por iss
 | **Entradas menos saídas** | Entradas − Saídas. É movimento de dinheiro, e não lucro: uma compra pesa no mês em que foi feita, vendida ou não. |
 
 - **Movimentos do mês:** cada pagamento, estorno, compra e despesa que compõe os totais, do mais recente ao mais antigo. A soma dos movimentos é igual a Entradas menos saídas.
-- **Exportação:** CSV dos movimentos do mês e CSV do que há a receber por cliente.
+- **Exportação** (19/12/2026): uma planilha (.xlsx) do mês, com as abas Resumo, Movimentos e A receber, e outra só do que há a receber por cliente, com a parte de cada um no total.
 - **[ABERTO · recomendação]** A compra avulsa registra unidades que a pessoa já tinha, mas hoje entra nas saídas pela data informada. **Recomendação:** observar no uso real; se distorcer o primeiro mês, perguntar no registro se o dinheiro sai agora.
 
 ### 6.14 Pedidos do site

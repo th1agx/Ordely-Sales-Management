@@ -1,7 +1,8 @@
 import type { FinanceDto, FinanceEntryDto } from '@ordely/contracts';
 import { describe, expect, it } from 'vitest';
-import { movementsCsv, receivablesCsv } from './csv';
+import { type Cell, type Sheet, toXlsx } from '@/lib/xlsx';
 import { FILTERS, entryDetail } from './labels';
+import { financeReport, receivablesReport } from './report';
 
 const entry = (changes: Partial<FinanceEntryDto>): FinanceEntryDto => ({
   id: '1',
@@ -32,6 +33,26 @@ const purchase = entry({
   foreign: { amountMinor: '5000', currency: 'USD' },
 });
 
+const month: FinanceDto = {
+  month: '2026-11',
+  receivableMinor: '0',
+  receivables: [],
+  receivedMinor: '5000',
+  retainedMinor: '0',
+  inflowMinor: '5000',
+  purchasesMinor: '27500',
+  expensesMinor: '0',
+  outflowMinor: '27500',
+  netMinor: '-22500',
+  entries: [],
+};
+
+const plain = (cell: Cell) => (cell !== null && typeof cell === 'object' ? cell.value : cell);
+const valuesOf = (sheet: Sheet) =>
+  sheet.rows
+    .flatMap((row) => ('section' in row ? [] : ['strong' in row ? row.strong : row]))
+    .map((row) => row.map(plain));
+
 describe('finance', () => {
   it('describes each movement by what identifies it', () => {
     expect(entryDetail(entry({}))).toBe('Pedido #3 · Pix');
@@ -46,23 +67,42 @@ describe('finance', () => {
     expect(entries.filter(FILTERS.out)).toEqual([purchase]);
   });
 
-  it('exports negative values as numbers and typed names never as formulas', () => {
-    const csv = movementsCsv({ entries: [purchase] } as FinanceDto, 'BRL');
-    expect(csv.split('\r\n')[1]).toBe(
-      `10/11/2026;Compra;'=Fone;5 un. · compra avulsa;-275,00;50,00;USD;`,
-    );
+  it('keeps the sign of each movement and never runs a typed name as a formula', () => {
+    const sheets = financeReport({ ...month, entries: [purchase] }, 'BRL');
+    expect(valuesOf(sheets[1]!)).toEqual([
+      ['46336', 'Compra', '=Fone', '5 un. · compra avulsa', '-275.00', '50.00', 'USD', null],
+      ['Entradas menos saídas', null, null, null, '-225.00', null, null, null],
+    ]);
+    const file = new TextDecoder().decode(toXlsx(sheets));
+    expect(file).toContain('t="inlineStr"><is><t xml:space="preserve">=Fone');
+    expect(file).not.toContain('<f>');
   });
 
   it('exports the transaction code to trace each payment', () => {
     const paid = entry({ transactionId: 'E18236120202612041500s0123456789' });
-    const csv = movementsCsv({ entries: [paid] } as FinanceDto, 'BRL');
-    const row = csv.split('\r\n')[1]!;
-    expect(row.endsWith(';E18236120202612041500s0123456789')).toBe(true);
+    const [, movements] = financeReport({ ...month, entries: [paid] }, 'BRL');
+    expect(valuesOf(movements!)[0]!.at(-1)).toBe('E18236120202612041500s0123456789');
   });
 
-  it('exports who owes', () => {
-    const receivables = [{ customerId: 'a', customerName: 'Maria', orders: 2, balanceMinor: '5' }];
-    const csv = receivablesCsv({ receivables } as FinanceDto, 'BRL');
-    expect(csv.split('\r\n')[1]).toBe('Maria;2;0,05');
+  it('opens the month with the totals shown on screen', () => {
+    const [summary] = financeReport(month, 'BRL');
+    expect(summary!.figures!.map(({ label, value }) => [label, plain(value)])).toEqual([
+      ['Entradas', '50.00'],
+      ['Saídas', '275.00'],
+      ['Entradas menos saídas', '-225.00'],
+    ]);
+  });
+
+  it('exports who owes with the share of each customer', () => {
+    const receivables = [
+      { customerId: 'a', customerName: 'Maria', orders: 2, balanceMinor: '7500' },
+      { customerId: 'b', customerName: 'João', orders: 1, balanceMinor: '2500' },
+    ];
+    const [sheet] = receivablesReport({ ...month, receivables }, 'BRL');
+    expect(valuesOf(sheet!)).toEqual([
+      ['Maria', 2, '75.00', '0.75'],
+      ['João', 1, '25.00', '0.25'],
+      ['Total', 3, '100.00', null],
+    ]);
   });
 });

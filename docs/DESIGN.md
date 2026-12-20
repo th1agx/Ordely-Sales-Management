@@ -108,7 +108,10 @@ O tema claro troca só o valor das variáveis, em `:root[data-theme='light']`.
 
 **Contraste.** Rótulos e texto ficam acima de 4,5:1 no fundo, nos painéis e no destaque. Os véus são translúcidos: ao mexer neles, medir de novo com o axe nos dois temas.
 
-**Impressão.** Recibo e lista de compras saem em preto sobre branco, sem fundo nem vidro.
+**Planilhas e papel** (19/12/2026). Tudo o que sai do app tem o mesmo desenho: o roxo sobre branco, sem vidro nem degradê.
+
+- **Planilha (.xlsx, `lib/xlsx.ts`).** Faixa roxa escura com o título, a loja e o dia em que foi gerada, e a marca da loja na ponta direita (a logo ou, sem ela, as iniciais); cabeçalho `#6A3FE0` com filtro, fixo ao rolar e repetido em cada página; linhas alternadas; total sobre lilás `#EFEAFD`. O resumo abre com três números em cartões. Entrada de dinheiro em roxo; vermelho só para resultado negativo. Não há exportação em CSV: ele não guarda formato.
+- **Papel (`components/paper.tsx`).** Recibo e lista de compras usam a mesma folha A4: loja à esquerda, documento à direita, tabela com cabeçalho roxo e o número principal sobre lilás. A margem e o cabeçalho da tabela se repetem em cada página, e as cores saem mesmo com "gráficos de segundo plano" desligado.
 
 ---
 
@@ -313,12 +316,12 @@ Objetivo: em 3 segundos, saber o que falta comprar, quanto e para quem.
 - **Desktop:** o mesmo painel, aberto à direita. A edição inline na tabela ficou para depois, se o uso pedir.
 - (01/12/2026) **Registrar várias compras**, no botão "Ações", abre um painel com a moeda no alto e, por produto, quantidade vazia e custo (o rótulo diz "(estimado)" enquanto ninguém o muda), quem recebe e o que vira sobra. O rodapé fixo traz unidades, total na moeda da loja e o botão com a contagem. Com erro, nada é gravado e o produto é marcado.
 - (02/12/2026) No desktop, "Falta gastar" e "Gasto" têm cabeçalho sobre as colunas, e o leitor de tela ouve o rótulo junto de cada valor.
-- As ações da lista (comprar outro produto, CSV, imprimir, compartilhar, despesa, fechar) ficam no botão "Ações" do cabeçalho, que não empurra o primeiro produto.
+- As ações da lista (comprar outro produto, planilha, imprimir, compartilhar, despesa, fechar) ficam no botão "Ações" do cabeçalho, que não empurra o primeiro produto.
 - (30/11/2026) As categorias são sub-abas (**Todas** e uma por categoria, quando há mais de uma), com o quanto falta gastar na linha de baixo; cada produto traz a foto. No celular, o aviso de pedido fora da lista ocupa uma linha.
 - (30/11/2026) No desktop, o cabeçalho alterna **Produtos · Pedidos · Compras feitas**, com "Corrigir" em cada compra de lista aberta; no celular, as duas últimas abrem em folhas, pelo menu "Ações". O cabeçalho ganha o total dos pedidos e as despesas em telas largas.
-- Imprimir: versão de alto contraste, sem cor, agrupada, com caixas de marcação. CSV com os mesmos campos.
+- Imprimir: a folha do §2, agrupada por categoria, com caixas de marcação, a quantidade e para quem é. Fechada, mostra o que foi comprado e o gasto. Na lista aberta, "Exportar planilha" leva os mesmos produtos, com custos e totais; na fechada, o relatório já os traz.
 - (07/12/2026) "Resultado da lista" ganha o bloco **Câmbio** (trocas, taxa média e sobra em dólar), com "Registrar troca" também no menu "Ações". Com troca registrada, o campo de taxa do dólar fica só de leitura. Loja que vende em dólar não vê o bloco.
-- (07/12/2026) Fechar a lista baixa o relatório da viagem (.xlsx, PRODUCT §6.5); na lista fechada, "Ações" traz "Baixar relatório". Se a planilha falhar, o aviso diz que a lista fechou e onde baixar. A planilha usa as cores da marca: faixa de título grafite, cabeçalho violeta, linhas alternadas, totais em destaque, valor negativo em vermelho, filtro e cabeçalho fixos, impressão deitada na largura da página. O Resumo separa Resultado, Compras e Clientes.
+- (07/12/2026) Fechar a lista baixa o relatório da viagem (.xlsx, PRODUCT §6.5); na lista fechada, "Ações" traz "Baixar relatório". Se a planilha falhar, o aviso diz que a lista fechou e onde baixar. O desenho da planilha está no §2. O Resumo separa Resultado, Compras e Clientes.
 
 ### Novo pedido
 
@@ -351,7 +354,7 @@ Pedido, cliente e produto seguem o mesmo desenho (aprovado em 30/11/2026): volta
 
 - No topo: **a receber** como número principal, entradas, saídas e entradas menos saídas do mês; o mês se escolhe no cabeçalho.
 - A receber por cliente vem logo depois dos números principais no celular. No desktop largo, fica à direita dos movimentos; a composição do mês aparece abaixo dos movimentos. Movimentos do mês traz o filtro Todos · Entradas · Saídas e o link para o pedido ou a lista.
-- Movimentos de 15 em 15 e quem deve de 8 em 8, com `Pagination`; o CSV leva todos.
+- Movimentos de 15 em 15 e quem deve de 8 em 8, com `Pagination`; a planilha leva todos.
 
 ### Pedidos, Clientes e Produtos (listas)
 
@@ -431,7 +434,7 @@ Disponível em `/prototipo`, com dados fictícios em memória e as regras de `pa
 **Diferenças em relação à §9**
 
 - no desktop, o registro de compra abre o painel lateral; não há edição inline na tabela;
-- impressão e CSV da lista não estão no protótipo;
+- impressão e planilha da lista não estão no protótipo;
 - **[DECIDIDO]** (28/11/2026) `Sheet` e `Combobox` passaram para Radix e `cmdk` (base do shadcn/ui), também no protótipo.
 
 ---

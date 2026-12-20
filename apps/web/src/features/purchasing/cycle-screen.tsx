@@ -28,11 +28,9 @@ import { ExchangeSheet } from '@/features/results/exchange-sheet';
 import { ExpenseSheet } from '@/features/results/expense-sheet';
 import { useSession } from '@/features/session/session-gate';
 import { QueryState } from '@/features/settings/section';
-import { downloadCsv } from '@/lib/csv';
 import { downloadXlsx } from '@/lib/xlsx';
 import { PROPOSAL_KEY, cycleKey, purchasingApi } from './api';
 import { BatchPurchaseSheet } from './batch-sheet';
-import { cycleCsv } from './csv';
 import { CycleOrders, CyclePurchases } from './cycle-tables';
 import {
   filterTabs,
@@ -48,7 +46,7 @@ import { OrderPicker, toggled } from './order-picker';
 import { PrintList } from './print-list';
 import { ProductSheet } from './product-sheet';
 import { ProductPurchaseSheet } from './purchase-sheet';
-import { cycleReport } from './report';
+import { cycleList, cycleReport } from './report';
 import { useRefreshPurchasing } from './refresh';
 import { RecordAddress, useCanonicalAddress } from '@/features/records/record-address';
 import { recordPath } from '@/features/records/record-paths';
@@ -140,7 +138,11 @@ function CycleView({ cycle }: { cycle: CycleDto }) {
         closed ?? purchasingApi.cycle(cycle.id),
         resultsApi.cycle(cycle.id),
       ]);
-      downloadXlsx(`Relatorio ${current.name}`, cycleReport(current, figures, base));
+      await downloadXlsx(
+        `Relatorio ${current.name}`,
+        cycleReport(current, figures, base),
+        organization,
+      );
     },
   });
   const downloadReport = () =>
@@ -182,7 +184,11 @@ function CycleView({ cycle }: { cycle: CycleDto }) {
             onSelect: () => setPanel('batch'),
           },
         open && { label: 'Comprar outro produto', onSelect: () => setPanel('other') },
-        { label: 'Exportar CSV', onSelect: () => downloadCsv(cycle.name, cycleCsv(cycle, base)) },
+        // Fechada, a lista tem o relatório, que já traz os produtos.
+        open && {
+          label: 'Exportar planilha',
+          onSelect: () => void downloadXlsx(cycle.name, cycleList(cycle, base), organization),
+        },
         !open && {
           label: 'Baixar relatório',
           disabled: report.isPending,
@@ -343,7 +349,7 @@ function CycleView({ cycle }: { cycle: CycleDto }) {
         </div>
       </div>
 
-      <PrintList cycle={cycle} />
+      <PrintList cycle={cycle} amount={amount} />
 
       {selected ? (
         <ProductSheet

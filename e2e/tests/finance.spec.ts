@@ -67,9 +67,11 @@ test('mostra o dinheiro do mês, quem deve e o que está em mãos', async ({ pag
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Exportar movimentos' }).click(),
   ]);
-  const csv = await readFile((await file.path())!, 'utf8');
-  expect(csv).toContain('Compra;Fone;3 un. · Viagem;-90,00');
-  expect(csv).toContain('Pagamento;João;Pedido #1 · Pix;50,00');
+  // A planilha não é comprimida: o texto das células aparece no arquivo.
+  const sheet = await readFile((await file.path())!, 'utf8');
+  for (const text of ['3 un. · Viagem', '<v>-90.00</v>', 'Pedido #1 · Pix', '<v>50.00</v>']) {
+    expect(sheet).toContain(text);
+  }
 
   await page.goto('/');
   const result = page.getByRole('region', { name: 'Resultado dos últimos seis meses' });

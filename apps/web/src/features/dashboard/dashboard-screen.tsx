@@ -50,7 +50,6 @@ export function DashboardScreen() {
     <>
       <PageHeader
         title={`${greeting}, ${me.user.name.split(' ')[0]}`}
-        description="Vendas, saldos e o que fazer agora"
         actions={
           can('sales.write') ? (
             // No celular, o pedido novo já está na barra de baixo.

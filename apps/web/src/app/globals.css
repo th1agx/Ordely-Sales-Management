@@ -748,19 +748,16 @@ a {
   background: var(--success);
 }
 
-/* Papel: só o conteúdo, em preto sobre branco. */
-/* O recibo numa página própria, sem as margens do navegador: sem data e endereço no papel. */
-@page receipt {
+/*
+ * Papel (DESIGN §2, "Planilhas e papel"): só o conteúdo, sobre branco, com o roxo do app em poucos
+ * lugares. Numa página própria, sem as margens do navegador: sem data e endereço no papel.
+ */
+@page paper {
   size: A4;
   margin: 0;
 }
 
 @media print {
-  .receipt {
-    page: receipt;
-    padding: 16mm 18mm;
-  }
-
   aside,
   nav,
   .skip-link {
@@ -769,53 +766,170 @@ a {
 
   body {
     background: #fff;
-    color: #000;
+    color: #19191c;
   }
 
-  .print-list h1 {
-    margin-bottom: 12px;
-    font-size: 18px;
-    font-weight: 700;
+  .paper {
+    --paper-muted: #5e5a6b;
+    --paper-accent: #4519b0;
+    --paper-tint: #efeafd;
+    --paper-line: #ddd6f3;
+
+    page: paper;
+    padding: 14mm 16mm;
+    /* A margem vale em cada página, e não só na primeira. */
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    color: #19191c;
+    font-size: 10.5pt;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
-  .print-list table {
+  .paper .paper-muted {
+    color: var(--paper-muted);
+    font-size: 9pt;
+    font-weight: 400;
+  }
+
+  .paper-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #6a3fe0;
+  }
+
+  .paper-badge {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: #6a3fe0;
+    color: #fff;
+    font-size: 17pt;
+    font-weight: 600;
+  }
+
+  .paper h2 {
+    margin-bottom: 2px;
+    color: var(--paper-accent);
+    font-size: 10pt;
+    font-weight: 600;
+  }
+
+  .paper-figures {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    margin: 16px 0;
+    padding: 12px 0;
+    border-radius: 12px;
+    background: var(--paper-tint);
+  }
+
+  .paper-figures > div {
+    padding: 0 16px;
+  }
+
+  .paper-figures > div + div {
+    border-left: 1px solid #cfc3f3;
+  }
+
+  .paper-figures dt {
+    color: var(--paper-muted);
+    font-size: 9pt;
+  }
+
+  .paper-figures dd {
+    color: var(--paper-accent);
+    font-size: 16pt;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .paper table {
     width: 100%;
-    margin-bottom: 12px;
     border-collapse: collapse;
-    break-inside: auto;
   }
 
-  .print-list caption {
-    padding: 4px 0;
-    text-align: left;
-    font-weight: 700;
-  }
-
-  .print-list tr {
+  .paper tr {
     break-inside: avoid;
-    border-bottom: 1px solid #000;
   }
 
-  .print-list td {
-    padding: 6px 4px;
+  .paper thead th {
+    padding: 7px 10px;
+    background: #6a3fe0;
+    color: #fff;
+    font-size: 9pt;
+    font-weight: 600;
+  }
+
+  .paper th:not([class*='text-right']) {
+    text-align: left;
+  }
+
+  /* Cobre a emenda entre as células, que alguns leitores de PDF mostram em branco. */
+  .paper thead th:not(:last-child) {
+    border-right: 1px solid #6a3fe0;
+  }
+
+  .paper thead th:first-child {
+    border-radius: 8px 0 0 8px;
+  }
+
+  .paper thead th:last-child {
+    border-radius: 0 8px 8px 0;
+  }
+
+  .paper td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--paper-line);
     vertical-align: top;
   }
 
-  .print-box::before {
-    content: '';
+  .paper-group {
+    break-after: avoid;
+  }
+
+  .paper-group th {
+    padding: 14px 10px 5px;
+    border-bottom: 1px solid #6a3fe0;
+    color: var(--paper-accent);
+    font-weight: 600;
+  }
+
+  .paper-box {
     display: block;
-    width: 14px;
-    height: 14px;
-    border: 1.5px solid #000;
+    width: 15px;
+    height: 15px;
+    margin-top: 2px;
+    border: 1.5px solid #19191c;
+    border-radius: 4px;
   }
 
-  .print-box {
-    width: 28px;
+  .paper-total {
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--paper-tint);
+    color: var(--paper-accent);
+    font-size: 13pt;
+    font-weight: 600;
   }
 
-  .print-quantity {
-    width: 40px;
-    font-weight: 700;
+  .paper-foot {
+    margin-top: 32px;
+    padding-top: 10px;
+    border-top: 1px solid var(--paper-line);
+    color: var(--paper-muted);
+    font-size: 9pt;
   }
 }
 /* Luz pequena para estados: o texto continua a carregar o significado. */

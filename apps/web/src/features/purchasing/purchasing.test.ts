@@ -1,8 +1,9 @@
 import type { CycleDto, CycleRowDto, DemandDto } from '@ordely/contracts';
 import { describe, expect, it } from 'vitest';
-import { cycleCsv } from './csv';
+import type { Cell } from '@/lib/xlsx';
 import { LIST_FILTERS, matchesSearch, parseRateInput, previewPurchase } from './list-logic';
 import { type PurchaseValues, purchaseInput, totalDifference, unitCostOf } from './purchase-fields';
+import { cycleList } from './report';
 
 const demand = (customerName: string, orderNumber: number, pending: number): DemandDto => ({
   itemId: customerName,
@@ -62,12 +63,35 @@ describe('purchase list', () => {
     expect(parseRateInput('1.000,50')).toBeNull();
   });
 
-  it('exports a spreadsheet that never runs a typed formula', () => {
-    const csv = cycleCsv({ rows: [row] } as CycleDto, 'BRL');
-    const [, line] = csv.split('\r\n');
-    expect(line).toBe(
-      `Áudio;"'=Fone ""bom""";P01;6;0;6;Não comprado;10,05;USD;;0,00;João 2, Maria 1, Pedro 3`,
+  it('exports what to buy, who waits and the totals', () => {
+    const cycle = {
+      number: 1,
+      name: 'Viagem',
+      startsOn: '2026-12-12',
+      status: 'open',
+      rows: [row],
+    };
+    const [sheet] = cycleList(cycle as unknown as CycleDto, 'BRL');
+    const [line, total] = sheet!.rows.map((cells) =>
+      ('strong' in cells ? cells.strong : (cells as readonly Cell[])).map((cell) =>
+        cell !== null && typeof cell === 'object' ? cell.value : cell,
+      ),
     );
+    expect(line).toEqual([
+      'Áudio',
+      '=Fone "bom"',
+      'P01',
+      6,
+      0,
+      6,
+      'Não comprado',
+      '10.05',
+      'USD',
+      null,
+      '0.00',
+      'João 2, Maria 1, Pedro 3',
+    ]);
+    expect(total!.slice(0, 6)).toEqual(['Total', null, null, 6, 0, 6]);
   });
 });
 

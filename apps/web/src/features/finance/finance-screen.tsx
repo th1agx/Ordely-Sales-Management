@@ -17,15 +17,15 @@ import { currentMonth, monthName, recentMonths } from '@/features/dashboard/mont
 import { amountIn } from '@/features/orders/labels';
 import { useSession } from '@/features/session/session-gate';
 import { QueryState } from '@/features/settings/section';
-import { downloadCsv } from '@/lib/csv';
+import { downloadXlsx } from '@/lib/xlsx';
 import { formatShortDate } from '@/lib/format';
 import { messages } from '@/messages/pt-BR';
 import { financeOf } from './queries';
-import { movementsCsv, receivablesCsv } from './csv';
+import { financeReport, receivablesReport } from './report';
 import { ENTRY_LABELS, FILTERS, type FinanceFilter, entryDetail } from './labels';
 
 const MONTHS = 24;
-/** Itens por página de cada lista; o CSV leva todos. */
+/** Itens por página de cada lista; a planilha leva todos. */
 const MOVEMENTS_PAGE = 15;
 const RECEIVABLES_PAGE = 8;
 
@@ -77,12 +77,18 @@ export function FinanceScreen() {
 
 /** Baixa os movimentos do mês; ao apontar ou focar, o botão diz de que mês se trata. */
 function ExportMonth({ data }: { data: FinanceDto }) {
-  const base = useSession().organization.baseCurrency;
+  const { organization } = useSession();
   return (
     <Button
       variant="primary"
       className="group"
-      onClick={() => downloadCsv(`movimentos ${data.month}`, movementsCsv(data, base))}
+      onClick={() =>
+        void downloadXlsx(
+          `Financeiro ${monthName(data.month)}`,
+          financeReport(data, organization.baseCurrency),
+          organization,
+        )
+      }
     >
       {/* Os dois textos ocupam o mesmo lugar: a largura não muda na troca. */}
       <span className="grid *:col-start-1 *:row-start-1 *:transition-opacity">
@@ -244,6 +250,7 @@ function Movements({ data, base }: { data: FinanceDto; base: string }) {
 }
 
 function Receivables({ data, base }: { data: FinanceDto; base: string }) {
+  const { organization } = useSession();
   const amount = amountIn(base);
   const { visible, pagination } = useClientPages(data.receivables, RECEIVABLES_PAGE);
 
@@ -252,7 +259,12 @@ function Receivables({ data, base }: { data: FinanceDto; base: string }) {
       title="A receber por cliente"
       action={
         data.receivables.length > 0 ? (
-          <Button size="sm" onClick={() => downloadCsv('a receber', receivablesCsv(data, base))}>
+          <Button
+            size="sm"
+            onClick={() =>
+              void downloadXlsx('A receber', receivablesReport(data, base), organization)
+            }
+          >
             Exportar a receber
           </Button>
         ) : null

@@ -25,7 +25,7 @@ Você registra os pedidos à medida que chegam. A Ordely junta o que precisa ser
 
 **Pedidos em segundos.** Um pedido novo sai pelo celular em menos de 30 segundos, mesmo com cliente e produto que ainda não existem. Preço negociado, desconto, observações e previsão de entrega ficam no próprio pedido.
 
-**A lista de compras monta sozinha.** Cada ciclo de compra (uma viagem, um pedido ao fornecedor) reúne a demanda de todos os pedidos por produto: o que comprar, quanto, para quem e por quanto. Dá para imprimir, exportar em CSV e registrar compras parciais e itens indisponíveis. Ao fechar o ciclo, a viagem inteira (compras, despesas, pedidos, sobras e resultado) sai numa planilha.
+**A lista de compras monta sozinha.** Cada ciclo de compra (uma viagem, um pedido ao fornecedor) reúne a demanda de todos os pedidos por produto: o que comprar, quanto, para quem e por quanto. Dá para imprimir, exportar em planilha e registrar compras parciais e itens indisponíveis. Ao fechar o ciclo, a viagem inteira (compras, despesas, pedidos, sobras e resultado) sai numa planilha.
 
 **O que foi comprado volta para os pedidos.** As unidades compradas são alocadas aos pedidos automaticamente, com ajuste manual quando precisar. O que sobra vira estoque leve, reaproveitado no próximo pedido.
 
@@ -129,16 +129,16 @@ Testes de navegador: depois de `pnpm build` e das migrations, rode `pnpm --filte
 
 ## Documentação
 
-| Documento                                    | Conteúdo                                                        |
-| -------------------------------------------- | --------------------------------------------------------------- |
-| [docs/PRODUCT.md](docs/PRODUCT.md)           | Visão, público, escopo, regras de negócio e indicadores         |
-| [docs/DOMAIN_MODEL.md](docs/DOMAIN_MODEL.md) | Entidades, invariantes, concorrência e dinheiro                 |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Stack, módulos, multi-tenancy, autenticação, API, testes e ADRs |
-| [docs/DESIGN.md](docs/DESIGN.md)             | Marca, direção visual e design system                           |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)     | Publicação e banco local                                        |
-| [docs/OPERATIONS.md](docs/OPERATIONS.md)     | Acompanhamento, backup, LGPD e segurança                        |
-| [docs/ADMIN_CONSOLE.md](docs/ADMIN_CONSOLE.md) | Painel de administração interna: plano e etapas                |
-| [docs/ROADMAP.md](docs/ROADMAP.md)           | Entregas e critérios de aceite                                  |
+| Documento                                      | Conteúdo                                                        |
+| ---------------------------------------------- | --------------------------------------------------------------- |
+| [docs/PRODUCT.md](docs/PRODUCT.md)             | Visão, público, escopo, regras de negócio e indicadores         |
+| [docs/DOMAIN_MODEL.md](docs/DOMAIN_MODEL.md)   | Entidades, invariantes, concorrência e dinheiro                 |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)   | Stack, módulos, multi-tenancy, autenticação, API, testes e ADRs |
+| [docs/DESIGN.md](docs/DESIGN.md)               | Marca, direção visual e design system                           |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)       | Publicação e banco local                                        |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md)       | Acompanhamento, backup, LGPD e segurança                        |
+| [docs/ADMIN_CONSOLE.md](docs/ADMIN_CONSOLE.md) | Painel de administração interna: plano e etapas                 |
+| [docs/ROADMAP.md](docs/ROADMAP.md)             | Entregas e critérios de aceite                                  |
 
 Esses documentos são a fonte de verdade do projeto, para pessoas e agentes de IA.
 

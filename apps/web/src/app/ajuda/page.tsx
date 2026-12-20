@@ -106,7 +106,7 @@ const topics: { id: string; title: string; items: [string, ReactNode][] }[] = [
     items: [
       [
         'Exportar',
-        'Em Configurações, Plano, o Proprietário baixa em "Exportar meus dados" um arquivo com tudo o que a loja registrou, sem as fotos, mesmo com a assinatura vencida. Pedidos, a receber e movimentos também saem em CSV nas próprias telas.',
+        'Em Configurações, Plano, o Proprietário baixa em "Exportar meus dados" um arquivo com tudo o que a loja registrou, sem as fotos, mesmo com a assinatura vencida. A lista de compras, os movimentos do mês e o que há a receber também saem em planilha do Excel nas próprias telas.',
       ],
       [
         'Excluir',

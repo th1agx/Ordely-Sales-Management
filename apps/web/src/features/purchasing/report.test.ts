@@ -163,4 +163,11 @@ describe('trip report', () => {
     );
     expect(file).not.toContain('<f>');
   });
+
+  it('puts the store badge on every sheet, and leaves it out when there is none', () => {
+    const file = new TextDecoder().decode(toXlsx(sheets, new Uint8Array([1, 2, 3])));
+    expect(file).toContain('xl/media/badge.png');
+    expect(file).toContain('xl/drawings/drawing7.xml');
+    expect(new TextDecoder().decode(toXlsx(sheets))).not.toContain('<drawing');
+  });
 });

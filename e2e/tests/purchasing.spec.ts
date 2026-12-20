@@ -74,10 +74,11 @@ test('do pedido à lista, da compra de volta ao pedido e até a entrega', async 
   await expect(page.getByText('Não falta comprar nada nesta lista.')).toBeVisible();
 
   const download = page.waitForEvent('download');
-  await chooseAction(page, 'Exportar CSV');
+  await chooseAction(page, 'Exportar planilha');
   const file = await download;
-  expect(file.suggestedFilename()).toBe('Viagem-12-12.csv');
-  expect(await readFile(await file.path(), 'utf8')).toContain('Sem categoria;Fone;P01;6;6;0');
+  expect(file.suggestedFilename()).toBe('Viagem-12-12.xlsx');
+  // A planilha não é comprimida: o texto das células aparece no arquivo.
+  expect(await readFile(await file.path(), 'utf8')).toContain('Sem categoria');
 
   await page.goto(`/pedidos/${orders[2]}`);
   await expect(page.getByText('Pronto para entrega')).toBeVisible();
