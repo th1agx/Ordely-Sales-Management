@@ -10,6 +10,8 @@ import {
 } from '../support/app.js';
 
 test('mostra o dinheiro do mês, quem deve e o que está em mãos', async ({ page }) => {
+  // Percorre sete telas e examina cada uma nos dois temas: perto dos 30 s do limite padrão.
+  test.slow();
   await signUp(page, 'Ana', uniqueEmail('financeiro'));
   await createOrganization(page, 'Loja da Ana');
 
@@ -46,7 +48,7 @@ test('mostra o dinheiro do mês, quem deve e o que está em mãos', async ({ pag
   await expectAccessible(page, 'estoque');
   await page.getByRole('button', { name: /^Para entregar/ }).click();
   await details.getByRole('link', { name: /João #1/ }).click();
-  await expect(page).toHaveURL(new RegExp(order.id));
+  await expect(page).toHaveURL(/\/pedidos\/1$/);
 
   await page.goto('/financeiro');
   const month = page.getByRole('region', { name: 'Composição do mês' });
@@ -75,13 +77,13 @@ test('mostra o dinheiro do mês, quem deve e o que está em mãos', async ({ pag
   await result.getByText('Ver os números dos seis meses').click();
   await expect(result.getByRole('row', { name: /^Vendas/ })).toContainText(/R\$\s200,00/);
   await expect(result.getByRole('row', { name: /^Recebido/ })).toContainText(/R\$\s50,00/);
-  const sold = page.getByRole('region', { name: 'O que vendeu' });
-  await expect(sold.getByRole('row', { name: /^Fone/ })).toContainText(/R\$\s200,00\s*100%/);
-  await sold.getByRole('button', { name: 'Clientes' }).click();
-  await expect(sold.getByRole('link', { name: 'João' })).toBeVisible();
+  const products = page.getByRole('region', { name: 'Produtos mais vendidos' });
+  await expect(products.getByRole('listitem')).toContainText(/Fone\s*R\$\s200,00\s*2 un\./);
+  const customers = page.getByRole('region', { name: 'Melhores clientes' });
+  await expect(customers.getByRole('link', { name: /João.*R\$\s200,00.*1 pedido/ })).toBeVisible();
   const owes = page.getByRole('region', { name: 'A receber', exact: true });
   await expect(owes.getByRole('list', { name: 'A receber por idade' })).toContainText(
-    /até 7 dias\s*1 pedido\s*R\$\s150,00/,
+    /Até 7 dias\s*·\s*1 pedido\s*R\$\s150,00/,
   );
   await expectAccessible(page, 'painel com a análise');
 

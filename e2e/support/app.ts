@@ -55,9 +55,11 @@ export async function expectAccessible(page: Page, screen: string): Promise<void
     // A folha entra com uma transição curta, que altera as cores enquanto dura. Uma animação
     // interrompida (o esqueleto que dá lugar à lista) também conta como terminada.
     // A transição de algo escondido (dentro de um bloco recolhido) nunca termina, e o axe não
-    // o examina: só se espera o que está à vista, com um teto.
+    // o examina: só se espera o que está à vista, com um teto. A animação ligada à rolagem (a faixa
+    // do topo) também não termina: anda com a página, e não com o relógio.
     await page.evaluate(() => {
       const visible = document.getAnimations().filter((animation) => {
+        if (animation.timeline !== document.timeline) return false;
         const target = (animation.effect as KeyframeEffect | null)?.target;
         return target?.checkVisibility() ?? true;
       });
