@@ -221,7 +221,7 @@ function List({
                   ) : null
                 }
               >
-                Só o nome e o CPF ou CNPJ são obrigatórios. Cada cliente reúne pedidos, pagamentos e
+                Só o nome é obrigatório. Cada cliente reúne pedidos, pagamentos e
                 o que falta receber.
               </EmptyState>
             ),

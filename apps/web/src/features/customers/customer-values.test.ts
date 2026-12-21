@@ -10,8 +10,9 @@ const problems = (values: Record<string, string>) => {
 };
 
 describe('customerFormSchema', () => {
-  it('requires a document with valid digits', () => {
-    expect(problems({ document: '' })).toEqual({ document: 'Informe o CPF ou CNPJ.' });
+  it('accepts an empty document but checks the digits when filled', () => {
+    expect(problems({ document: '' })).toEqual({});
+    expect(customerFormSchema.parse({ ...filled, document: '' }).document).toBeNull();
     expect(problems({ document: '529.982.247-24' })).toHaveProperty('document');
     expect(problems({})).toEqual({});
   });

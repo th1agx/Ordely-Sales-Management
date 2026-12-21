@@ -172,7 +172,7 @@ Estoque com contagem, estoque mínimo, depósitos e inventário · recebimento o
 
 ### 6.2 Clientes
 
-- **[DECIDIDO]** (05/12/2026) No cadastro pela tela, nome e CPF ou CNPJ são obrigatórios; o documento tem os dígitos conferidos e não se repete na loja. Telefone, WhatsApp, e-mail, endereço e observações são opcionais, mas completos quando preenchidos (telefones com DDD, CEP com 8 algarismos, UF com a sigla). Clientes criados por integração chegam sem documento; ao editá-los na tela, ele passa a ser pedido.
+- **[DECIDIDO]** (05/12/2026) No cadastro pela tela, só o nome é obrigatório (alterado em 21/12/2026: o CPF ou CNPJ deixou de ser). Documento, telefone, WhatsApp, e-mail, endereço e observações são opcionais, mas completos quando preenchidos (documento com os dígitos conferidos e sem repetir na loja, telefones com DDD, CEP com 8 algarismos, UF com a sigla).
 - **[DECIDIDO]** O endereço é em partes: CEP, logradouro, número, complemento, bairro, cidade e UF. O CEP preenche logradouro, bairro, cidade e UF. Cadastros antigos mantêm a linha de texto até alguém preencher as partes.
 - **[DECIDIDO]** Pode-se criar um cliente durante a criação do pedido: "Criar" abre a folha do cadastro completo, já com o nome digitado (05/12/2026, no lugar da criação só com o nome e do WhatsApp oferecido abaixo).
 - **[DECIDIDO]** Telefone duplicado gera aviso, não bloqueio (familiares podem compartilhar número).

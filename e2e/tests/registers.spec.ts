@@ -73,7 +73,6 @@ test('cadastra clientes, avisa telefone repetido e arquiva', async ({ page }) =>
   await page.getByRole('button', { name: 'Novo cliente' }).click();
   await sheet.getByRole('button', { name: 'Salvar cliente' }).click();
   await expect(sheet.getByText('Informe um nome.')).toBeVisible();
-  await expect(sheet.getByText('Informe o CPF ou CNPJ.')).toBeVisible();
   await expectAccessible(page, 'formulário de cliente com erro');
   await sheet.getByLabel('Nome').fill('João Silva');
   // Cada campo recebe a máscara do que pede, e o documento tem os dígitos conferidos.

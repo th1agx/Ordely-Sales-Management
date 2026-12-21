@@ -19,19 +19,18 @@ const optionalComplete = (complete: (value: string) => boolean, message: string)
     .transform((value) => value || null);
 
 /**
- * O cadastro na tela pede mais que a API: o documento é obrigatório aqui, mas não para os
- * clientes que chegam por integração, e cada campo precisa estar completo.
+ * O cadastro na tela só exige o nome; os demais campos são opcionais, mas completos quando
+ * preenchidos.
  */
 export const customerFormSchema = customerInputSchema.omit({ address: true }).extend({
   document: z
     .string()
     .trim()
-    .min(1, 'Informe o CPF ou CNPJ.')
     .refine(
       (value) => !value || isValidDocument(value),
       'Confira o CPF ou CNPJ: os dígitos não batem.',
     )
-    .transform(normalizeDocument),
+    .transform((value) => (value ? normalizeDocument(value) : null)),
   whatsapp: optionalComplete(isCompletePhone, 'Informe o WhatsApp com DDD.'),
   phone: optionalComplete(isCompletePhone, 'Informe o telefone com DDD.'),
   postalCode: optionalComplete(isCompletePostalCode, 'O CEP tem 8 algarismos.'),

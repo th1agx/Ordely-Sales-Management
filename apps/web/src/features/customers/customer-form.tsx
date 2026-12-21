@@ -201,7 +201,6 @@ export function CustomerForm({
           </Field>
           <Field
             label="CPF ou CNPJ"
-            required={editable}
             hint="Os dígitos são conferidos ao salvar."
             error={errors.document?.message}
           >
