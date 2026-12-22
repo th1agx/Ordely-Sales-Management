@@ -25,7 +25,7 @@ jobs:
       GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
       KEEP: '30'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Sem a configuração, a cópia falha de propósito: uma cópia que não roda não pode passar em silêncio.
       - name: Conferir a configuração
         run: |
